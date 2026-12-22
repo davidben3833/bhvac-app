@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BHVAC Customer Portal</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAMFklEQVR4nO2dbYwc5X3Af/9nZnb3fHc++2xzfj1zh2MfBLCBQMBuCikkBaetECmJUFJFStovVT/1Q9qg0ippVKmqUiq1lppECiIhCaQkalGbUDUq0DYkMSkUqTjQQExkGxy/n+27292Zef798Oyd77B9mLl9mdl9ftJIs3M7z8zt/vb/PPO8iqoqnp7FdPoGPJ3FC9DjeAF6HC9Aj+MF6HG8AD2OF6DH8QL0OF6AHscL0ON4AXocL0CPE2Y56Y6PP0atnoAqAhhce5IAgiKca19yr1nwd3DmybzzaLxvdt/M7bNgX5h/nbde49wxFqS98FoL98+/z9nX534dC+9NgDAyLOursHLVAOs2rmR0fITxbWvZePkawiiYO9OmFjEGmZ94jpAsrYG3fPgR4kQXFeBCX9T8L/3tBLiYDOfSvrgA5+9nE2C+TOenK4gIgQhGnCpJWmfdhmEmto9y/S1b2HrNKMa4s6zVuf08kUmAX7n361Rr6TsW4J1EgLwL4L5LBRUCUUCwagmDiNBEqCaMbFzBr/76tbz3166ib1mZ2Y9achQOvADnpXGh14unu/B9ggQCqSUMQkITsXJNhQ/ccxO7PngNIkKaWoIgH8WvfNxFV6FoagElSRPqtsqxw6d5/IvP8Df3P8aB135JEBisVfLQF8cL0FKcDKlNqdkq+18+zIN//ChP//N/Y4wgyGxZtWN4AdpCQ4S0RrVa5YmHfsDX/+5JrFoQUNs5C7wAbcQqIErNVnn+6Z/xpc9/h7ieIEY6JoEXoN2ooKmlnk7z6otv8KU//zZJnLhI0AEHvAAdwiZKPZ1h/77DPPyFJxAR1Nq2Fwy9AB3EpkqczvDycwf5p4efwgSm7VlBUwUwRhbd8lQBkhesVWpplWf+8QX+d+/PMI1HxHbRNAFUYWo65uxU/YLb1HSdepzOyeBxqLr2AqsJj+55kqkzM0gbnwwyNQa9FVWIQsP2iXUEgVygls7Vfh09NsWBQycxIgz0RW01Pd8oKZbaWcsTDz/FfX+wG6sLayZbxZIFEIE0tQz3V9jzF3dSKgUXfe/MTMzzL77Bl7/6HD995SjLB0pYa5d6C92BVWKtsvffXuJ9u69nw9gI1lqMaW0xrXlZAFCrJ6jqXDXnwg36+iJ23byZv//ru9l10yhnp2o+O2igSqMxKeR73/iPtpWXmqqXiCyyOUmSxFKphHz2/jtYNzJIvZ7mtq283ahCPanx8k/28+YvjmKMafljYVsfAwUIQ0OSWgYHy9zzW1czPRO3PMwVCgOBKfHsv74AtL4w2JFP3oigCjfs2EBfJcTa9hR4ioBaJU7rvPBf+6hXY1c30MIo0BEBRNw20F+mVAqxOWgWzQ2qpNZSPZPw830HGsdadzkfe3OICYTQBPz0+VcBWhoBmlIP4GkyVklI2f/SQQCkhWUkHwFyiGJJbcKRN47P1Qy2KhvInQAivk1BVVAs9ZmUE7+cdMdaZECusgARSBKlWqtftFOoEaUUBVRKgeuU26UFSAHCIOTk0Uk2bVmLWnWdTZtMbgQQEZLEMryiwlUTo6DMVRAJIOq6XtfrMYcOneLQgRNEUUC5HHa0S1WrUGMQMZw5NdXS6+RKgGo9YXxsFZ/707sWfe/MTMzeH+/noa88y+HDkyzri7pSAkGoTtdaeo1clQEESK1rS0hTi23sz99Ulb6+iFtv28oXHryXzZtXUa3GXdum0FVVwZeCsHghcLYAmCQpq1b180efuZMwDLq2NrHVBd7cCXCphGFAmlrGx1ezc9cVTE3VurBNQSlXopZeofCfmKqyY8cm1EJXhQBrsSj9Q/0tvUyhBRBciBwcqiCm86NsmomqkqYJK1YNugMtkjs3TwFLoou+eGg0lmEgUIZHhtyxFhnQHQJcBDf+zrFwhLJzRlRzKY+qEAYhq9cOsXzlAICLcC2gawVQVaan4/OGh88NSxehFBqiKHSPWjmqUTSBEAUhl29dj4hgU4tp0XDyrhRAVamUI971rpHzBAAnQZykHDtymhNHz1AuR5RK7R+UcVGsxRpl2/XjLb9U1wlgjFCdSRgfX81fPvjRRd976sQUe3/4Ko8/8kNOHj9LXx66qguAQSJl6/bL3SHfHPzOmY3qF9sAVgz388EPbefzD97H+k3DuahRFGMoRSWuvH6MgaFlroKrhbfUtQLAua5nF9rAZRVJknLZ2iH+8E9+kygKOx4BNHXV4LvuuqEt1+tqAd4OEZmrUdw8toZdt21j6mytY/P3GIFSVGLtFcNsuWYz2oaZxXpagPmoKjtuHJsbv9AJrAqC4Tc+dlvb7qPrCoFZmB28Mri8z/36O/BIaESIghJXvnczE9eNteXXDz4C5I7xiU1zQrajt5MXICdYdQNCnnjoGR7d8yRxnLhKoG4cGeS5MKpKksa88O8vs+f+b3Li6CTGuJrAVuEFyB1KNZnh0GtH2fOZb/DG60daOnWMFyCHqFVirTN57AxffOCbHHztMGJakx14AXKKm2E0ZupMjS9/9lscOXjcZQdNnlDDC5BjVCG1MTOna3zlc99i6vQ0RpqbHXgBco4qJBozeWyar/3Vd+Y6NjTrEdELUADUKrGtcWDfEb73yNNN7f7mBSgI1lpqtsZTj/+IX7xyqFEoXHp5wAtQFBRIUwTDP/ztv5Cmtim1hV6AAmEVEhJOvnmWZ7/7EzdoZIlZgRegYLg5hGK+/9h/MnO2ylKbDb0ARUMVS0oyQyMKsKSygBeggKhVkrTGs999jno1dgtOZCwLeAEKiKqS2pTq6YSXfvxKY60BL0BPMTt7yt7v/497nbHziBegoChQT+q8vu8gk8dOZx5G7gUoKC7LVwIN+b8Xf545HS9AkWkMGHntxdezJ9GkW/F0AE2V1CYcePVQ5l5DXoAiI06Ak4dPceroZKYkvABFRt2sojaFI4eOZ0rCC1BwBENgAo6/eTLT+V6AwuMm0Jw85rOAnubsqelM53kBCo+b8Cau1TOd7QXoErK2CHsBuoSsw0i9AF2BEJVLmc70AhQeF/z7h/oyne0FKDyuELhizYpMZ3sBCo5bX8iyat3KTOd7AYpMY0pZEyiXbViVKQk/RUyRUSEIQobXDrFizVCmJHwEKDASCIEJ2bhlXeapZL0ARabRHfyKay/PnIQXoKC4LoBCSp2tO7LPKezLAIVFKIUlRt+9nqHVy1HVTB1DfQQoLK4Z+Mbbt7tXGccF+AhQQESEwBgqy0OuvnnCHfPjAnoHMUIUlNm5+0ZKlQjbGCqeBS9A0RDBqCHsg52734MqS1ouzwtQMMQIUVji9o+8j76BihshsoQphX0ZoEAYgYCQofUD7PrQe9yI4CXOJ+0jQFEQIAgAy72/v9vNHprx0W8+PgIUBGMMZVNm193XMXblxsZ08kv//foIUAAkECJTZuPEGu76+G1uGFiTlhLwAuQcEQiJGFzdx+98+sONY7Lk0D+LFyDHiEBgQpYtr/DJBz7CwNAyl+83cSURXwbIKRIIASH9gxV+98/uZe2m1dgm5fvz8QLkEDFCJCUGV1b41AO/zYaxkZYtH+sFyBWKBIZKUGHt2Eo+8em7Gb5syK8d3AtIYDAqRCbkuvdPcM/v3U6pHGFt67588AJ0HBFXm1s2ZfoGS9z9yVu54dZ3A246uGbn+W/FC9AJRBETQGophRVSm3DTHVdx5307Wb5yYG694GY96i2GF6BdiCBGMNaChJSCEil1rr75Cm6/50ZGt6wDaJT027eAtRegybi5mxVUMKKoupE7gQREJgKj9C+P2LFzG7fccQ0bxy8DGl+8SNtXL88kgLXCwrpI93o2ZL1d5Dr3vvnpyLzt0sLf+em8Na1L48LpvPMvopEKRoTACCIGQUnThDXrhhifWM+1N21h2/ZR+vorwLmlXzq1bH0mAUqhcTNUq2uiRIXQCHGcEsfGNVEv8v/MtmLFcUoYCKoQiBCFBhEljtNLaOlSbKoEgbuXIDSz0+YRBIYgEOI4uaT/x1olMIYkSefSUbmQ4ovvB0FAuRzQP7CM4dUDjGwYZnR8hM1bRli/eTVR6dzHbVOLmOZV6WZFtB0L1Hpyi28L6HG8AD2OF6DH8QL0OF6AHscL0ON4AXocL0CP4wXocbwAPY4XoMfxAvQ4/w8pKeSR3BPV8wAAAABJRU5ErkJggg==">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* ===================== SETTINGS — edit these ===================== */
+window.PORTAL_CONFIG = {
+  company: 'BHVAC',
+  legalName: 'BHVAC',
+  address: '14 Preston Ct, Brooklyn, NY 11234',
+  tagline: 'Heating · Cooling · Boilers · Chillers',
+  phone: '(718) 554-0111', // shown for calls
+  email: 'info@bhvac.com',
+  payLink: '',          // default online payment link (Stripe / QuickBooks / Square). Invoices can have their own.
+  remitTo: '',          // check / ACH instructions
+  supabaseUrl: 'https://uqrbyfjlsohdtjajmbrk.supabase.co',
+  supabaseAnonKey: 'sb_publishable_4wVRpbK7evwjBkt1ek0MrQ_XpQrFgVj'  // public key only — never the secret key
+};
+</script>
+<style>
+:root{--navy:#111111;--navy2:#262626;--accent:#111111;--accent2:#9a9a9a;--bg:#f4f6fa;--card:#fff;--line:#e3e7ef;--txt:#1b2333;--mut:#6b7488;--ok:#1f9d55;--warn:#b77400;--bad:#d64545;--blue:#2f6fde}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.45}
+a{color:var(--blue)}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--txt);text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button:hover,.btn:hover{border-color:#c3cad8}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--accent);border-color:var(--accent);color:#fff}.pri:hover{background:#333333;border-color:#333333}
+.grn{background:var(--ok);border-color:var(--ok);color:#fff}
+.sm{padding:6px 12px;font-size:13px}
+input,select,textarea{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff;color:var(--txt)}
+textarea{min-height:100px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #cfcfcf;border-color:var(--accent)}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 5px}
+/* header */
+header{background:var(--navy);color:#fff}
+.hwrap{max-width:1100px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:14px}
+.logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.cname{font-weight:800;font-size:18px}.ctag{font-size:12px;color:#b3b3b3}
+.hright{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:13px;color:#d4d4d4}
+.hright button{background:transparent;color:#fff;border-color:#555555}
+nav{background:var(--navy2)}
+.nwrap{max-width:1100px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto}
+nav a{color:#d4d4d4;text-decoration:none;padding:12px 14px;font-weight:600;font-size:14px;border-bottom:3px solid transparent;white-space:nowrap}
+nav a.on{color:#fff;border-bottom-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 12px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:16px}
+.kpi .l{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+.kpi .v{font-size:26px;font-weight:800;margin:6px 0 2px}
+.kpi .s{font-size:13px;color:var(--mut)}
+.kpi.due{border-color:#cfcfcf;background:#f7f7f7}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);padding:10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:#fafbfd}
+.r{text-align:right}.mut{color:var(--mut)}.small{font-size:13px}.nowrap{white-space:nowrap}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#eef0f4;color:#5a6378;white-space:nowrap}
+.b-Paid,.b-Completed,.b-Approved,.b-Active{background:#e2f6ea;color:var(--ok)}
+.b-Due,.b-Partial,.b-Sent,.b-Awaiting,.b-New{background:#fff4dc;color:var(--warn)}
+.b-Overdue,.b-Declined,.b-Expired{background:#fde8e8;color:var(--bad)}
+.b-Scheduled,.b-Dispatched,.b-En,.b-On,.b-Received{background:#e6efff;color:var(--blue)}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.ov{position:fixed;inset:0;background:rgba(15,31,58,.5);display:none;align-items:flex-start;justify-content:center;padding:30px 14px;overflow-y:auto;z-index:50}
+.ov.show{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:760px;width:100%;padding:24px}
+.modal h2{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.opt{border:2px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
+.opt.sel{border-color:var(--accent);background:#f7f7f7}
+.opt .price{font-size:22px;font-weight:800}
+.tot{text-align:right;line-height:1.9;margin-top:8px}.tot b{font-size:18px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;z-index:99}
+.toast.show{opacity:1}
+.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(160deg,var(--navy),#2a2a2a);padding:20px}
+.lbox{background:#fff;border-radius:18px;padding:30px;max-width:420px;width:100%}
+.demo{background:#f6f6f6;border:1px solid #dddddd;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:16px}
+.loc{display:inline-block;background:#eef1f6;border-radius:6px;padding:2px 8px;font-size:12px;margin-left:6px}
+.timeline{border-left:3px solid var(--line);margin-left:6px;padding-left:18px}
+.tl{position:relative;padding-bottom:18px}.tl::before{content:'';position:absolute;left:-26px;top:4px;width:13px;height:13px;border-radius:50%;background:#111;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+@media(max-width:700px){.hide-m{display:none}main{padding:18px 14px 50px}h1{font-size:22px}td,th{padding:9px 6px}}
+.bellb{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid #444;background:transparent;color:inherit;display:inline-grid;place-items:center;cursor:pointer;padding:0;margin-right:6px}
+.bellb .bdg{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#c0392b;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+header{position:relative}.bellp{position:absolute;right:16px;top:calc(100% - 6px);z-index:50;width:340px;max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;background:#fff;color:#111;border:1px solid #ddd;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:left}
+.bph{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff}.bph a{font-size:12px;color:#111}
+.bpi{padding:10px 14px;border-bottom:1px solid #eee;cursor:pointer;font-size:13px}.bpi:hover{background:#f6f6f6}.bpi.unread{background:#f3f3f3;font-weight:600}.bpi.unread .small{font-weight:400}
+.invdoc{color:#111;font-size:13.5px;line-height:1.45}.invdoc .ih{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.invdoc .r{text-align:right}.invdoc .it{font-size:24px;font-weight:800;letter-spacing:.06em}
+.invdoc .ic{margin-top:10px;color:#333}.invdoc .ib{display:flex;gap:36px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:2px solid #111}.invdoc .il{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#777;margin-bottom:3px}
+.invdoc table{width:100%;border-collapse:collapse;margin-top:6px}.invdoc .isv td{padding:5px 8px;border:1px solid #e3e3e3;vertical-align:top}.invdoc .isv td:nth-child(odd){color:#666;width:18%;background:#fafafa}.invdoc .iit th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#666;padding:6px 8px;border-bottom:2px solid #111}
+.invdoc .iit{margin-top:16px}.invdoc .iit td{padding:7px 8px;border-bottom:1px solid #eee}.invdoc th.r,.invdoc td.r{text-align:right}.invdoc .itot{margin:12px 0 0 auto;max-width:280px}.invdoc .itot div{display:flex;justify-content:space-between;padding:3px 0}.invdoc .ibal{border-top:2px solid #111;margin-top:4px;padding-top:6px!important;font-weight:800;font-size:15px}
+@media(max-width:600px){.invdoc .ih svg{height:60px!important}.invdoc .it{font-size:19px}}
+</style>
+<style>
+.mtab{display:none}
+@media(max-width:700px){
+ header .hwrap svg{height:36px!important}
+ nav{display:none}
+ .mtab{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--navy);padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.2)}
+ .mtab a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:#b9c2d0;text-decoration:none;font-size:10.5px;font-weight:600;padding:6px 0;border-radius:8px;text-align:center}
+ .mtab a span{font-size:20px;line-height:1}.mtab a.on{color:#fff;background:rgba(255,255,255,.1)}
+ main{padding-bottom:96px!important}
+ .ov{padding:0!important;align-items:stretch;background:#fff!important}.modal{border-radius:0!important;max-width:none!important;width:100%!important;min-height:100vh;min-height:100dvh;padding:16px 16px 90px!important;background:#fff!important;box-shadow:none!important}
+ .modal h2{position:sticky;top:0;background:#fff;z-index:2;margin:-16px -16px 12px!important;padding:12px 16px;border-bottom:1px solid #e3e7ef}
+ input,select,textarea{font-size:16px!important}button{min-height:42px}
+}
+</style>
+<link rel="manifest" href="/bhvac-app/portal/manifest.json"><link rel="apple-touch-icon" href="/bhvac-app/portal/icon-512.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BHVAC Portal"><meta name="theme-color" content="#111111"></head>
+<body>
+<div id="app"></div>
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CFG=window.PORTAL_CONFIG;
+const DEMO=!CFG.supabaseUrl||!CFG.supabaseAnonKey;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(+n||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return ymd(d)};
+const fdate=s=>{if(!s)return '';const d=new Date(String(s).slice(0,10)+'T12:00');return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+const ftime=t=>{if(!t)return '';let[h,m]=String(t).split(':');h=+h;return (h%12||12)+':'+m+(h<12?' AM':' PM')};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800)}
+function badge(s){return `<span class="badge b-${esc(String(s).split(' ')[0])}">${esc(s)}</span>`}
+const sub=items=>(items||[]).reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0);
+const invTotal=i=>{const s=sub(i.items);return s+s*(+i.taxRate||0)/100};
+const invPaid=i=>(i.payments||[]).reduce((a,p)=>a+(+p.amount||0),0);
+const invBal=i=>Math.max(0,invTotal(i)-invPaid(i));
+const invStatus=i=>{if(invBal(i)<=0.005)return 'Paid';if(i.due&&i.due<today())return 'Overdue';return invPaid(i)>0?'Partial':'Due'};
+
+/* ===================== DATA ===================== */
+let api;
+function demoApi(){
+  const t=today();
+  const KEY='jobswift_portal_demo_v2';
+  const seed=()=>({
+    me:{email:'maria@sunrise-living.com',name:'Maria Lopez'},
+    customers:[{id:'c1',name:'Maria Lopez',company:'Sunrise Senior Living – Edison',address:'120 Oak St, Edison, NJ'},{id:'c2',name:'Maria Lopez',company:'Sunrise Senior Living – Woodbridge',address:'88 Main St, Woodbridge, NJ'}],
+    equipment:[
+      {id:'e1',customerId:'c1',tag:'RTU-1',type:'Rooftop Unit',make:'Trane',model:'YSC120',serial:'T19K48820',location:'Roof – west',installDate:'2019-05-14',warrantyExp:'2024-05-14'},
+      {id:'e2',customerId:'c1',tag:'RTU-2',type:'Rooftop Unit',make:'Trane',model:'YSC120',serial:'T19K48821',location:'Roof – east',installDate:'2021-06-02',warrantyExp:addDays(t,200)},
+      {id:'e3',customerId:'c1',tag:'B-1',type:'Boiler',make:'Weil-McLain',model:'SlimFit 750',serial:'WM5531-22',location:'Basement',installDate:'2016-10-01'},
+      {id:'e4',customerId:'c2',tag:'AHU-1',type:'Air Handler',make:'Carrier',model:'39M',serial:'C3398112',location:'Mechanical room'}],
+    jobs:[
+      {id:'j1',number:'J-1041',customerId:'c1',equipmentId:'e2',type:'Service Call',status:'Completed',date:addDays(t,-6),time:'08:00',tech:'Jim',description:'RTU-2 not cooling, east wing warm.',notes:'Found failed run capacitor on condenser fan motor. Replaced capacitor, verified operation and pressures. Unit cooling normally.',signedBy:'Maria Lopez'},
+      {id:'j2',number:'J-1012',customerId:'c1',equipmentId:'e3',type:'Maintenance',status:'Completed',date:addDays(t,-40),time:'09:00',tech:'Mike',description:'Quarterly PM – boiler',notes:'Cleaned burner and flame sensor, checked combustion, tested low-water cutoff and safeties. Operating normally.',signedBy:'Front desk'},
+      {id:'j3',number:'J-1052',customerId:'c1',type:'Maintenance',status:'Scheduled',date:addDays(t,5),time:'08:00',tech:'Jim',description:'Quarterly PM – RTU-1, RTU-2 and boiler'},
+      {id:'j4',number:'J-1003',customerId:'c2',equipmentId:'e4',type:'Repair',status:'Completed',date:addDays(t,-55),time:'13:00',tech:'Mike',description:'AHU-1 belt squeal',notes:'Replaced worn belt and adjusted tension. Greased bearings.',signedBy:'R. Patel'}],
+    invoices:[
+      {id:'i1',number:'INV-5021',customerId:'c1',jobNumber:'J-1041',site:'120 Oak St, Edison, NJ',service:{date:addDays(t,-6),type:'Service Call',techs:'Jim',description:'RTU-2 not cooling, east wing warm.',notes:'Found failed run capacitor on condenser fan motor. Replaced capacitor, verified operation and pressures.',start:addDays(t,-6)+'T12:05:00Z',finish:addDays(t,-6)+'T13:15:00Z',hours:1.17},date:addDays(t,-6),due:addDays(t,24),taxRate:6.625,items:[{desc:'Service call – first hour',qty:1,price:195},{desc:'Run capacitor 45/5 MFD',qty:1,price:145}],payments:[]},
+      {id:'i2',number:'INV-5004',customerId:'c1',jobNumber:'J-1012',date:addDays(t,-40),due:addDays(t,-10),taxRate:0,items:[{desc:'Quarterly maintenance agreement – Q3',qty:1,price:1200}],payments:[{date:addDays(t,-20),amount:600,method:'Check',ref:'10442'}]},
+      {id:'i3',number:'INV-4990',customerId:'c2',jobNumber:'J-1003',date:addDays(t,-55),due:addDays(t,-25),taxRate:6.625,items:[{desc:'Labor',qty:1.5,price:135},{desc:'V-belt B48',qty:1,price:38}],payments:[{date:addDays(t,-30),amount:256.43,method:'ACH'}]}],
+    estimates:[
+      {id:'x1',number:'EST-2031',customerId:'c1',title:'Replace RTU-1 (end of life, out of warranty)',date:addDays(t,-3),status:'Sent',notes:'Includes crane, disconnect/reconnect, startup and 1-year labor warranty. Utility rebate paperwork handled by us.',valid:30,
+       options:[{name:'Good',desc:'Standard efficiency 10-ton, R-454B',items:[{desc:'10-ton RTU, standard efficiency',qty:1,price:14800},{desc:'Installation, crane & startup',qty:1,price:5200}]},
+                {name:'Better',desc:'High efficiency with economizer – qualifies for rebate',items:[{desc:'10-ton RTU, high efficiency w/ economizer',qty:1,price:17900},{desc:'Installation, crane & startup',qty:1,price:5200}]},
+                {name:'Best',desc:'High efficiency + variable speed + 5-yr parts & labor',items:[{desc:'10-ton RTU, variable speed',qty:1,price:21400},{desc:'Installation, crane & startup',qty:1,price:5200},{desc:'5-year parts & labor warranty',qty:1,price:1900}]}]}],
+    agreements:[{id:'a1',number:'AG-301',customerId:'c1',name:'Quarterly PM – 2 RTUs + boiler',status:'Active',visits:4,billing:'Quarterly',start:addDays(t,-200),end:addDays(t,165),nextVisit:addDays(t,5)}],
+    requests:[],
+    notifs:[{id:'n1',kind:'estimate',title:'New proposal ready',body:'Replace RTU-1 — review it in your portal.',link:'estimate:x1',read_at:null,created_at:new Date(Date.now()-3*864e5).toISOString()},
+            {id:'n2',kind:'job',title:'Service completed',body:'Job #J-1041 is complete. Thank you!',link:'job:j1',read_at:new Date().toISOString(),created_at:new Date(Date.now()-6*864e5).toISOString()}],
+    sms:{optIn:false,phone:''}
+  });
+  let db;try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!db)db=seed();
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+  let signed=false;try{signed=sessionStorage.getItem('portal_demo')==='1'}catch(e){}
+  return{
+    demo:true,
+    async session(){return signed?db.me:null},
+    async sendLink(){throw new Error('Demo mode — use "View demo account" below.')},
+    async demoLogin(){signed=true;try{sessionStorage.setItem('portal_demo','1')}catch(e){};return db.me},
+    async signOut(){signed=false;try{sessionStorage.removeItem('portal_demo')}catch(e){}},
+    async load(){return JSON.parse(JSON.stringify(db))},
+    async decide(id,optIdx,approve,name){const e=db.estimates.find(x=>x.id===id);e.status=approve?'Approved':'Declined';e.selected=approve?optIdx:null;e.approvedBy=name;e.approvedAt=new Date().toISOString();save()},
+    async request(r){db.requests.unshift({...r,id:'r'+Date.now(),status:'Received',createdAt:new Date().toISOString()});save()},
+    async setSms(optIn,phone){const d=String(phone||'').replace(/\D/g,'');if(optIn&&!(d.length===10||(d.length===11&&d[0]==='1')))throw new Error('Enter a valid US mobile number');db.sms={optIn,phone:optIn?phone:db.sms.phone};save()},
+    async notifs(){return JSON.parse(JSON.stringify(db.notifs||[]))},
+    async markRead(ids){const at=new Date().toISOString();(db.notifs||[]).forEach(n=>{if(!ids||ids.includes(n.id))n.read_at=n.read_at||at});save()},
+    onNotif(){return()=>{}},
+    reset(){localStorage.removeItem(KEY);location.reload()}
+  };
+}
+function supabaseApi(){
+  const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+  const rpc=async(fn,args={})=>{const{data,error}=await sb.rpc(fn,args);if(error)throw new Error(error.message);return data};
+  const J=r=>r||[];
+  return{
+    demo:false,
+    async session(){const{data}=await sb.auth.getSession();if(!data.session)return null;await rpc('portal_autolink').catch(()=>0);const me=await rpc('client_me');return me&&me.customers&&me.customers.length?me:{...me,unlinked:true}},
+    async sendLink(email){const r=await fetch(CFG.supabaseUrl+'/functions/v1/portal-login',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey},body:JSON.stringify({email})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not send the code — please try again')},
+    async register(r){await rpc('portal_register',{p_name:r.name,p_company:r.company||'',p_phone:r.phone||'',p_address:r.address})},
+    async sendSignup(email){const r=await fetch(CFG.supabaseUrl+'/functions/v1/portal-login',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey},body:JSON.stringify({email,signup:true})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not send the code — please try again')},
+    async verify(email,token){const{error}=await sb.auth.verifyOtp({email,token,type:'email'});if(error)throw new Error('That code didn’t work — check it or request a new one')},
+    async signOut(){await sb.auth.signOut()},
+    async load(){const me=await rpc('client_me');const[jobs,invoices,estimates,equipment,agreements,requests]=await Promise.all(['client_jobs','client_invoices','client_estimates','client_equipment','client_agreements','client_requests'].map(f=>rpc(f)));
+      const sms=await rpc('client_sms_status').catch(()=>({optIn:false,phone:''}));
+      const[rebates,promos,partner]=await Promise.all([rpc('client_rebates').catch(()=>[]),rpc('client_promos').catch(()=>[]),rpc('client_partner').catch(()=>false)]);
+      return{me,customers:me.customers||[],jobs:J(jobs),invoices:J(invoices),estimates:J(estimates),equipment:J(equipment),agreements:J(agreements),requests:J(requests),sms:sms||{optIn:false,phone:''},rebates:J(rebates).map(r=>{const all=r.units||[];const vis=all.filter(u=>!(u.specs&&u.specs.hide===true));return{...r,allUnits:all,units:vis}}),promos:J(promos),partner:!!partner}},
+    async setSms(optIn,phone){await rpc('client_set_sms',{p_opt_in:optIn,p_phone:phone})},
+    async rebNew(t,site,notes,cust){return rpc('client_rebate_new',{p_title:t,p_site:site,p_notes:notes,p_customer:cust||null})},
+    async unitSave(rid,u){return rpc('client_rebate_unit_save',{p_rebate:rid,p_unit:u})},
+    async unitDel(rid,uid){await rpc('client_rebate_unit_delete',{p_rebate:rid,p_unit:uid})},
+    async reqPricing(rid){await rpc('client_rebate_request_pricing',{p_rebate:rid})},
+    async rebNote(rid,t){await rpc('client_rebate_note',{p_rebate:rid,p_text:t})},
+    async addSite(cid,n,a,c,ph){return await rpc('client_add_site',{p_customer:cid||null,p_name:n,p_address:a,p_contact:c,p_phone:ph})},
+    async chooseOpt(rid,oid){await rpc('client_rebate_choose_option',{p_rebate:rid,p_option:oid})},
+    async docAdd(rid,f,kind){const path=`${rid}/partner/${Date.now()}-${f.name.replace(/[^\w.\- ()]+/g,'_')}`;const{error}=await sb.storage.from('rebate-files').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});if(error)throw new Error(error.message);return rpc('client_rebate_file_add',{p_rebate:rid,p_name:f.name,p_path:path,p_mime:f.type||'',p_size:f.size,p_kind:kind})},
+    async upload(path,blob){const{error}=await sb.storage.from('rebate-files').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw new Error(error.message)},
+    async signed(paths){if(!paths.length)return{};const{data}=await sb.storage.from('rebate-files').createSignedUrls(paths,3600);const o={};(data||[]).forEach(x=>{if(x.signedUrl)o[x.path]=x.signedUrl});return o},
+    async groupUnits(images){const{data:{session}}=await sb.auth.getSession();const r=await fetch(CFG.supabaseUrl+'/functions/v1/portal-ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+(session&&session.access_token)},body:JSON.stringify({action:'group',images})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'AI could not sort the photos');return d},
+    async readUnit(images){const{data:{session}}=await sb.auth.getSession();const r=await fetch(CFG.supabaseUrl+'/functions/v1/portal-ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+(session&&session.access_token)},body:JSON.stringify({images})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'AI could not read the photos');return d.unit},
+    async decide(id,optIdx,approve,name){await rpc('client_estimate_decide',{p_id:id,p_option:optIdx,p_approve:approve,p_name:name})},
+    async decideAgr(id,tier,approve,name){await rpc('client_agreement_decide',{p_id:id,p_tier:tier,p_approve:approve,p_name:name})},
+    async signDoc(kind,id,choice,name,title,signature){const{data:{session}}=await sb.auth.getSession();const r=await fetch(CFG.supabaseUrl+'/functions/v1/sign-doc',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+(session&&session.access_token)},body:JSON.stringify({kind,id,choice,name,title,signature})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not save your signature — please try again');return d},
+    async notifs(){const{data,error}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(50);if(error)throw new Error(error.message);return data||[]},
+    async markRead(ids){let q=sb.from('notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(ids)q=q.in('id',ids);await q},
+    onNotif(fn){const ch=sb.channel('portal-bell').on('postgres_changes',{event:'*',schema:'public',table:'notifications'},()=>fn()).subscribe();return()=>sb.removeChannel(ch)},
+    async request(r){await rpc('client_request_service',{p_customer:r.customerId,p_equipment:r.equipmentId||null,p_description:r.description,p_preferred_date:r.preferredDate||null,p_urgency:r.urgency,p_contact:r.contact,p_phone:r.phone,p_site:r.siteId||null})}
+  };
+}
+
+/* ===================== STATE / ROUTING ===================== */
+let D=null,me=null,loc='all',N=[],bellOpen=false,bellSub=null;
+const TABS=[['home','Overview'],['history','Service History'],['invoices','Invoices'],['estimates','Proposals & Contracts'],['equipment','Equipment'],['request','Request Service']];
+const isPartner=()=>!!(D&&(D.partner||(D.rebates||[]).length));
+const tabsNow=()=>isPartner()?[['home','Overview'],['rebates','Rebate Projects'],...TABS.slice(1)]:TABS;
+const tab=()=>{const h=location.hash.slice(1);return tabsNow().some(t=>t[0]===h)?h:'home'};
+window.addEventListener('hashchange',()=>render());
+const inLoc=x=>loc==='all'||x.customerId===loc;
+const locName=id=>{const c=(D.customers||[]).find(c=>c.id===id);return c?(c.company||c.name):''};
+const multi=()=>(D.customers||[]).length>1;
+
+async function boot(){
+  try{
+    if(!DEMO){await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js')}
+    api=DEMO?demoApi():supabaseApi();
+    me=await api.session();
+  }catch(e){me=null}
+  if(me&&!me.unlinked){await refresh()}else render();
+}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function refresh(){try{D=await api.load()}catch(e){toast('Could not load your account — please try again');D=null}await loadN(true);render();if(D&&!bellSub)bellSub=api.onNotif(()=>loadN().then(()=>{refresh()}))}
+async function loadN(quiet){try{N=await api.notifs()}catch(e){N=[]}if(!quiet)render()}
+const BELL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+function bellBtn(){const n=N.filter(x=>!x.read_at).length;return `<button class="bellb" aria-label="Notifications, ${n} unread" onclick="event.stopPropagation();bellOpen=!bellOpen;render()">${BELL}${n?`<span class="bdg">${n>99?'99+':n}</span>`:''}</button>`}
+function bellPanel(){if(!bellOpen)return '';const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+  return `<div class="bellp" onclick="event.stopPropagation()"><div class="bph"><b>Notifications</b><span style="flex:1"></span>${N.some(x=>!x.read_at)?'<a href="#" onclick="markAllN();return false">Mark all read</a>':''}</div>${N.length?N.map(x=>`<div class="bpi ${x.read_at?'':'unread'}" onclick="openN('${x.id}')"><div>${esc(x.title)}</div>${x.body?`<div class="small mut">${esc(x.body)}</div>`:''}<div class="small mut">${ago(x.created_at)}</div></div>`).join(''):'<div class="bpi mut small">No notifications yet.</div>'}</div>`}
+async function markAllN(){await api.markRead().catch(()=>{});await loadN()}
+async function openN(id){const x=N.find(n=>n.id===id);bellOpen=false;if(x&&!x.read_at){x.read_at=new Date().toISOString();api.markRead([id]).catch(()=>{})}
+  const k=String((x&&x.link)||'').split(':')[0];const to={job:'history',invoice:'invoices',estimate:'estimates',request:'request'}[k];if(to&&location.hash!=='#'+to)location.hash=to;else render()}
+document.addEventListener('click',()=>{if(bellOpen){bellOpen=false;render()}});
+
+/* ===================== RENDER ===================== */
+function render(){
+  if(!me||!D){$('#app').innerHTML=me&&me.unlinked?unlinked():login();return}
+  const t=tab();
+  $('#app').innerHTML=`<header><div class="hwrap"><div><svg style="height:30px;width:auto;display:block" role="img" aria-label="BHVAC" xmlns="http://www.w3.org/2000/svg" viewBox="40.4 192.39 756.09 209.77"><path fill="#fff" fill-rule="evenodd" d="M 40.41 192.39 L 40.41 402.16 L 183.35 402.16 C 220.21 402.16 250.17 372.19 250.17 335.34 C 250.17 311.96 238.18 291.58 220.21 279.6 C 225.9 270.91 229.2 260.42 229.2 249.03 C 229.2 217.86 203.73 192.39 172.56 192.39 Z M 728.41 266 C 690.87 266 660.33 296.54 660.33 334.08 C 660.33 371.62 690.87 402.16 728.41 402.16 L 796.49 402.16 L 796.49 377.84 L 728.41 377.84 C 704.29 377.84 684.64 358.2 684.64 334.08 C 684.64 309.96 704.29 290.31 728.41 290.31 L 796.49 290.31 L 796.49 266 Z M 541.29 377.84 L 528.84 402.16 L 556.07 402.16 L 568.52 377.84 L 598.29 319.49 L 628.04 377.84 L 640.49 402.16 L 667.73 402.16 L 655.28 377.84 L 598.29 266 Z M 538.96 266 L 526.51 290.31 L 496.75 348.67 L 466.99 290.31 L 454.54 266 L 427.31 266 L 439.76 290.31 L 496.75 402.16 L 553.75 290.31 L 566.19 266 Z M 391.33 266 L 391.33 315.41 L 303.8 315.41 L 303.8 266 L 279.49 266 L 279.49 402.16 L 303.8 402.16 L 303.8 339.72 L 391.33 339.72 L 391.33 402.16 L 415.64 402.16 L 415.64 266 Z M 391.33 266 M 79.26 232.55 L 79.26 402.16 L 52.62 402.16 L 52.62 220.61 L 67.32 220.61 C 73.91 220.61 79.26 225.96 79.26 232.55 M 115.99 257.13 L 115.99 402.16 L 89.36 402.16 L 89.36 245.2 L 104.05 245.2 C 110.64 245.2 115.99 250.54 115.99 257.13 M 153.33 277.94 L 153.33 402.16 L 126.7 402.16 L 126.7 266 L 141.39 266 C 147.98 266 153.33 271.34 153.33 277.94"/></svg><div class="ctag" style="margin-top:6px">Customer Portal</div></div>
+   <div class="hright"><span class="hide-m">${esc(me.email||'')}</span>${api.demo?'<button class="sm" onclick="api.reset()">Reset demo</button>':''}${bellBtn()}<button class="sm" onclick="signOut()">Sign out</button></div></div>${bellPanel()}</header>
+   <nav><div class="nwrap">${tabsNow().map(([k,l])=>`<a href="#${k}" class="${k===t?'on':''}">${l}</a>`).join('')}</div></nav>
+   <div class="mtab">${[['home','🏠','Home'],...(isPartner()?[['rebates','♻️','Rebates']]:[]),['estimates','📝','Proposals'],['invoices','💵','Invoices'],['history','🔧','History'],['equipment','🏭','Equipment'],['request','➕','Request']].map(([k,i,l])=>`<a href="#${k}" class="${k===t?'on':''}"><span>${i}</span>${l}</a>`).join('')}</div>
+   <main>${multi()?`<div class="row" style="margin-bottom:16px"><span class="mut small">Location</span><select style="max-width:360px" onchange="loc=this.value;render()"><option value="all">All locations (${D.customers.length})</option>${D.customers.map(c=>`<option value="${c.id}" ${loc===c.id?'selected':''}>${esc(c.company||c.name)}</option>`).join('')}</select></div>`:''}
+   ${({home:vHome,rebates:vRebates,history:vHistory,invoices:vInvoices,estimates:vEstimates,equipment:vEquipment,request:vRequest})[t]()}
+   <p class="mut small" style="margin-top:30px;text-align:center">${esc(CFG.company)}${CFG.phone?' · '+esc(CFG.phone):''}${CFG.email?' · '+esc(CFG.email):''}</p></main>`;
+}
+function login(){return `<div class="login"><div class="lbox"><div style="margin-bottom:22px"><svg style="height:46px;width:auto;display:block" role="img" aria-label="BHVAC" xmlns="http://www.w3.org/2000/svg" viewBox="40.4 192.39 756.09 209.77"><defs><linearGradient id="bhv7" x1="0" x2="1"><stop offset="0" stop-color="#334ca0"/><stop offset="0.082" stop-color="#4b4c96"/><stop offset="0.164" stop-color="#5e4c8d"/><stop offset="0.246" stop-color="#6e4c84"/><stop offset="0.328" stop-color="#7e4c7c"/><stop offset="0.41" stop-color="#8c4c72"/><stop offset="0.492" stop-color="#994c69"/><stop offset="0.574" stop-color="#a74c60"/><stop offset="0.656" stop-color="#b54b57"/><stop offset="0.738" stop-color="#c34b4c"/><stop offset="0.82" stop-color="#d04a3f"/><stop offset="0.902" stop-color="#de4833"/><stop offset="0.984" stop-color="#eb4825"/><stop offset="1" stop-color="#ef4823"/></linearGradient></defs><path fill="url(#bhv7)" d="M 40.41 192.39 L 40.41 402.16 L 183.35 402.16 C 220.21 402.16 250.17 372.19 250.17 335.34 C 250.17 311.96 238.18 291.58 220.21 279.6 C 225.9 270.91 229.2 260.42 229.2 249.03 C 229.2 217.86 203.73 192.39 172.56 192.39 Z M 728.41 266 C 690.87 266 660.33 296.54 660.33 334.08 C 660.33 371.62 690.87 402.16 728.41 402.16 L 796.49 402.16 L 796.49 377.84 L 728.41 377.84 C 704.29 377.84 684.64 358.2 684.64 334.08 C 684.64 309.96 704.29 290.31 728.41 290.31 L 796.49 290.31 L 796.49 266 Z M 541.29 377.84 L 528.84 402.16 L 556.07 402.16 L 568.52 377.84 L 598.29 319.49 L 628.04 377.84 L 640.49 402.16 L 667.73 402.16 L 655.28 377.84 L 598.29 266 Z M 538.96 266 L 526.51 290.31 L 496.75 348.67 L 466.99 290.31 L 454.54 266 L 427.31 266 L 439.76 290.31 L 496.75 402.16 L 553.75 290.31 L 566.19 266 Z M 391.33 266 L 391.33 315.41 L 303.8 315.41 L 303.8 266 L 279.49 266 L 279.49 402.16 L 303.8 402.16 L 303.8 339.72 L 391.33 339.72 L 391.33 402.16 L 415.64 402.16 L 415.64 266 Z M 391.33 266"/><path fill="#fff" d="M 79.26 232.55 L 79.26 402.16 L 52.62 402.16 L 52.62 220.61 L 67.32 220.61 C 73.91 220.61 79.26 225.96 79.26 232.55 M 115.99 257.13 L 115.99 402.16 L 89.36 402.16 L 89.36 245.2 L 104.05 245.2 C 110.64 245.2 115.99 250.54 115.99 257.13 M 153.33 277.94 L 153.33 402.16 L 126.7 402.16 L 126.7 266 L 141.39 266 C 147.98 266 153.33 271.34 153.33 277.94"/></svg><div class="mut small" style="margin-top:8px">Customer Portal</div></div>
+  <h2 style="margin-bottom:4px">${SIGNUP?'Create your account':'Sign in'}</h2><p class="mut small" style="margin-top:0">${SIGNUP?'New to '+esc(CFG.company)+'? Create a free account to request service and see your proposals and invoices.':'View your service history, invoices, proposals and equipment — and request service anytime.'}</p>
+  ${DEMO?`<div class="demo"><b>Demo mode</b> — not connected to live data yet.</div><button class="pri" style="width:100%" onclick="demoIn()">View demo account</button>`:
+  `${SIGNUP?regFields():''}<label>Email address</label><input id="em" type="email" autocomplete="email" placeholder="you@company.com" onkeydown="if(event.key==='Enter')${SIGNUP?'signupSend()':'sendLink()'}">
+  <button class="pri" style="width:100%;margin-top:14px" id="sl" onclick="${SIGNUP?'signupSend()':'sendLink()'}">${SIGNUP?'Create account':'Email me a sign-in code'}</button>
+  <div id="codebox" style="display:none"><label>6-digit code from the email</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" onkeydown="if(event.key==='Enter')verifyCode()">
+  <button class="pri" style="width:100%;margin-top:10px" id="vc" onclick="verifyCode()">Sign in</button></div>
+  <p class="mut small" id="lmsg">${SIGNUP?'We’ll email you a 6-digit code to confirm — no password needed.':'Use the email address we have on file for you — no password needed.'}</p>
+  <p class="small" style="margin-top:14px">${SIGNUP?'Already a customer? <a href="#" onclick="SIGNUP=false;render();return false">Sign in</a>':'New customer? <a href="#" onclick="SIGNUP=true;render();return false"><b>Create an account</b></a>'}</p>`}
+  ${CFG.phone?`<p class="small mut">Need access? Call ${esc(CFG.phone)}</p>`:''}</div></div>`}
+let SIGNUP=false,REG=null;
+function regFields(v){v=v||REG||{};return `<label>Your name *</label><input id="rg_name" autocomplete="name" value="${esc(v.name||'')}">
+  <label>Company / building <span class="mut small">(optional)</span></label><input id="rg_company" autocomplete="organization" value="${esc(v.company||'')}">
+  <label>Phone *</label><input id="rg_phone" type="tel" autocomplete="tel" value="${esc(v.phone||'')}">
+  <label>Service address *</label><input id="rg_address" autocomplete="street-address" placeholder="Street, city, state, ZIP" value="${esc(v.address||'')}">`}
+function regVals(){const g=id=>($('#'+id)||{}).value||'';const r={name:g('rg_name').trim(),company:g('rg_company').trim(),phone:g('rg_phone').trim(),address:g('rg_address').trim()};
+  if(!r.name)return toast('Enter your name'),null;if(String(r.phone).replace(/\D/g,'').length<10)return toast('Enter a valid phone number'),null;if(r.address.length<8)return toast('Enter the full service address'),null;return r}
+async function signupSend(){const r=regVals();if(!r)return;const em=$('#em').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){toast('Enter a valid email');return}REG=r;$('#sl').disabled=true;
+  try{await api.sendSignup(em);$('#codebox').style.display='';$('#sl').textContent='Send a new code';$('#sl').disabled=false;$('#sl').classList.remove('pri');
+    $('#lmsg').innerHTML='✅ We sent a 6-digit code to <b>'+esc(em)+'</b> (check spam too). Enter it above to finish.';setTimeout(()=>$('#code')&&$('#code').focus(),50)}
+  catch(e){$('#lmsg').textContent=e.message;$('#sl').disabled=false}}
+async function finishReg(){const r=regVals();if(!r)return;$('#fr').disabled=true;try{await api.register(r);REG=null;me=await api.session();if(me&&!me.unlinked)await refresh();else render()}catch(e){toast(e.message);$('#fr').disabled=false}}
+function unlinked(){return `<div class="login"><div class="lbox"><h2>Finish your account</h2><p class="small">Signed in as <b>${esc(me.email||'')}</b>. Tell us where you need service and you’re all set.</p>
+  ${regFields()}<button class="pri" id="fr" style="width:100%;margin-top:14px" onclick="finishReg()">Finish</button>
+  <p class="small mut" style="margin-top:12px">Already a customer with another email? Call ${esc(CFG.company)}${CFG.phone?' at '+esc(CFG.phone):''} and we’ll connect it. <a href="#" onclick="signOut();return false">Sign out</a></p></div></div>`}
+function unlinkedOld(){return `<div class="login"><div class="lbox"><h2>Almost there</h2><p>You’re signed in as <b>${esc(me.email||'')}</b>, but this email isn’t linked to a customer account yet. Please contact ${esc(CFG.company)}${CFG.phone?' at '+esc(CFG.phone):''} and we’ll connect it.</p><button onclick="signOut()">Sign out</button></div></div>`}
+async function demoIn(){me=await api.demoLogin();await refresh()}
+async function sendLink(){const em=$('#em').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){toast('Enter a valid email');return}$('#sl').disabled=true;
+  try{await api.sendLink(em);$('#codebox').style.display='';$('#sl').textContent='Send a new code';$('#sl').disabled=false;$('#sl').classList.remove('pri');
+    $('#lmsg').innerHTML='✅ If <b>'+esc(em)+'</b> is on file with '+esc(CFG.company)+', a 6-digit code is on its way (check spam too). Enter it above, or tap the button in the email.';setTimeout(()=>$('#code')&&$('#code').focus(),50)}
+  catch(e){$('#lmsg').textContent=e.message;$('#sl').disabled=false}}
+async function verifyCode(){const em=$('#em').value.trim(),c=($('#code').value||'').replace(/\D/g,'');if(c.length<6){toast('Enter the 6-digit code');return}$('#vc').disabled=true;
+  try{await api.verify(em,c);me=await api.session();if(me&&me.unlinked&&REG){await api.register(REG);REG=null;me=await api.session()}if(me&&!me.unlinked)await refresh();else render()}catch(e){$('#lmsg').textContent=e.message;$('#vc').disabled=false}}
+async function signOut(){await api.signOut();me=null;D=null;location.hash='';render()}
+
+/* ---------- Overview ---------- */
+function vHome(){
+  const inv=D.invoices.filter(inLoc),bal=inv.reduce((a,i)=>a+invBal(i),0),over=inv.filter(i=>invStatus(i)==='Overdue');
+  const up=D.jobs.filter(inLoc).filter(j=>!['Completed','Canceled'].includes(j.status)&&j.date).sort((a,b)=>a.date.localeCompare(b.date));
+  const est=D.estimates.filter(inLoc).filter(e=>e.status==='Sent');const pc=(D.agreements||[]).filter(inLoc).filter(a=>a.status==='Sent');
+  const ag=D.agreements.filter(inLoc).filter(a=>a.status==='Active');
+  const last=D.jobs.filter(inLoc).filter(j=>j.status==='Completed').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+  return `<h1>Welcome${D.me&&D.me.name?', '+esc(D.me.name.split(' ')[0]):''}</h1><p class="sub">Here’s a summary of your account.</p>
+  <div class="grid">
+   <div class="card kpi ${bal?'due':''}"><div class="l">Balance due</div><div class="v">${money(bal)}</div><div class="s" style="${over.length?'color:var(--bad)':''}">${over.length?over.length+' overdue invoice'+(over.length>1?'s':''):'All caught up'}</div>${bal?`<a class="btn pri sm" href="#invoices" style="margin-top:10px">View & pay</a>`:''}</div>
+   <div class="card kpi"><div class="l">Next visit</div><div class="v" style="font-size:20px">${up[0]?fdate(up[0].date):'None scheduled'}</div><div class="s">${up[0]?esc(up[0].type)+(up[0].time?' · '+ftime(up[0].time):'')+(multi()?'<br>'+esc(locName(up[0].customerId)):''):'<a href="#request">Request service</a>'}</div></div>
+   <div class="card kpi"><div class="l">Proposals awaiting you</div><div class="v">${est.length+pc.length}</div><div class="s">${est.length+pc.length?'<a href="#estimates">Review & approve</a>':'Nothing pending'}</div></div>
+   <div class="card kpi"><div class="l">Maintenance plan</div><div class="v" style="font-size:20px">${ag.length?'Active':'—'}</div><div class="s">${ag.length?esc(ag[0].name)+'<br>Renews '+fdate(ag[0].end):'Ask us about a maintenance plan'}</div></div>
+  </div>
+  ${pc.length?`<div class="card" style="border-color:#cfcfcf"><h2>🔧 Maintenance contract ready for your review</h2>${pc.map(a=>`<div class="row"><div><b>${esc(a.name||'Maintenance contract')}</b><div class="mut small">${esc(a.number)} · ${fdate(a.start)} – ${fdate(a.end)}</div></div><span class="sp"></span><button class="pri sm" onclick="openAgrP('${a.id}')">Choose plan & approve</button></div>`).join('')}</div>`:''}
+  ${est.length?`<div class="card" style="border-color:#cfcfcf"><h2>📝 Proposal ready for your review</h2>${est.map(e=>`<div class="row"><div><b>${esc(e.title)}</b><div class="mut small">${esc(e.number)} · ${fdate(e.date)}${multi()?' · '+esc(locName(e.customerId)):''}</div></div><span class="sp"></span><button class="pri sm" onclick="openEst('${e.id}')">Review</button></div>`).join('<hr style="border:none;border-top:1px solid var(--line)">')}</div>`:''}
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+   <div class="card"><h2>Most recent service</h2>${last?`<b>${esc(last.type)}</b> · ${fdate(last.date)}<p class="small" style="margin:8px 0">${esc(last.notes||last.description||'')}</p><a href="#history" class="small">See full history →</a>`:'<div class="empty">No completed service yet</div>'}</div>
+   ${(ss=>`<div class="card"><h2>📍 Your service addresses (${ss.length})</h2>${ss.length?`<table class="small">${ss.map(x=>`<tr><td><b>${esc(x.name&&x.name!=='Main'?x.name:(x.c.company||x.c.name||''))}</b><div class="mut">${esc(x.address)}</div></td></tr>`).join('')}</table>`:'<p class="small mut">No addresses yet.</p>'}<button class="sm pri" style="margin-top:8px" onclick="siteForm()">+ Add a location</button></div>`)(D.customers.filter(c=>loc==='all'||c.id===loc).flatMap(c=>(c.sites||[]).map(x=>({...x,c}))))}
+   ${smsCard()}
+   <div class="card"><h2>Need service?</h2><p class="small mut">Submit a request any time — our office will confirm a time with you.</p><a class="btn pri" href="#request">Request service</a>${CFG.phone?`<p class="small" style="margin-bottom:0">Emergency? Call <b>${esc(CFG.phone)}</b></p>`:''}</div>
+  </div>`;
+}
+
+/* ---------- Service history ---------- */
+function vHistory(){
+  const js=D.jobs.filter(inLoc).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const up=js.filter(j=>!['Completed','Canceled'].includes(j.status)),done=js.filter(j=>j.status==='Completed');
+  const item=j=>{const eq=D.equipment.find(e=>e.id===j.equipmentId);const inv=D.invoices.find(i=>i.jobNumber===j.number);
+    return `<div class="tl"><div class="row"><b>${fdate(j.date)}</b>${badge(j.status)}<span class="mut small">${esc(j.number)}</span>${multi()?`<span class="loc">${esc(locName(j.customerId))}</span>`:''}</div>
+    <div style="margin-top:4px"><b>${esc(j.type)}</b>${eq?` · ${esc(eq.tag||'')} ${esc(eq.type||'')}`:''}${j.tech?` · Technician: ${esc(j.tech)}`:''}</div>
+    ${j.description?`<div class="small mut" style="margin-top:4px">Reported: ${esc(j.description)}</div>`:''}
+    ${j.notes?`<div class="small" style="margin-top:6px;background:#f7f9fc;border-radius:8px;padding:8px 10px"><b>Work performed:</b> ${esc(j.notes)}</div>`:''}
+    <div class="small mut" style="margin-top:4px">${j.signedBy?'Signed off by '+esc(j.signedBy):''}${inv?` · <a href="#invoices" onclick="setTimeout(()=>openInv('${inv.id}'),50)">Invoice ${esc(inv.number)}</a>`:''}</div></div>`};
+  return `<h1>Service History</h1><p class="sub">Every visit, what was found, and what was done.</p>
+  ${up.length?`<div class="card"><h2>Upcoming</h2>${up.map(j=>`<div class="row" style="padding:6px 0"><b>${fdate(j.date)}${j.time?' · '+ftime(j.time):''}</b>${badge(j.status)}<span>${esc(j.type)}</span>${multi()?`<span class="loc">${esc(locName(j.customerId))}</span>`:''}</div>`).join('')}</div>`:''}
+  <div class="card"><h2>Completed visits (${done.length})</h2>${done.length?`<div class="timeline">${done.map(item).join('')}</div>`:'<div class="empty">No completed visits yet</div>'}</div>`;
+}
+
+/* ---------- Invoices ---------- */
+function vInvoices(){
+  const inv=D.invoices.filter(inLoc).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const bal=inv.reduce((a,i)=>a+invBal(i),0);
+  return `<h1>Invoices</h1><p class="sub">Open balance: <b>${money(bal)}</b></p>
+  <div class="card" style="padding:0;overflow-x:auto">${inv.length?`<table><tr><th>Invoice</th>${multi()?'<th class="hide-m">Location</th>':''}<th>Date</th><th class="hide-m">Due</th><th>Status</th><th class="r">Total</th><th class="r">Balance</th><th></th></tr>
+  ${inv.map(i=>`<tr class="click" onclick="openInv('${i.id}')"><td><b>${esc(i.number)}</b>${i.jobNumber?`<div class="mut small">Job ${esc(i.jobNumber)}</div>`:''}</td>${multi()?`<td class="hide-m small">${esc(locName(i.customerId))}</td>`:''}<td class="nowrap">${fdate(i.date)}</td><td class="hide-m nowrap">${fdate(i.due)}</td><td>${badge(invStatus(i))}</td><td class="r">${money(invTotal(i))}</td><td class="r"><b>${money(invBal(i))}</b></td><td class="r">${invBal(i)&&payLink(i)?`<a class="btn pri sm" href="${esc(payLink(i))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Pay</a>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">No invoices</div>'}</div>
+  ${CFG.remitTo?`<p class="small mut">Paying by check or ACH: ${esc(CFG.remitTo)}</p>`:''}`;
+}
+const payLink=i=>i.payLink||CFG.payLink;
+const INV_LOGO=`<svg style="height:52px;width:auto;display:block" role="img" aria-label="BHVAC" xmlns="http://www.w3.org/2000/svg" viewBox="40.4 192.39 756.09 209.77"><defs><linearGradient id="bhv8" x1="0" x2="1"><stop offset="0" stop-color="#334ca0"/><stop offset="0.082" stop-color="#4b4c96"/><stop offset="0.164" stop-color="#5e4c8d"/><stop offset="0.246" stop-color="#6e4c84"/><stop offset="0.328" stop-color="#7e4c7c"/><stop offset="0.41" stop-color="#8c4c72"/><stop offset="0.492" stop-color="#994c69"/><stop offset="0.574" stop-color="#a74c60"/><stop offset="0.656" stop-color="#b54b57"/><stop offset="0.738" stop-color="#c34b4c"/><stop offset="0.82" stop-color="#d04a3f"/><stop offset="0.902" stop-color="#de4833"/><stop offset="0.984" stop-color="#eb4825"/><stop offset="1" stop-color="#ef4823"/></linearGradient></defs><path fill="url(#bhv8)" d="M 40.41 192.39 L 40.41 402.16 L 183.35 402.16 C 220.21 402.16 250.17 372.19 250.17 335.34 C 250.17 311.96 238.18 291.58 220.21 279.6 C 225.9 270.91 229.2 260.42 229.2 249.03 C 229.2 217.86 203.73 192.39 172.56 192.39 Z M 728.41 266 C 690.87 266 660.33 296.54 660.33 334.08 C 660.33 371.62 690.87 402.16 728.41 402.16 L 796.49 402.16 L 796.49 377.84 L 728.41 377.84 C 704.29 377.84 684.64 358.2 684.64 334.08 C 684.64 309.96 704.29 290.31 728.41 290.31 L 796.49 290.31 L 796.49 266 Z M 541.29 377.84 L 528.84 402.16 L 556.07 402.16 L 568.52 377.84 L 598.29 319.49 L 628.04 377.84 L 640.49 402.16 L 667.73 402.16 L 655.28 377.84 L 598.29 266 Z M 538.96 266 L 526.51 290.31 L 496.75 348.67 L 466.99 290.31 L 454.54 266 L 427.31 266 L 439.76 290.31 L 496.75 402.16 L 553.75 290.31 L 566.19 266 Z M 391.33 266 L 391.33 315.41 L 303.8 315.41 L 303.8 266 L 279.49 266 L 279.49 402.16 L 303.8 402.16 L 303.8 339.72 L 391.33 339.72 L 391.33 402.16 L 415.64 402.16 L 415.64 266 Z M 391.33 266"/><path fill="#fff" d="M 79.26 232.55 L 79.26 402.16 L 52.62 402.16 L 52.62 220.61 L 67.32 220.61 C 73.91 220.61 79.26 225.96 79.26 232.55 M 115.99 257.13 L 115.99 402.16 L 89.36 402.16 L 89.36 245.2 L 104.05 245.2 C 110.64 245.2 115.99 250.54 115.99 257.13 M 153.33 277.94 L 153.33 402.16 L 126.7 402.16 L 126.7 266 L 141.39 266 C 147.98 266 153.33 271.34 153.33 277.94"/></svg>`;
+const ftm=iso=>iso?new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'—';
+const fdur=h=>{const m=Math.round((+h||0)*60);return `${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`};
+function invDoc(i){const s=sub(i.items),tax=s*(+i.taxRate||0)/100;const c=(D.customers||[]).find(x=>x.id===i.customerId)||{};const sv=i.service;
+  return `<div class="invdoc"><div class="ih"><div>${INV_LOGO}</div><div class="r"><div class="it">INVOICE</div><div><b>${esc(i.number)}</b></div><div>Date: ${fdate(i.date)}</div><div>Due: ${fdate(i.due)}</div>${i.po?`<div>PO: ${esc(i.po)}</div>`:''}${i.jobNumber?`<div>Job: ${esc(i.jobNumber)}</div>`:''}<div style="margin-top:6px">${badge(invStatus(i))}</div></div></div>
+  <div class="ic"><b>${esc(CFG.legalName||CFG.company)}</b>${CFG.address?'<br>'+esc(CFG.address):''}<br>${esc(CFG.phone||'')}${CFG.email?' · '+esc(CFG.email):''}</div>
+  <div class="ib"><div><div class="il">Bill to</div><b>${esc(c.company||c.name||'')}</b>${c.company&&c.name&&c.name!==c.company?'<br>'+esc(c.name):''}${c.address?'<br>'+esc(c.address):''}</div>${i.site?`<div><div class="il">Service location</div>${esc(i.site)}</div>`:''}</div>
+  ${sv?`<div class="il" style="margin-top:14px">Service details</div><table class="isv"><tr><td>Service date</td><td><b>${fdate(sv.date||(sv.start||'').slice(0,10))}</b></td><td>Technician</td><td><b>${esc(sv.techs||'—')}</b></td></tr>
+   ${sv.start?`<tr><td>Arrived / started</td><td><b>${ftm(sv.start)}</b></td><td>Finished</td><td><b>${sv.finish?ftm(sv.finish):'in progress'}</b></td></tr><tr><td>Total time on site</td><td colspan="3"><b>${fdur(sv.hours)}</b></td></tr>`:''}
+   ${sv.description?`<tr><td>Work requested</td><td colspan="3">${esc(sv.description)}</td></tr>`:''}${sv.notes?`<tr><td>Work performed</td><td colspan="3">${esc(sv.notes).replace(/\n/g,'<br>')}</td></tr>`:''}</table>`:''}
+  ${i.notes&&!(sv&&i.notes===sv.description)?`<p class="small">${esc(i.notes)}</p>`:''}
+  <table class="iit"><tr><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr>${(i.items||[]).map(x=>`<tr><td>${esc(x.desc)}</td><td class="r">${esc(x.qty)}</td><td class="r">${money(x.price)}</td><td class="r">${money(x.qty*x.price)}</td></tr>`).join('')}</table>
+  <div class="itot"><div><span>Subtotal</span><span>${money(s)}</span></div>${+i.taxRate?`<div><span>Tax (${esc(i.taxRate)}%)</span><span>${money(tax)}</span></div>`:''}<div><span>Total</span><span>${money(s+tax)}</span></div>${(i.payments||[]).map(p=>`<div class="mut"><span>Payment ${fdate(p.date)} ${esc(p.method||'')}</span><span>−${money(p.amount)}</span></div>`).join('')}<div class="ibal"><span>Balance due</span><span>${money(invBal(i))}</span></div></div>
+  ${CFG.remitTo?`<p class="small mut">Remit to: ${esc(CFG.remitTo)}</p>`:''}</div>`}
+function openInv(id){const i=D.invoices.find(x=>x.id===id);if(!i)return;
+  modal(`<h2><span>Invoice ${esc(i.number)}</span><button class="sm" onclick="closeM()">✕</button></h2>${invDoc(i)}
+  <div class="row" style="margin-top:16px"><button class="sm" onclick="printInv('${i.id}')">🖨 Print / Save PDF</button><span class="sp"></span>${invBal(i)?(payLink(i)?`<a class="btn pri" href="${esc(payLink(i))}" target="_blank" rel="noopener">💳 Pay ${money(invBal(i))} online</a>`:`<span class="small mut">${CFG.remitTo?'Remit to: '+esc(CFG.remitTo):'Please contact us to pay.'}</span>`):'<span class="badge b-Paid">Paid in full — thank you!</span>'}</div>`)}
+function printInv(id){const i=D.invoices.find(x=>x.id===id);const w=window.open('','_blank');if(!w){toast('Allow pop-ups to print');return}
+  const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice ${esc(i.number)}</title><style>${css}@page{margin:14mm}body{background:#fff;padding:24px}</style></head><body>${invDoc(i)}<script>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close()}
+
+/* ---------- Estimates ---------- */
+const TIER_N={1:'Tier 1 — Basic',2:'Tier 2 — Standard',3:'Tier 3 — Comprehensive'};
+const TIER_D={1:'Filters, belts, condensate drains and pans, visual inspection, thermostats, water leaks.',2:'Everything in Tier 1 plus lubrication / greasing, electrical components, fan motors and blowers, amp draws, refrigerant pressures, dampers, controls and safeties.',3:'Everything in Tier 2 plus chemical coil cleaning, compressor tests, superheat / subcooling, combustion analysis, heat exchanger and burner, cooling tower and strainer cleaning, and a full diagnostic report.'};
+function agContracts(){const cs=(D.agreements||[]).filter(inLoc).filter(a=>a.status==='Sent'||(a.tiers&&Object.keys(a.tiers).length));
+  return cs.length?`<div class="card" style="padding:0;overflow-x:auto;margin-bottom:16px"><table><tr><th>Maintenance contract</th><th class="hide-m">Term</th><th>Status</th><th></th></tr>${cs.map(a=>`<tr class="click" onclick="openAgrP('${a.id}')"><td><b>${esc(a.number)}</b> ${esc(a.name||'')}${multi()?`<div class="mut small">${esc(locName(a.customerId))}</div>`:''}</td><td class="hide-m small">${fdate(a.start)} – ${fdate(a.end)}</td><td>${badge(a.status==='Sent'?'Awaiting approval':a.status)}</td><td class="r"><button class="sm ${a.status==='Sent'?'pri':''}">${a.status==='Sent'?'Review':'View'}</button></td></tr>`).join('')}</table></div>`:''}
+let tpick=null;
+function openAgrP(id,keep){const a=(D.agreements||[]).find(x=>x.id===id);if(!a)return;const open=a.status==='Sent';if(!keep)tpick=+a.tier||2;
+  const ts=Object.keys(a.tiers||{}).map(Number).sort();const show=open?ts:[+a.tier||ts[0]].filter(Boolean);const cmp=a.compare||[];
+  const cnt=t=>cmp.reduce((n,u)=>n+(u.tasks||[]).filter(x=>x[1]<=t).length,0);
+  const sel=t=>open?tpick===t:+a.tier===t;const col=t=>`style="${sel(t)?'background:#111;color:#fff;':''}text-align:center;${open?'cursor:pointer':''}" ${open?`onclick="tpick=${t};openAgrP('${a.id}',1)"`:''}`;
+  const pay=t=>{const x=a.tiers[t]||{};return x.count>1?`${+a.initial?money(x.first)+' first, then ':''}${money(x.next)} × ${x.count-(+a.initial?1:0)}`:''};
+  const grid=`<div style="overflow-x:auto"><table class="cmp" style="width:100%;border-collapse:collapse;font-size:14px">
+   <tr><th style="text-align:left"></th>${show.map(t=>`<th ${col(t)}>${TIER_N[t].replace(' — ','<br>')}${!open&&+a.tier===t?'<div class="small">Selected</div>':''}</th>`).join('')}</tr>
+   <tr><td><b>Annual price</b></td>${show.map(t=>`<td ${col(t)}><b style="font-size:17px">${money((a.tiers[t]||{}).price)}</b></td>`).join('')}</tr>
+   <tr><td>Payments (${esc((a.plan||'').toLowerCase())})</td>${show.map(t=>`<td ${col(t)} class="small">${pay(t)}</td>`).join('')}</tr>
+   ${cmp.length?`<tr><td>Service items per year</td>${show.map(t=>`<td ${col(t)}>${cnt(t)}</td>`).join('')}</tr>`:''}
+   <tr><td>What’s covered</td>${show.map(t=>`<td ${col(t)} class="small" style="vertical-align:top">${TIER_D[t]}</td>`).join('')}</tr></table></div>`;
+  const units=cmp.length?`<details style="margin:12px 0"><summary style="cursor:pointer;font-weight:600">Compare unit by unit (${cmp.length} units)</summary>${cmp.map(u=>`<div style="margin-top:12px"><b>${esc(u.tag)}</b>${u.type&&u.type!==u.tag?` <span class="mut small">${esc(u.type)}</span>`:''}
+     <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:4px"><tr><th style="text-align:left">Service item</th>${show.map(t=>`<th style="width:60px;text-align:center">Tier ${t}</th>`).join('')}</tr>
+     ${(u.tasks||[]).map(x=>`<tr><td>${esc(x[0])}</td>${show.map(t=>`<td style="text-align:center;${sel(t)?'background:#f1f1f1;':''}">${x[1]<=t?'✓':'<span class="mut">—</span>'}</td>`).join('')}</tr>`).join('')}</table></div>`).join('')}</details>`:'';
+  modal(`<style>.cmp td,.cmp th{border:1px solid #e3e7ef;padding:9px 10px}</style><h2><span>Maintenance Contract ${esc(a.number)}</span><button class="sm" onclick="closeM()">✕</button></h2>
+  <div class="row small mut" style="margin-bottom:10px"><span>${esc(a.freq||'')} visits</span><span>${fdate(a.start)} – ${fdate(a.end)}</span>${a.site?`<span>${esc(a.site)}</span>`:''}${badge(open?'Awaiting approval':a.status)}</div>
+  ${a.pdf?`<p><a class="btn" href="#" draggable="true" data-drag="${esc(a.pdf)}" data-dname="Contract.pdf" title="Drag into a folder on your computer, or click to open" onclick="pdfView('${esc(a.pdf)}','Contract.pdf');return false" style="display:inline-block;text-decoration:none">📄 View full contract (PDF)</a></p>`:''}
+  ${open?`<p class="small" style="margin:10px 0 6px"><b>Compare and choose your service level</b> — tap a column to select it. We quoted ${TIER_N[+a.tier||2]}.</p>`:''}
+  ${grid}${units}
+  ${open?`<div class="card" style="background:#fafbfd;margin-top:12px"><label style="margin-top:0">Your name</label><input id="apn" value="${esc(D.me&&D.me.name||'')}" placeholder="Full name"><label>Title <span class="mut small">(optional)</span></label><input id="apt" placeholder="e.g. Facilities Manager">
+    <label>Signature</label><div style="position:relative"><canvas id="sigpad" style="width:100%;height:150px;border:1.5px dashed #c7ced9;border-radius:10px;background:#fff;touch-action:none;cursor:crosshair;display:block"></canvas><button class="sm" type="button" onclick="sigClear()" style="position:absolute;right:8px;top:8px">Clear</button></div><div class="small mut" style="margin-top:4px">Sign with your finger or mouse.</div>
+   <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--txt)"><input type="checkbox" id="apc" style="width:auto;margin-top:3px"> I have read the maintenance contract and authorize ${esc(CFG.company)} to provide the selected service level at the price and payment schedule shown. This counts as my signature.</label>
+   <div class="row" style="margin-top:12px"><button onclick="decideAgr('${a.id}',false)">Decline</button><span class="sp"></span><button class="grn" onclick="decideAgr('${a.id}',true)">✓ Approve ${tpick?TIER_N[tpick]+' — '+money((a.tiers[tpick]||{}).price)+'/yr':''}</button></div></div>`
+  :a.approvedBy?`<p class="small">${a.status==='Declined'?'Declined':'Approved'} by <b>${esc(a.approvedBy)}</b> on ${fdate(a.approvedAt)}.</p>`:''}`);$('#modal').style.maxWidth='920px'}
+async function decideAgr(id,approve){const name=$('#apn').value.trim();if(approve&&!tpick){toast('Choose a service level');return}if(!name){toast('Please enter your name');return}if(approve&&!$('#apc').checked){toast('Please check the authorization box');return}
+  let sg='';if(approve){sg=sigData();if(!sg){toast('Please sign in the signature box');return}}
+  try{if(approve)await api.signDoc('agreement',id,tpick,name,($('#apt')||{}).value||'',sg);else await api.decideAgr(id,null,false,name);window._sig='';closeM();await refresh();toast(approve?'Signed & approved — thank you! A signed copy is on its way to your email.':'Contract declined. Thank you for letting us know.')}catch(err){toast(err.message||'Something went wrong')}}
+/* ---- signature pad ---- */
+function sigInit(c){if(!c||c.dataset.init)return;c.dataset.init='1';const r=window.devicePixelRatio||1;const W=c.clientWidth||600,H=c.clientHeight||150;c.width=W*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';c._ink=0;
+  if(window._sig){const im=new Image();im.onload=()=>{x.drawImage(im,0,0,W,H);c._ink=99};im.src=window._sig}
+  let on=false,lx=0,ly=0;const pos=e=>{const b=c.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return[p.clientX-b.left,p.clientY-b.top]};
+  const down=e=>{e.preventDefault();on=true;[lx,ly]=pos(e)};const move=e=>{if(!on)return;e.preventDefault();const[nx,ny]=pos(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();c._ink++;lx=nx;ly=ny};const up=()=>{if(on){on=false;window._sig=c._ink>8?c.toDataURL('image/png'):window._sig}};
+  c.addEventListener('mousedown',down);c.addEventListener('mousemove',move);window.addEventListener('mouseup',up);c.addEventListener('touchstart',down,{passive:false});c.addEventListener('touchmove',move,{passive:false});c.addEventListener('touchend',up)}
+function sigClear(){const c=document.getElementById('sigpad');if(!c)return;c.getContext('2d').clearRect(0,0,c.width,c.height);c._ink=0;window._sig=''}
+function sigData(){const c=document.getElementById('sigpad');if(c&&c._ink>8)return c.toDataURL('image/png');return window._sig||''}
+new MutationObserver(()=>{const c=document.getElementById('sigpad');if(c&&!c.dataset.init)sigInit(c)}).observe(document.documentElement,{childList:true,subtree:true});
+function vEstimates(){const es=D.estimates.filter(inLoc).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return `<h1>Proposals & Contracts</h1><p class="sub">Review proposals and maintenance contracts and approve the option that’s right for you.</p>${agContracts()}
+  <div class="card" style="padding:0;overflow-x:auto">${es.length?`<table><tr><th>Proposal</th><th>Scope</th><th class="hide-m">Date</th><th>Status</th><th></th></tr>${es.map(e=>`<tr class="click" onclick="openEst('${e.id}')"><td><b>${esc(e.number)}</b></td><td>${esc(e.title)}${multi()?`<div class="mut small">${esc(locName(e.customerId))}</div>`:''}</td><td class="hide-m nowrap">${fdate(e.date)}</td><td>${badge(e.status==='Sent'?'Awaiting approval':e.status)}</td><td class="r"><button class="sm ${e.status==='Sent'?'pri':''}">${e.status==='Sent'?'Review':'View'}</button></td></tr>`).join('')}</table>`:'<div class="empty">No estimates</div>'}</div>`}
+let pick=null;
+function openEst(id,keep){const e=D.estimates.find(x=>x.id===id);if(!e)return;if(!keep&&sb)try{sb.rpc('client_estimate_seen',{p_id:id}).then(()=>{},()=>{})}catch(_){};const open=e.status==='Sent';if(!keep)pick=null;pick=open?(e.options.length===1?0:pick):e.selected;
+  const exp=e.date&&e.valid?addDays(e.date,+e.valid):'';
+  modal(`<h2><span>${esc(e.title)}</span><button class="sm" onclick="closeM()">✕</button></h2>
+  <div class="row small mut" style="margin-bottom:10px"><span>${esc(e.number)}</span><span>Issued ${fdate(e.date)}</span>${exp?`<span>Valid until ${fdate(exp)}</span>`:''}${multi()?`<span>${esc(locName(e.customerId))}</span>`:''}${badge(open?'Awaiting approval':e.status)}</div>
+  ${e.pdf?`<p><a class="btn" href="#" draggable="true" data-drag="${esc(e.pdf)}" data-dname="${esc('Proposal '+(e.number||'')+'.pdf')}" title="Drag into a folder on your computer, or click to open" onclick="pdfView('${esc(e.pdf)}','Proposal.pdf');return false" style="display:inline-block;text-decoration:none">📄 View full proposal (PDF)</a></p>`:''}
+  ${e.notes?`<p class="small">${esc(e.notes)}</p>`:''}
+  ${(e.options||[]).map((o,n)=>`<div class="opt ${pick===n?'sel':''}" onclick="${open?`pick=${n};openEst('${e.id}',1)`:''}"><div class="row"><b style="font-size:17px">${esc(o.name)}</b>${!open&&e.selected===n?'<span class="badge b-Approved">Selected</span>':''}<span class="sp"></span><span class="price">${money(sub(o.items))}</span></div>
+   ${o.desc?`<div class="small mut">${esc(o.desc)}</div>`:''}<ul class="small" style="margin:8px 0 0;padding-left:18px">${(o.items||[]).map(x=>`<li>${esc(x.desc)}${+x.qty!==1?' (×'+esc(x.qty)+')':''}</li>`).join('')}</ul></div>`).join('')}
+  ${e.pdf?'<p class="small mut">Price includes applicable sales tax.</p>':'<p class="small mut">Prices before applicable tax.</p>'}
+  ${open?`<div class="card" style="background:#fafbfd"><label style="margin-top:0">Your name</label><input id="apn" value="${esc(D.me&&D.me.name||'')}" placeholder="Full name"><label>Title <span class="mut small">(optional)</span></label><input id="apt" placeholder="e.g. Facilities Manager">
+    <label>Signature</label><div style="position:relative"><canvas id="sigpad" style="width:100%;height:150px;border:1.5px dashed #c7ced9;border-radius:10px;background:#fff;touch-action:none;cursor:crosshair;display:block"></canvas><button class="sm" type="button" onclick="sigClear()" style="position:absolute;right:8px;top:8px">Clear</button></div><div class="small mut" style="margin-top:4px">Sign with your finger or mouse.</div>
+   <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--txt)"><input type="checkbox" id="apc" style="width:auto;margin-top:3px"> I authorize ${esc(CFG.company)} to perform the work in the selected option at the price shown.</label>
+   <div class="row" style="margin-top:12px"><button onclick="decide('${e.id}',false)">Decline</button><span class="sp"></span><button class="grn" onclick="decide('${e.id}',true)">✓ Approve ${pick!=null&&e.options[pick]?esc(e.options[pick].name):'selected option'}</button></div></div>`
+  :e.approvedBy?`<p class="small">${e.status} by <b>${esc(e.approvedBy)}</b> on ${fdate(e.approvedAt)}.</p>`:''}`)}
+async function decide(id,approve){const e=D.estimates.find(x=>x.id===id);const name=$('#apn').value.trim();
+  if(approve&&pick==null){toast('Choose an option first');return}if(!name){toast('Please enter your name');return}if(approve&&!$('#apc').checked){toast('Please check the authorization box');return}
+  let sg='';if(approve){sg=sigData();if(!sg){toast('Please sign in the signature box');return}}
+  try{if(approve&&!DEMO)await api.signDoc('estimate',id,pick,name,($('#apt')||{}).value||'',sg);else await api.decide(id,approve?pick:null,approve,name);window._sig='';closeM();await refresh();toast(approve?'Signed & approved — thank you! A signed copy is on its way to your email.':'Proposal declined. Thank you for letting us know.')}catch(err){toast(err.message||'Something went wrong')}}
+
+/* ---------- Equipment ---------- */
+/* ===================== REBATE PROJECTS (partners) ===================== */
+const RB_STAGES=['Survey','Pricing requested','Quotes received','Submitted','Pre-approved','Installed','Paid','Closed'];
+const RB_TYPES=['RTU','Split AC','Heat pump','Furnace','Boiler','Steam boiler','Chiller','AHU','DOAS','PTAC','Fan coil','Mini split','VRF','Water heater','Other'];
+let RBURL={};
+function promoBox(){return (D.promos||[]).map(p=>`<div class="card" style="background:#111;color:#fff;border-color:#111"><div style="font-size:12px;letter-spacing:.06em;opacity:.7;font-weight:700">PROMOTION${p.until?' · until '+fdate(p.until):''}</div><div style="font-size:18px;font-weight:700;margin:4px 0">${esc(p.title||'')}</div><div style="opacity:.9">${esc(p.text||'')}</div></div>`).join('')}
+function rbStageBar(st){const i=Math.max(0,RB_STAGES.indexOf(st));return `<div style="display:flex;gap:3px;margin:8px 0 4px">${RB_STAGES.map((x,k)=>`<div title="${esc(x)}" style="flex:1;height:6px;border-radius:3px;background:${k<=i?'#111':'#e3e7ef'}"></div>`).join('')}</div><div class="small mut">Stage ${i+1} of ${RB_STAGES.length}: <b style="color:var(--txt)">${esc(st||'Survey')}</b></div>`}
+function vRebates(){const L=(D.rebates||[]).filter(r=>loc==='all'||r.customerId===loc);
+  return `<div class="row" style="justify-content:space-between;align-items:center"><h1 style="margin:0">Rebate Projects</h1><button class="pri" onclick="rbNewForm()">+ New site survey</button></div>
+  <p class="sub">Survey units with photos (AI reads the nameplates), follow pricing, submittals and rebate status, and see our proposals — all in one place.</p>
+  ${promoBox()}
+  ${L.length?L.map(r=>`<div class="card click" onclick="openRb('${r.id}')" style="cursor:pointer"><div class="row" style="justify-content:space-between"><div><b>${esc(r.number||'')}</b> · ${esc(r.title||r.site||'')}<div class="mut small">${esc(r.site||'')}</div></div><div>${badge(r.status||'Pre-approval')}</div></div>
+    ${rbStageBar(r.stage)}<div class="row small mut" style="gap:14px;margin-top:6px"><span>🔧 ${r.units.length} unit${r.units.length===1?'':'s'}</span>${r.suppliers.length?`<span>📨 Pricing from ${r.suppliers.length} supplier${r.suppliers.length===1?'':'s'}</span>`:''}${r.program?`<span>⚡ ${esc(r.program)}</span>`:''}${r.appNo?`<span>App # ${esc(r.appNo)}</span>`:''}${+r.amount?`<span>Rebate ${money(r.amount)}</span>`:''}</div></div>`).join('')
+  :`<div class="card" style="text-align:center;padding:30px"><div style="font-size:40px">♻️</div><h3>No rebate projects yet</h3><p class="mut">Start a site survey — add the address, then photograph each unit's nameplate. We'll price it with our suppliers and handle the rebate paperwork.</p><button class="pri" onclick="rbNewForm()">+ New site survey</button></div>`}`}
+function rbNewForm(){const cs=D.customers||[];modal(`<h2><span>New site survey</span><button class="sm" onclick="closeM()">✕</button></h2>
+  ${cs.length>1?`<label>Account</label><select id="rn_c">${cs.map(c=>`<option value="${c.id}">${esc(c.company||c.name)}</option>`).join('')}</select>`:''}
+  <label>Job / facility name</label><input id="rn_t" placeholder="e.g. Sunrise Nursing Home — rooftop units">
+  <label>Job address *</label><input id="rn_s" placeholder="Street, city, state">
+  <label>Notes for BHVAC (optional)</label><textarea id="rn_n" rows="3" placeholder="Program, contact on site, deadlines…"></textarea>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="pri" id="rn_b" onclick="rbCreate()">Create & add units</button></div>`)}
+async function rbCreate(){const s=$('#rn_s').value.trim();if(!s){toast('Enter the job address');return}$('#rn_b').disabled=true;
+  try{const id=await api.rebNew($('#rn_t').value.trim(),s,$('#rn_n').value.trim(),($('#rn_c')||{}).value);await refresh();openRb(id);toast('Project created — now add the units')}catch(e){toast(e.message);$('#rn_b').disabled=false}}
+let RBT={};
+const RB_CSS=`<style>
+#ov.rbfull{padding:0!important;align-items:stretch!important;background:#f3f5f8!important}
+#ov.rbfull #modal{max-width:none!important;width:100%;min-height:100%;border-radius:0;padding:0;background:#f3f5f8;box-shadow:none;margin:0}
+.rbw{max-width:1080px;margin:0 auto;padding:0 18px 60px}
+.rbtop{position:sticky;top:0;z-index:5;background:rgba(243,245,248,.92);backdrop-filter:blur(8px);border-bottom:1px solid #e3e7ee}
+.rbtop .in{max-width:1080px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:10px}
+.rbback{border:0;background:#fff;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.rbhero{background:linear-gradient(135deg,#0f1115 0%,#1d2430 100%);color:#fff;border-radius:20px;padding:22px 24px;margin:18px 0 14px;box-shadow:0 10px 30px rgba(15,17,21,.18)}
+.rbhero h1{color:#fff;margin:4px 0 4px;font-size:26px;line-height:1.2}
+.rbhero .sub{color:#aab3c2;margin:0}
+.rbpill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);color:#fff}
+.rbsteps{display:flex;margin:20px 0 6px;gap:0}
+.rbsteps .s{flex:1;position:relative;text-align:center;font-size:11px;color:#7f8a9c}
+.rbsteps .s:before{content:'';position:absolute;top:9px;left:-50%;right:50%;height:2px;background:#39414f}
+.rbsteps .s:first-child:before{display:none}
+.rbsteps .d{width:20px;height:20px;border-radius:50%;background:#2a313d;border:2px solid #39414f;margin:0 auto 6px;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px}
+.rbsteps .s.done{color:#cfd6e2}.rbsteps .s.done .d{background:#22c55e;border-color:#22c55e;color:#fff}.rbsteps .s.done:before{background:#22c55e}
+.rbsteps .s.cur{color:#fff;font-weight:700}.rbsteps .s.cur .d{background:#fff;border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18)}.rbsteps .s.cur:before{background:#22c55e}
+.rbstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.rbstats>div{background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px}.rbstats .l{font-size:12px;color:#9aa4b5}.rbstats .v{font-size:20px;font-weight:800;margin-top:2px;color:#fff}
+.rbcta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;color:#111;border-radius:14px;padding:12px 14px;margin-top:16px}
+.rbcta b{font-size:15px}.rbcta button{background:#111;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.rbtabs{display:flex;gap:4px;background:#fff;border-radius:14px;padding:5px;box-shadow:0 1px 2px rgba(0,0,0,.05);overflow-x:auto;position:sticky;top:58px;z-index:4;margin-bottom:14px}
+.rbtabs button{flex:1;border:0;background:none;border-radius:10px;padding:10px 12px;font-weight:600;white-space:nowrap;cursor:pointer;color:#5b6575}
+.rbtabs button.on{background:#111;color:#fff}.rbtabs .n{display:inline-block;margin-left:6px;font-size:11px;background:#eef1f6;color:#334;border-radius:999px;padding:1px 7px}.rbtabs button.on .n{background:rgba(255,255,255,.2);color:#fff}
+.rbcard{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.05);margin-bottom:12px}
+.rbcard h3{margin:0 0 10px;font-size:16px}
+.rbtypes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.rbtype{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:pointer;border:2px solid transparent;transition:.15s}
+.rbtype:hover{border-color:#d7dde7}.rbtype.on{border-color:#111}
+.rbtype .ic{font-size:22px}.rbtype .n{font-size:28px;font-weight:800;line-height:1;margin:6px 0 2px}.rbtype .t{font-weight:700}.rbtype .z{font-size:12px;color:#6b7686;margin-top:6px}
+.rbtbl{width:100%;border-collapse:collapse}.rbtbl th{text-align:left;font-size:12px;color:#6b7686;font-weight:600;padding:8px 10px;border-bottom:1px solid #e9edf3}
+.rbtbl td{padding:10px;border-bottom:1px solid #f0f2f6;font-size:14px}.rbtbl tr.cl{cursor:pointer}.rbtbl tr.cl:hover td{background:#f8fafc}
+.rbtag{font-weight:700}.rbsz{display:inline-block;background:#eef2f8;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600}
+.rbdoc{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f2f6}[data-drag]{cursor:grab}[data-drag]:active{cursor:grabbing}.rbdoc:last-child{border:0}
+.rbdoc .ic{width:40px;height:40px;border-radius:10px;background:#f1f4f9;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.rbprop{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.rbprop .big{width:56px;height:56px;border-radius:14px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px}
+.rbprop button{background:#111;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer}
+@media(max-width:700px){.rbstats{grid-template-columns:repeat(2,1fr)}.rbhero{border-radius:0;margin:0 -18px 14px;padding:18px}.rbsteps .s span{display:none}.rbtabs{top:54px}.rbtbl .hm{display:none}}
+</style>`;
+const RB_IC={'Condensing unit':'🌀','Air handler':'💨','Mini split':'❄️','Boiler':'🔥','Water heater':'🚿','Fan coil':'🌬️','RTU':'🏢','Heat pump':'♨️','Furnace':'🔥','Other':'⚙️'};
+function openRb(id,tab,type){const r=(D.rebates||[]).find(x=>x.id===id);if(!r)return;if(tab)RBT[id]=tab;const t=RBT[id]||'overview';if(type!==undefined)RBT[id+':type']=type;const selType=RBT[id+':type']||'';
+  const edit=['Survey','Pricing requested'].includes(r.stage);const docs=r.files.filter(f=>f.kind!=='Photo');const os=r.options||[];
+  const qty=u=>+u.qty||1,total=r.units.reduce((a,u)=>a+qty(u),0);const byType={};r.units.forEach(u=>{const k=u.type||'Other';(byType[k]=byType[k]||[]).push(u)});
+  const types=Object.entries(byType).sort((a,b)=>b[1].length-a[1].length);
+  const sizes=us=>{const m={};us.forEach(u=>{if(u.tonnage){const k=(+u.tonnage)+'T';m[k]=(m[k]||0)+qty(u)}});return Object.entries(m).sort((a,b)=>parseFloat(a[0])-parseFloat(b[0])).map(([k,n])=>`${k} ×${n}`).join(' · ')};
+  const si=Math.max(0,RB_STAGES.indexOf(r.stage));const prop=r.proposals[0];
+  const next=prop?[`Proposal ${prop.number} is ready for you`,'View proposal',`openRb('${r.id}','proposal')`]:os.length&&!r.chosenOption?[`${os.length} equipment option${os.length>1?'s':''} ready to compare`,'Compare options',`openRb('${r.id}','options')`]
+    :edit&&!r.pricingRequested&&r.units.length?['Survey finished? Send it to us for pricing','Get pricing',`rbPricing('${r.id}')`]:edit&&!r.units.length?['Start the survey — add the first unit','Add unit',`rbUnit('${r.id}')`]:null;
+  const TABS=[['overview','Overview',''],['units','Equipment',total],['options','Options',os.length||''],['proposal','Proposal',r.proposals.length||''],['photos','Photos',r.files.filter(f=>f.kind==='Photo').length||''],['docs','Documents',docs.length||''],['activity','Activity','']];
+  const docIc=k=>({Submittal:'📐',AHRI:'🏷',Application:'📝','Pre-approval':'✅',Proposal:'📄'})[k]||'📎';
+  const typeTiles=(link)=>`<div class="rbtypes">${types.map(([k,us])=>`<div class="rbtype ${selType===k&&!link?'on':''}" onclick="openRb('${r.id}','units','${link||selType!==k?esc(k):''}')"><div class="ic">${RB_IC[k]||'⚙️'}</div><div class="n">${us.reduce((a,u)=>a+qty(u),0)}</div><div class="t">${esc(k)}${us.length>1?'s':''}</div>${sizes(us)?`<div class="z">${sizes(us)}</div>`:''}</div>`).join('')}</div>`;
+  const list=(selType?byType[selType]||[]:r.units).slice().sort((a,b)=>String(a.tag||'').localeCompare(String(b.tag||''),undefined,{numeric:true}));
+  const body={
+   overview:()=>`<div class="rbcard"><h3>Equipment on site</h3>${types.length?typeTiles(1):'<p class="mut">No units yet.</p>'}</div>
+     ${prop?`<div class="rbcard"><h3>Proposal</h3><div class="rbprop" ${rbDragAttr(prop)}><div class="big">📄</div><div style="flex:1;min-width:180px"><b style="font-size:17px">${esc(prop.number)}</b><div class="mut small">${esc(prop.title||'')}</div></div>${badge(prop.status)}<button onclick="rbOpenProp('${prop?prop.id:''}')">Open proposal →</button></div></div>`:''}
+     ${r.suppliers.length?`<div class="rbcard"><h3>Pricing</h3>${r.suppliers.map(q=>`<div class="rbdoc"><div class="ic">🏭</div><div style="flex:1"><b>${esc(q.company||'Supplier')}</b><div class="small mut">${esc((q.brands||[]).join(', '))}</div></div>${badge(q.repliedAt?'Quote received':q.sentAt?'Waiting for quote':q.status||'Pending')}</div>`).join('')}</div>`:''}
+     ${r.events.length?`<div class="rbcard"><h3>Latest</h3>${r.events.slice(0,4).map(e=>`<div class="rbdoc"><div class="ic">•</div><div style="flex:1">${esc(e.text)}<div class="small mut">${fdate(e.at)}</div></div></div>`).join('')}</div>`:''}`,
+   units:()=>`${typeTiles(0)}
+     <div class="rbcard" style="margin-top:12px"><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:6px"><b style="font-size:16px">${selType?esc(selType)+'s':'All equipment'} <span class="mut">(${list.reduce((a,u)=>a+qty(u),0)})</span></b>${selType?`<button class="sm" onclick="openRb('${r.id}','units','')">Show all</button>`:''}<span class="sp"></span><input id="rbq" placeholder="🔎 Search tag, make, model…" style="max-width:260px" oninput="rbFilter()">${edit?`<label class="btn sm" style="margin:0;cursor:pointer">📸 Photos<input type="file" accept="image/*" multiple hidden onchange="rbBulk('${r.id}',this.files);this.value=''"></label><button class="sm pri" onclick="rbUnit('${r.id}')">+ Add unit</button>`:''}</div>
+     ${list.length?`<table class="rbtbl"><tr><th>Tag</th>${selType?'':'<th class="hm">Type</th>'}<th>Make / model</th><th>Size</th><th class="hm">Qty</th><th class="hm">Location</th></tr>${list.map(u=>`<tr class="rbitem${edit?' cl':''}" data-q="${esc([u.tag,u.type,u.make,u.model,u.location,u.tonnage].join(' ').toLowerCase())}" ${edit?`onclick="rbUnit('${r.id}','${u.id}')"`:''}><td><span class="rbtag">${esc(u.tag||'—')}</span>${(u.photos||[]).length?` <a href="#" onclick="event.stopPropagation();rbUnitLB('${r.id}','${u.id}',0);return false" title="Photos">📷</a> <a href="#" class="rbzip" data-uz="${r.id}|${u.id}" onclick="event.stopPropagation();rbZipClick(this);return false" onmouseenter="rbZipPrep(this)" title="All of this unit's photos as one zip — click to download, or drag into a folder">📦</a>`:''}</td>${selType?'':`<td class="hm">${esc(u.type||'')}</td>`}<td>${esc([u.make,u.model].filter(x=>x&&!/^(unknown|no tag)$/i.test(x)).join(' · '))||'<span class="mut">—</span>'}</td><td>${u.tonnage?`<span class="rbsz">${+u.tonnage} T</span>`:'<span class="mut">—</span>'}</td><td class="hm">${qty(u)}</td><td class="hm small mut">${esc(u.location||'')}</td></tr>`).join('')}</table>`:'<p class="mut">No units.</p>'}
+     ${edit&&r.units.length?(r.pricingRequested?`<p class="small" style="color:#1f9d55">✓ Sent for pricing on ${fdate(r.pricingRequested)}.</p>`:`<button class="pri" style="width:100%;margin-top:10px" onclick="rbPricing('${r.id}')">✓ Survey complete — get pricing</button>`):''}</div>`,
+   options:()=>`<div class="rbcard">${rbOptions(r).replace(/^<h3[^>]*>[^<]*<\/h3>/,'')}</div>`,
+   proposal:()=>r.proposals.length?r.proposals.map(x=>`<div class="rbcard"><div class="rbprop" ${rbDragAttr(x)}><div class="big">📄</div><div style="flex:1;min-width:180px"><b style="font-size:18px">${esc(x.number)}</b><div class="mut">${esc(x.title||'')}${x.date?' · '+fdate(x.date):''}</div></div>${badge(x.status)}<button onclick="rbOpenProp('${x.id}')">Open proposal →</button></div></div>`).join(''):'<div class="rbcard"><p class="mut" style="margin:0">The proposal will appear here once pricing is ready.</p></div>',
+   photos:()=>`<div class="rbcard">${rbGallery(r,1)||'<p class="mut" style="margin:0">No site photos yet.</p>'}</div>`,
+   docs:()=>`<div class="rbcard"><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><b>Add documents</b><select id="rbdk" style="max-width:170px">${['Submittal','AHRI','Application','Pre-approval','Other'].map(k=>`<option>${k}</option>`).join('')}</select><label class="btn sm pri" style="margin:0;cursor:pointer">⬆ Upload<input type="file" multiple hidden onchange="rbDocUp('${r.id}',this.files);this.value=''"></label></div><p class="small mut" style="margin:0">Pick the type, then click Upload — or drag files from your computer onto this box.</p></div>
+     <div class="rbcard">${docs.length?Object.entries(docs.reduce((m,f)=>((m[f.kind]=m[f.kind]||[]).push(f),m),{})).map(([k,fs])=>`<h3 style="margin-top:6px">${docIc(k)} ${esc(k)} <span class="mut small">(${fs.length})</span></h3>${fs.map(f=>`<div class="rbdoc" draggable="true" data-drag="${esc(f.path)}" data-dname="${esc(f.name)}" title="Drag into a folder on your computer, or click to open"><div class="ic">${docIc(f.kind)}</div><div style="flex:1;min-width:0"><a href="#" onclick="rbOpenFile('${esc(f.path)}','${esc(f.name).replace(/'/g,'')}');return false" style="font-weight:600">${esc(f.name)}</a><div class="small mut">${fdate(f.at)}</div></div></div>`).join('')}`).join('')+'<p class="small mut" style="margin:10px 0 0">Tip: drag any document straight into a folder on your computer.</p>':'<p class="mut">No documents yet.</p>'}</div>`,
+   activity:()=>`<div class="rbcard"><div class="row" style="gap:6px;margin-bottom:10px"><input id="rb_msg" placeholder="Send a note to BHVAC…" style="flex:1"><button class="pri" onclick="rbMsg('${r.id}')">Send</button></div>${r.events.map(e=>`<div class="rbdoc"><div class="ic">•</div><div style="flex:1">${esc(e.text)}<div class="small mut">${fdate(e.at)}</div></div></div>`).join('')||'<p class="mut small">No activity yet.</p>'}</div>`};
+  modal(`${RB_CSS}<div class="rbtop"><div class="in"><button class="rbback" onclick="closeM()">← Projects</button><span class="mut small">${esc(r.number||'')}</span><span class="sp"></span><button class="rbback" onclick="closeM()">✕</button></div></div>
+   <div class="rbw"><div class="rbhero"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="rbpill">♻️ ${esc(r.number||'Rebate')}</span><span class="rbpill">${esc(r.status||'Pre-approval')}</span>${r.program?`<span class="rbpill">⚡ ${esc(r.program)}</span>`:''}</div>
+     <h1>${esc(r.title||r.site||'Project')}</h1><p class="sub">📍 ${esc(r.site||'')}</p>
+     <div class="rbsteps">${RB_STAGES.map((x,k)=>`<div class="s ${k<si?'done':k===si?'cur':''}"><div class="d">${k<si?'✓':''}</div><span>${esc(x)}</span></div>`).join('')}</div>
+     <div class="rbstats">${[['Units',total],['Equipment types',types.length],['Rebate',+r.amount?money(r.amount):'—'],['Proposal',prop?esc(prop.status):'—']].map(([l,v])=>`<div><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
+     ${next?`<div class="rbcta"><div><div class="small mut">Next step</div><b>${next[0]}</b></div><button onclick="${next[2]}">${next[1]} →</button></div>`:''}</div>
+    <div class="rbtabs">${TABS.map(([k,l,n])=>`<button class="${k===t?'on':''}" onclick="openRb('${r.id}','${k}')">${l}${n!==''?`<span class="n">${n}</span>`:''}</button>`).join('')}</div>
+    ${body[t]()}</div>`);
+  $('#ov').classList.add('rbfull');rbThumbs();dragPrep()}
+/* Drag a document out of the portal straight into a folder (Chrome & Edge — like Dropbox). The file link has to be ready before the drag starts, so it's fetched when the list shows. */
+const DRAG_URL={};
+function rbDragAttr(x){const e=(D.estimates||[]).find(y=>y.id===x.id);return e&&e.pdf?`draggable="true" data-drag="${esc(e.pdf)}" data-dname="${esc('Proposal '+(x.number||'')+'.pdf')}" title="Drag into a folder on your computer"`:''}
+async function dragPrep(){const need=[...new Set([...document.querySelectorAll('[data-drag]')].map(x=>x.dataset.drag).filter(k=>!/^(https?|zip):/i.test(k)&&!DRAG_URL[k]))];
+  if(need.length){const o=await api.signed(need).catch(()=>({}));Object.assign(DRAG_URL,o||{})}}
+document.addEventListener('dragstart',e=>{const el=e.target&&e.target.closest&&e.target.closest('[data-drag]');if(!el||!e.dataTransfer)return;
+  const k=el.dataset.drag,u=/^https?:/i.test(k)?k:DRAG_URL[k];if(!u){e.preventDefault();dragPrep();toast('Getting the file ready — try the drag again in a second');return}
+  const n=(el.dataset.dname||'document.pdf').replace(/[:\\/]/g,'-'),ext=(n.split('.').pop()||'').toLowerCase();
+  const mime={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',xls:'application/vnd.ms-excel',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',csv:'text/csv'}[ext]||'application/octet-stream';
+  e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('DownloadURL',`${mime}:${n}:${u}`);e.dataTransfer.setData('text/uri-list',u);e.dataTransfer.setData('text/plain',u)});
+/* A unit's photos as one zip ("RTU-15 photos.zip"): built when the 📦 is hovered or clicked, then it can be dragged into a folder or downloaded. Browsers can't drag a real folder out of a web page. */
+const ZIPB={};
+function zipStore(files){const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+  const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  for(const f of files){const nm=enc.encode(f.name),c=crc(f.data),sz=f.data.length;const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,c,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(h,nm,f.data);const ce=new DataView(new ArrayBuffer(46));ce.setUint32(0,0x02014b50,true);ce.setUint16(4,20,true);ce.setUint16(6,20,true);ce.setUint16(8,0x0800,true);ce.setUint16(10,0,true);ce.setUint16(12,dt,true);ce.setUint16(14,dd,true);ce.setUint32(16,c,true);ce.setUint32(20,sz,true);ce.setUint32(24,sz,true);ce.setUint16(28,nm.length,true);ce.setUint32(42,off,true);
+    cen.push(ce,nm);off+=30+nm.length+sz}
+  const cs=cen.reduce((a,x)=>a+(x.byteLength||x.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e],{type:'application/zip'})}
+function rbZipName(rid,uid){const r=D.rebates.find(x=>x.id===rid),u=r&&r.units.find(x=>x.id===uid);return((u&&(u.tag||u.type))||'Unit').replace(/[^\w\- ]+/g,' ').trim()||'Unit'}
+function rbZipPrep(el){const k=el.dataset.uz;if(ZIPB[k])return ZIPB[k];const[rid,uid]=k.split('|');const r=D.rebates.find(x=>x.id===rid),u=r&&r.units.find(x=>x.id===uid);if(!u)return Promise.reject(new Error('Unit not found'));
+  const nm=rbZipName(rid,uid);el.textContent='⏳';
+  ZIPB[k]=(async()=>{const ps=(u.photos||[]).filter(x=>typeof x==='string');const o=await api.signed(ps.filter(x=>!RBURL[x]));Object.assign(RBURL,o||{});const files=[];let i=0;
+    for(const pth of ps){const url=RBURL[pth];if(!url)continue;try{const b=new Uint8Array(await (await fetch(url)).arrayBuffer());const ext=((pth.split('?')[0].split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg';files.push({name:`${nm} ${String(++i).padStart(2,'0')}.${ext}`,data:b})}catch(_){}}
+    if(!files.length)throw new Error('No photos could be loaded');const url=URL.createObjectURL(zipStore(files));
+    DRAG_URL['zip:'+k]=url;document.querySelectorAll(`.rbzip[data-uz="${k}"]`).forEach(a=>{a.textContent='📦';a.draggable=true;a.dataset.drag='zip:'+k;a.dataset.dname=`${nm} photos.zip`;a.title=`${files.length} photos — drag into a folder, or click to download`});return{url,name:`${nm} photos.zip`}})();
+  ZIPB[k].catch(e=>{delete ZIPB[k];el.textContent='📦';toast(e.message)});return ZIPB[k]}
+async function rbZipClick(el){try{const z=await rbZipPrep(el);const a=document.createElement('a');a.href=z.url;a.download=z.name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}catch(_){}}
+function rbOpenProp(id){const e=(D.estimates||[]).find(x=>x.id===id);if(e&&e.pdf){pdfView(e.pdf,'Proposal '+(e.number||''));return}closeM();location.hash='estimates'}
+function rbFilter(){const q=($('#rbq').value||'').toLowerCase().trim();document.querySelectorAll('.rbitem').forEach(e=>e.style.display=!q||e.dataset.q.includes(q)?'':'none')}
+function rbUnitLB(rid,uid,i){const r=D.rebates.find(x=>x.id===rid);const u=r.units.find(x=>x.id===uid);rbLB(u.photos||[],i,u.tag||u.type||'Unit')}
+function rbGalOpen(rid,i){const r=D.rebates.find(x=>x.id===rid);rbLB(r.files.filter(f=>f.kind==='Photo').map(f=>f.path),i,'Site photos')}
+function rbGallery(r,all){const ph=r.files.filter(f=>f.kind==='Photo');if(!ph.length)return '';const show=all?ph:ph.slice(0,24);
+  return `<div class="small mut" style="margin:4px 0">📷 Site photos (${ph.length})</div><div id="rbgal" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-bottom:10px">${show.map((f,fi)=>`<a href="#" onclick="rbGalOpen('${r.id}',${fi});return false"><img class="rbth" data-p="${esc(f.path)}" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#eef1f6"></a>`).join('')}</div>${!all&&ph.length>24?`<button class="sm" style="margin-bottom:10px" onclick="this.outerHTML='';document.getElementById('rbgal').outerHTML=rbGallery(D.rebates.find(x=>x.id==='${r.id}'),1);rbThumbs()">Show all ${ph.length} photos</button>`:''}`}
+/* ===== Photo viewer: same page, ← → / swipe, zoom (wheel, pinch, double-click, + −), drag to pan, thumbnails ===== */
+const LB=(()=>{let st=null;
+  const css=`#lb{position:fixed;inset:0;background:rgba(10,12,16,.96);z-index:9999;display:flex;flex-direction:column;color:#fff;font:14px system-ui,sans-serif;user-select:none}
+  #lb .lbtop{display:flex;align-items:center;gap:10px;padding:10px 14px}#lb .lbtop .sp{flex:1}#lb button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:15px;cursor:pointer}#lb button:hover{background:rgba(255,255,255,.22)}
+  #lb .lbstage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}#lb .lbstage.drag{cursor:grabbing}#lb .lbstage img{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;transform-origin:center;will-change:transform}
+  #lb .lbnav{position:absolute;top:50%;transform:translateY(-50%);font-size:28px;width:52px;height:72px;border-radius:12px;z-index:2}#lb .lbprev{left:10px}#lb .lbnext{right:10px}
+  #lb .lbcap{padding:6px 14px;min-height:20px;font-size:13px;opacity:.85}#lb .lbstrip{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 12px}#lb .lbstrip img{height:56px;width:56px;object-fit:cover;border-radius:6px;opacity:.55;cursor:pointer;flex:0 0 auto;background:#222}#lb .lbstrip img.on{opacity:1;outline:2px solid #fff}
+  #lb select{background:#222;color:#fff;border:1px solid #444;border-radius:8px;padding:7px}#lb .lbtag{background:#c0392b;border-radius:6px;padding:2px 6px;font-size:12px}
+  @media(max-width:640px){#lb .lbnav{display:none}#lb .lbtop{flex-wrap:wrap}}`;
+  function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
+  async function url(it){if(it.url)return it.url;it.url=await st.resolve(it.path);return it.url}
+  function apply(){const i=st.img;if(!i)return;i.style.transform=`translate(calc(-50% + ${st.x}px),calc(-50% + ${st.y}px)) scale(${st.z})`;st.root.querySelector('.lbz').textContent=Math.round(st.z*100)+'%'}
+  function zoom(f,cx,cy){const r=st.stage.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;const nz=Math.min(8,Math.max(1,st.z*f));const k=nz/st.z;
+    st.x=(st.x-(cx-r.width/2))*k+(cx-r.width/2);st.y=(st.y-(cy-r.height/2))*k+(cy-r.height/2);st.z=nz;if(nz===1){st.x=0;st.y=0}apply()}
+  async function show(i){const n=st.items.length;st.i=(i+n)%n;const it=st.items[st.i];st.z=1;st.x=0;st.y=0;
+    const img=new Image();img.draggable=false;img.alt='';st.stage.querySelectorAll('img').forEach(x=>x.remove());st.stage.appendChild(img);st.img=img;apply();img.src=await url(it);
+    st.root.querySelector('.lbn').textContent=`${st.i+1} / ${n}`;st.root.querySelector('.lbcap').innerHTML=(it.title?`<b>${it.title}</b> `:'')+(it.hidden?'<span class="lbtag">hidden from client</span> ':'')+(it.caption||'');
+    st.root.querySelectorAll('.lbstrip img').forEach((t,k)=>{t.classList.toggle('on',k===st.i);if(k===st.i)t.scrollIntoView({block:'nearest',inline:'center'})});
+    const act=st.root.querySelector('.lbact');act.innerHTML='';(st.actions||[]).forEach(a=>{const b=a.render?a.render(it):el(`<button>${a.label}</button>`);if(!a.render)b.onclick=()=>a.run(it,st.i);act.appendChild(b)});
+    [st.i+1,st.i-1].forEach(k=>{const nx=st.items[(k+n)%n];if(nx&&!nx.url)url(nx)});
+    const strip=st.root.querySelectorAll('.lbstrip img');[st.i-6,st.i+6].forEach(()=>{});strip.forEach(async(t,k)=>{if(Math.abs(k-st.i)<12&&!t.src)t.src=await url(st.items[k])})}
+  function close(){if(!st)return;document.removeEventListener('keydown',st.key);st.root.remove();document.body.style.overflow=st.ov;const cb=st.onClose;st=null;cb&&cb()}
+  function open(items,i,opt={}){if(!items||!items.length)return;close();
+    if(!document.getElementById('lbcss')){const s=document.createElement('style');s.id='lbcss';s.textContent=css;document.head.appendChild(s)}
+    const root=el(`<div id="lb"><div class="lbtop"><b class="lbn"></b><span class="sp"></span><span class="lbact" style="display:flex;gap:6px;flex-wrap:wrap"></span><button class="lbzo" title="Zoom out">−</button><span class="lbz" style="min-width:44px;text-align:center"></span><button class="lbzi" title="Zoom in">+</button><button class="lbx" title="Close (Esc)">✕</button></div>
+      <div class="lbstage"><button class="lbnav lbprev" title="Previous (←)">‹</button><button class="lbnav lbnext" title="Next (→)">›</button></div><div class="lbcap"></div><div class="lbstrip">${items.map(()=>'<img alt="">').join('')}</div></div>`);
+    document.body.appendChild(root);st={items,i,root,stage:root.querySelector('.lbstage'),resolve:opt.resolve,actions:opt.actions,onClose:opt.onClose,z:1,x:0,y:0,ov:document.body.style.overflow};document.body.style.overflow='hidden';
+    root.querySelector('.lbx').onclick=close;root.querySelector('.lbprev').onclick=()=>show(st.i-1);root.querySelector('.lbnext').onclick=()=>show(st.i+1);
+    root.querySelector('.lbzi').onclick=()=>zoom(1.5);root.querySelector('.lbzo').onclick=()=>zoom(1/1.5);
+    root.querySelectorAll('.lbstrip img').forEach((t,k)=>t.onclick=()=>show(k));
+    st.key=e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(st.i-1);else if(e.key==='ArrowRight')show(st.i+1);else if(e.key==='+'||e.key==='=')zoom(1.5);else if(e.key==='-')zoom(1/1.5);else if(e.key==='0'){st.z=1;st.x=0;st.y=0;apply()}};document.addEventListener('keydown',st.key);
+    const sg=st.stage;sg.addEventListener('wheel',e=>{e.preventDefault();const r=sg.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+    sg.addEventListener('dblclick',e=>{const r=sg.getBoundingClientRect();if(st.z>1){st.z=1;st.x=0;st.y=0;apply()}else zoom(2.5,e.clientX-r.left,e.clientY-r.top)});
+    const pts=new Map();let start=null;
+    sg.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sg.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});start={x:e.clientX,y:e.clientY,sx:st.x,sy:st.y,t:Date.now(),d:null,z:st.z};if(pts.size===2){const [a,b]=[...pts.values()];start.d=Math.hypot(a.x-b.x,a.y-b.y)}sg.classList.add('drag')});
+    sg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(pts.size===2&&start.d){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const r=sg.getBoundingClientRect();const f=(start.z*d/start.d)/st.z;zoom(f,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top)}
+      else if(st.z>1){st.x=start.sx+(e.clientX-start.x);st.y=start.sy+(e.clientY-start.y);apply()}});
+    const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);sg.classList.remove('drag');if(pts.size===0&&start&&st.z===1&&!start.d){const dx=e.clientX-start.x;if(Math.abs(dx)>50&&Date.now()-start.t<600)show(st.i+(dx<0?1:-1))}if(pts.size<2&&start)start.d=null};
+    sg.addEventListener('pointerup',up);sg.addEventListener('pointercancel',up);
+    show(i||0)}
+  return{open,close,refresh:()=>st&&show(st.i),items:()=>st&&st.items,index:()=>st&&st.i,remove:(k)=>{if(!st)return;st.items.splice(k,1);if(!st.items.length)return close();st.root.querySelector('.lbstrip').children[k]?.remove();show(Math.min(k,st.items.length-1))}};
+})();
+
+async function rbUrl(pth){if(!RBURL[pth])Object.assign(RBURL,await api.signed([pth]).catch(()=>({})));return RBURL[pth]}
+function rbLB(paths,i,title){LB.open(paths.map(pth=>({path:pth,title:esc(title||'')})),i,{resolve:rbUrl})}
+async function rbThumbs(){const els=[...document.querySelectorAll('.rbth[data-p]')].filter(e=>e.dataset.p);const need=[...new Set(els.map(e=>e.dataset.p))].filter(p=>!RBURL[p]);if(need.length)Object.assign(RBURL,await api.signed(need).catch(()=>({})));els.forEach(e=>{const u=RBURL[e.dataset.p];if(u){if(e.tagName==='IMG')e.src=u;else e.style.backgroundImage=`url("${u}")`}})}
+function pdfView(u,name){const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:rgba(10,12,16,.92);z-index:9998;display:flex;flex-direction:column';
+  m.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff"><b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(name||'Document')}</b><button class="sm" id="pvd">⤓ Download</button><button class="sm" id="pvx">✕ Close</button></div><div style="flex:1;background:#fff">${/\.(png|jpe?g|webp|gif)(\?|$)/i.test(u)?`<img src="${u}" style="max-width:100%;max-height:100%;display:block;margin:auto">`:`<iframe src="${u}#view=FitH" style="width:100%;height:100%;border:0"></iframe>`}</div>`;
+  document.body.appendChild(m);const close=()=>{m.remove();document.removeEventListener('keydown',k)};const k=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',k);
+  m.querySelector('#pvx').onclick=close;m.querySelector('#pvd').onclick=async()=>{try{const b=await fetch(u).then(r=>r.blob());const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name||'document.pdf';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}catch(e){location.href=u}}}
+async function rbOpenFile(path,name){const o=await api.signed([path]).catch(()=>({}));if(o[path])pdfView(o[path],name||path.split('/').pop().replace(/^[0-9a-f]{8}-/,''));else toast('Could not open the file')}
+async function rbPricing(id){try{await api.reqPricing(id);await refresh();openRb(id);toast('Sent — we’ll get pricing from our suppliers')}catch(e){toast(e.message)}}
+/* ---- options side by side: our price, program check per unit, submittal + AHRI per unit (no supplier prices) ---- */
+/* ===== NJ program minimum efficiencies — by unit type and size (David's table) ===== */
+const EFF_STD={
+ 'Split heat pump':[[5.4,15,10.5,7.8],[11.25,14.6,11.3,3.5],[20,14,10.9,3.36],[1e9,12.3,9.3,3.2]],
+ 'Packaged heat pump':[[5.4,14.05,10.5,7.05],[1e9,14.6,11.3,3.57]],
+ 'Split w/ electric resistance':[[5.4,14.05,10.5],[11.25,15.5,11.8],[20,14.9,11.6],[63,13.2,10],[1e9,12.5,9.7]],
+ 'Packaged unit (gas/electric heat)':[[5.4,14.05,10.5],[11.25,15.3,11.6],[20,14.7,11.3],[63,13,9.8],[1e9,12.3,9.5]]};
+const EFF_SIZES={5.4:'0–5.4 T',11.25:'5.4–11.2 T',20:'11.2–20 T',63:'20–63 T'};
+function effCat(type,fuel,rt){const t=String(type||'').toLowerCase(),f=String(fuel||'').toLowerCase();rt=rt||{};const hp=/heat ?pump|\bhp\b/.test(t+' '+f)||(+rt.hspf2||+rt.hspf||+rt.cop)>0;
+ if(/furnace/.test(t))return 'Furnace';
+ if(/mini|vrf|heat pump/.test(t))return 'Split heat pump';
+ if(/rtu|packaged|ptac|doas/.test(t))return hp?'Packaged heat pump':'Packaged unit (gas/electric heat)';
+ if(/condens|split|air handler/.test(t))return hp?'Split heat pump':'Split w/ electric resistance';
+ return null}
+/* returns {cat, size, req:[{l,min,have}], fails:[], missing:[]} or null when the program has no rule for this unit */
+/* tons from a model number when the unit has none: LGT092→7.5, KJ120→10, PG5E24→2, LCT036→3 */
+function effTons(model){const m=String(model||'').toUpperCase();const sz={18:1.5,24:2,30:2.5,36:3,37:3,42:3.5,48:4,60:5,72:6,74:6,78:6.5,90:7.5,92:7.5,102:8.5,120:10,150:12.5,151:12.5,156:13,180:15,210:17.5,240:20,300:25};
+ let x=m.match(/^[A-Z]{2,4}\d?[A-Z]?(\d{3})/)||m.match(/[A-Z](\d{3})[A-Z]/);if(x&&sz[+x[1]])return sz[+x[1]];x=m.match(/[A-Z]{2,}\d[A-Z](\d{2})[A-Z]/);if(x&&sz[+x[1]])return sz[+x[1]];
+ x=m.match(/(\d+(?:\.\d)?)\s*T(?:ON)?\b/);return x?+x[1]:null}
+function effCheck(type,tons,fuel,rt,model){rt=rt||{};const cat=effCat(type,fuel,rt);if(!cat)return null;const n=v=>{const x=parseFloat(v);return isNaN(x)?null:x};
+ const out={cat,size:'',req:[],fails:[],missing:[]};const add=(l,keys,min,must=true)=>{let have=null,used=l;for(const k of keys){if(n(rt[k])!=null){have=n(rt[k]);used=k.toUpperCase().replace('THERMAL_EFF','Thermal eff');break}}
+   out.req.push({l,min,have});if(have==null){if(must)out.missing.push(`${l} (needs ${min})`)}else if(have<min)out.fails.push(`${used} ${have} < ${min}`)};
+ const gas=/gas|ng|lp|propane/.test(String(fuel||'').toLowerCase());
+ if(cat==='Furnace'){add('AFUE',['afue','thermal_eff'],81);return out}
+ let T=n(tons);if(T==null)T=effTons(model);
+ if(T==null){if(n(rt.seer2)!=null||n(rt.eer2)!=null)T=3;else if(n(rt.ieer)!=null)T=7.5;else{out.missing.push('Tons');return out}out.guess=true}
+ const row=EFF_STD[cat].find(r=>T<r[0]);out.size=cat==='Packaged heat pump'?(T<5.4?'<65k BTU':'65k+ BTU'):(EFF_SIZES[row[0]]||'63+ T');const small=T<5.4;
+ add(small?'SEER2':'IEER',small?['seer2']:['ieer'],row[1]);add(small?'EER2':'EER',small?['eer2','eer']:['eer','eer2'],row[2]);
+ if(row[3]!=null)add(small?'HSPF2':'COP',small?['hspf2']:['cop'],row[3]);
+ if(gas)add('AFUE',['afue','thermal_eff'],81,false);return out}
+function effTableHtml(){const hd=(c3)=>`<tr><th>Tons</th><th>SEER2 / IEER</th><th>EER2 / EER</th>${c3?`<th>${c3}</th>`:''}</tr>`;
+ return Object.entries(EFF_STD).map(([cat,rows])=>`<div style="min-width:230px"><b class="small">${cat}</b><table class="small" style="margin-top:4px">${hd(rows[0][3]!=null?(cat==='Packaged heat pump'?'HSPF2 / COP':'HSPF2 / COP'):'')}${rows.map((r,i)=>`<tr><td>${cat==='Packaged heat pump'?(i?'65k+ BTU':'<65k BTU'):(EFF_SIZES[r[0]]||'63+ T')}</td><td>${r[1]}</td><td>${r[2]}</td>${r[3]!=null?`<td>${r[3]}</td>`:''}</tr>`).join('')}</table></div>`).join('')+`<div class="small" style="align-self:end"><b>Gas units:</b> AFUE 81% minimum</div>`}
+function effBad(e,k){return !!(e&&e.req.some(r=>r.l.toLowerCase()===k&&r.have!=null&&r.have<r.min))}
+const RBRATE=[['seer2','SEER2'],['eer2','EER2'],['ieer','IEER'],['hspf2','HSPF2'],['seer','SEER'],['eer','EER'],['hspf','HSPF'],['cop','COP'],['iplv','IPLV'],['afue','AFUE'],['thermal_eff','Thermal eff %'],['uef','UEF']];
+function rbOptUnits(r){const all=r.allUnits||r.units;const used=u=>(r.options||[]).some(o=>(o.items||[]).some(i=>i.unitId===u.id));return all.some(u=>u.specs&&u.specs.hide===true&&used(u))?all.filter(used):r.units}
+function rbOptCheck(r,o){const req=r.requirements||{};let ok=0,cov=0,docs=0;const rows=rbOptUnits(r).map(u=>{const it=o.items.find(i=>i.unitId===u.id);if(it&&it.qty!=null&&it.qty!==''&&+it.qty===0)return{u,it,skip:true,fails:[],pass:true};if(!it||!(it.model||it.make))return{u,it:null};cov++;
+  const rt=it.ratings||{};const e=effCheck(u.type,it.tons??effTons(it.model)??u.tonnage,u.fuel,rt,it.model);const fails=e?e.fails:[];const unknown=e?e.missing.length:0;
+  const pass=!fails.length&&!unknown;if(pass)ok++;if(it.submittal&&it.ahri)docs++;return{u,it,e,fails,pass,unknown}});return{rows,ok,cov,docs,hasReq:true}}
+function rbOptions(r){const os=r.options||[];if(!os.length)return `<h3 style="margin-top:18px">Equipment options</h3><p class="mut small">${r.pricingRequested?'Once supplier quotes are in, the equipment options will show here side by side.':'Equipment options appear here after pricing.'}</p>`;
+  return `<h3 style="margin-top:18px">Equipment options (${os.length})</h3><details class="small" style="margin-bottom:8px"><summary style="cursor:pointer" class="mut">Program minimum efficiencies — each unit is checked against its type and size</summary><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;align-items:flex-start">${effTableHtml()}</div></details>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px">${os.map(o=>{const c=rbOptCheck(r,o);const chosen=r.chosenOption===o.id;const n=r.units.length;
+   return `<div class="card" style="margin:0;padding:12px;${chosen?'border:2px solid #1f9d55':''}"><div class="row"><b style="font-size:16px">${esc(o.name)}</b><span class="sp"></span>${chosen?'<span class="badge" style="background:#e7f6ee;color:#1f9d55">✓ Chosen</span>':''}</div>
+    <div style="font-size:22px;font-weight:800;margin:6px 0">${+o.ourPrice?money(o.ourPrice):'<span class="mut small">Price on proposal</span>'}</div>
+    <div class="small">${c.cov<n?`<div style="color:#c0392b">❌ ${n-c.cov} unit${n-c.cov>1?'s':''} not included</div>`:`<div style="color:#1f9d55">✓ All ${n} units included</div>`}
+     ${c.hasReq?(c.ok===c.cov&&c.cov?`<div style="color:#1f9d55">✓ Meets the program</div>`:`<div style="color:#c0392b">⚠️ ${c.cov-c.ok} unit${c.cov-c.ok===1?'':'s'} below or not yet confirmed</div>`):''}
+     <div class="mut">📐🏷 Paperwork complete on ${c.docs}/${c.cov} units</div></div>
+    ${o.notes?`<div class="small mut" style="margin-top:6px">${esc(o.notes)}</div>`:''}
+    <div style="margin-top:8px;border-top:1px solid #eef1f6">${c.rows.map(x=>`<div class="small" style="padding:6px 0;border-bottom:1px solid #eef1f6"><b>${esc(x.u.tag||x.u.type||'Unit')}</b>${+x.u.qty>1?' ×'+x.u.qty:''}
+      ${x.it?`<div>${esc([x.it.make,x.it.model].filter(Boolean).join(' '))}${x.it.lead?` <span class="mut">· ${esc(x.it.lead)}</span>`:''}</div>
+       ${x.e?`<div class="mut">${esc(x.e.cat)}${x.e.size?' · '+esc(x.e.size):''}</div>`:''}<div>${x.e?x.e.req.map(q=>{const bad=q.have!=null&&q.have<q.min;return `<span style="${bad?'color:#c0392b;font-weight:700':''}">${q.l} ${q.have==null?'<span class=mut>pending</span>':esc(q.have)} (min ${q.min})${q.have==null?'':bad?' ✗':' ✓'}</span>`}).join(' · '):(RBRATE.filter(([k])=>x.it.ratings[k]!=null&&x.it.ratings[k]!=='').map(([k,l])=>`${l} ${esc(x.it.ratings[k])}`).join(' · ')||'<span class="mut">Ratings pending</span>')}</div>
+       <div>${x.it.submittal?`<a href="#" onclick="rbOpenFile('${esc(x.it.submittal)}');return false">📐 Submittal</a>`:'<span class="mut">📐 pending</span>'} &nbsp; ${x.it.ahri?`<a href="#" onclick="rbOpenFile('${esc(x.it.ahri)}');return false">🏷 AHRI${x.it.ahriNo?' '+esc(x.it.ahriNo):''}</a>`:`<span class="mut">🏷 ${x.it.ahriNo?'AHRI '+esc(x.it.ahriNo):'pending'}</span>`}</div>`
+      :'<div style="color:#c0392b">Not included in this option</div>'}</div>`).join('')}</div>
+    ${chosen?`<p class="small" style="color:#1f9d55;margin-top:8px">You chose this option on ${fdate(r.chosenAt)}.</p>`:`<button class="${r.chosenOption?'':'pri'}" style="width:100%;margin-top:10px" onclick="rbChoose('${r.id}','${o.id}','${esc(o.name).replace(/'/g,'')}')">Choose ${esc(o.name)}</button>`}</div>`}).join('')}</div>`}
+async function rbChoose(rid,oid,name){if(!confirm(`Choose ${name}? BHVAC will be notified and prepare the paperwork for this option.`))return;try{await api.chooseOpt(rid,oid);await refresh();openRb(rid);toast('Sent — BHVAC has your choice')}catch(e){toast(e.message)}}
+function siteForm(){const cs=D.customers||[];const cur=(typeof loc!=='undefined'&&loc!=='all')?loc:(cs[0]||{}).id;modal(`<h2><span>Add a location</span><button class="sm" onclick="closeM()">✕</button></h2>
+  ${cs.length>1?`<label>Account</label><select id="st_c">${cs.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(c.company||c.name)}</option>`).join('')}</select>`:''}
+  <label>Location name</label><input id="st_n" placeholder="e.g. Sunrise Nursing Home, Main building">
+  <label>Address *</label><input id="st_a" placeholder="Street, city, state, ZIP">
+  <label>On-site contact (optional)</label><input id="st_ct" placeholder="Name">
+  <label>Contact phone (optional)</label><input id="st_p" type="tel" placeholder="(555) 555-5555">
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="pri" id="st_b" onclick="siteSave()">Save location</button></div>`)}
+async function siteSave(){const a=$('#st_a').value.trim();if(!a){toast('Enter the address');return}$('#st_b').disabled=true;
+  try{await api.addSite(($('#st_c')||{}).value||(D.customers[0]||{}).id,$('#st_n').value.trim(),a,$('#st_ct').value.trim(),$('#st_p').value.trim());closeM();await refresh();toast('Location added')}catch(e){toast(e.message);$('#st_b').disabled=false}}
+async function rbDocUp(id,files){files=[...files];if(!files.length)return;const kind=($('#rbdk')&&$('#rbdk').value)||'Other';let ok=0;toast(`Uploading ${files.length} file(s)…`);
+  for(const f of files){if(f.size>50*1024*1024){toast(`${f.name} is over 50 MB`);continue}try{await api.docAdd(id,f,kind);ok++}catch(e){toast(`${f.name}: ${e.message}`)}}
+  if(ok){await refresh();openRb(id,'docs');toast(`${ok} document${ok>1?'s':''} added — BHVAC has been notified`)}}
+async function rbMsg(id){const t=$('#rb_msg').value.trim();if(!t)return;try{await api.rebNote(id,t);await refresh();openRb(id);toast('Sent to BHVAC')}catch(e){toast(e.message)}}
+/* ---- bulk: all site photos at once → AI sorts them into units ---- */
+let RB=null;
+async function rbBulk(rid,files){const fs=[...files].slice(0,40);if(!fs.length)return;
+  modal(`<h2><span>Sorting ${fs.length} photos…</span></h2><p class="mut">Preparing photos and asking AI to group them into units and read the nameplates. This can take up to a minute.</p><div id="rbb_p" class="small mut"></div>`);
+  const shots=[];for(let i=0;i<fs.length;i++){$('#rbb_p').textContent=`Preparing photo ${i+1} of ${fs.length}…`;try{const b=await shrinkImg(fs[i],1280);shots.push({blob:b,url:URL.createObjectURL(b)})}catch(e){}}
+  RB={rid,shots,units:[],unassigned:[]};
+  try{$('#rbb_p').textContent='AI is sorting the photos…';const imgs=[];for(const x of shots)imgs.push({media_type:'image/jpeg',data:await blob64(x.blob)});
+    const d=await api.groupUnits(imgs);
+    RB.units=(d.units||[]).map((g,k)=>{const u=g.unit||{};return{keep:true,photos:g.photos,tag:g.tag||`Unit ${k+1}`,location:g.location||'',type:u.equipment_type||'',make:u.make||'',model:u.model||'',serial:u.serial||'',tonnage:u.tonnage??'',capacity:u.capacity||'',voltage:u.voltage||'',refrigerant:u.refrigerant||'',fuel:u.fuel||'',year:u.mfg_year??'',mounting:u.mounting||'',notes:[u.install_notes,u.notes].filter(Boolean).join(' — '),ai_raw:u}});
+    RB.unassigned=d.unassigned||[];toast(`AI found ${RB.units.length} unit${RB.units.length===1?'':'s'} — check and save`)}
+  catch(e){toast(e.message+' — each photo was made its own unit; merge as needed');RB.units=shots.map((_,i)=>({keep:true,photos:[i],tag:`Unit ${i+1}`,location:'',type:'',make:'',model:'',notes:''}))}
+  rbBulkDraw()}
+function rbBulkSync(){RB.units.forEach((u,k)=>{['tag','location','type','make','model'].forEach(f=>{const e=document.getElementById(`rbb_${f}_${k}`);if(e)u[f]=e.value.trim()});const c=document.getElementById(`rbb_keep_${k}`);if(c)u.keep=c.checked})}
+function rbBulkMove(i,to){rbBulkSync();RB.units.forEach(u=>u.photos=u.photos.filter(x=>x!==i));RB.unassigned=RB.unassigned.filter(x=>x!==i);
+  if(to==='new')RB.units.push({keep:true,photos:[i],tag:`Unit ${RB.units.length+1}`,location:'',type:'',make:'',model:'',notes:''});else if(to==='none')RB.unassigned.push(i);else RB.units[+to].photos.push(i);
+  RB.units=RB.units.filter(u=>u.photos.length);rbBulkDraw()}
+function rbBulkDraw(){const th=(i,k)=>`<div style="position:relative"><img src="${RB.shots[i].url}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;display:block"><select onchange="rbBulkMove(${i},this.value)" style="width:64px;font-size:11px!important;padding:1px;min-height:0;margin-top:2px">${RB.units.map((_,j)=>`<option value="${j}" ${j===k?'selected':''}>Unit ${j+1}</option>`).join('')}<option value="new">+ New</option><option value="none" ${k==null?'selected':''}>None</option></select></div>`;
+  modal(`<h2><span>Review ${RB.units.length} unit${RB.units.length===1?'':'s'}</span><button class="sm" onclick="openRb('${RB.rid}')">Cancel</button></h2>
+  <p class="small mut" style="margin-top:0">AI grouped the photos and read the nameplates. Fix anything wrong, move a photo with the box under it, then save. You can edit every unit later.</p>
+  ${RB.units.map((u,k)=>`<div class="card" style="padding:10px;margin-bottom:10px"><label style="display:flex;gap:8px;align-items:center;margin:0 0 6px;font-weight:700"><input type="checkbox" id="rbb_keep_${k}" style="width:auto" ${u.keep?'checked':''}> Unit ${k+1}</label>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${u.photos.map(i=>th(i,k)).join('')}</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${[['tag','Tag'],['location','Location'],['type','Type'],['make','Make'],['model','Model #']].map(([f,l])=>`<input id="rbb_${f}_${k}" value="${esc(u[f]??'')}" placeholder="${l}">`).join('')}<div class="small mut" style="align-self:center">${esc([u.serial&&'S/N '+u.serial,u.tonnage&&u.tonnage+' ton',u.voltage,u.year].filter(Boolean).join(' · '))}</div></div></div>`).join('')}
+  ${RB.unassigned.length?`<div class="card" style="padding:10px"><b>Not assigned (${RB.unassigned.length})</b><div class="small mut">Building or overview photos — assign them to a unit or leave them out.</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${RB.unassigned.map(i=>th(i,null)).join('')}</div></div>`:''}
+  <button class="pri" id="rbb_save" style="width:100%;margin-top:8px" onclick="rbBulkSave()">Save ${RB.units.length} unit${RB.units.length===1?'':'s'}</button>`);$('#modal').style.maxWidth='860px'}
+async function rbBulkSave(){rbBulkSync();const b=$('#rbb_save');b.disabled=true;const L=RB.units.filter(u=>u.keep);let n=0;
+  try{for(const u of L){b.textContent=`Saving unit ${++n} of ${L.length}…`;const id=crypto.randomUUID?crypto.randomUUID():String(Date.now()+n);const paths=[];
+      for(const i of u.photos){const p=`${RB.rid}/units/${id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;await api.upload(p,RB.shots[i].blob);paths.push(p)}
+      const x={...u,id,photos:paths,qty:1};delete x.keep;if(!x.ai_raw)delete x.ai_raw;await api.unitSave(RB.rid,x)}
+    const rid=RB.rid;RB=null;await refresh();openRb(rid);toast(`${L.length} unit${L.length===1?'':'s'} added`)}
+  catch(e){toast(e.message);b.disabled=false;b.textContent='Try saving again'}}
+let RU=null;
+function rbUnit(rid,uid){const r=D.rebates.find(x=>x.id===rid);const u=uid?{...r.units.find(x=>x.id===uid)}:{id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),photos:[],qty:1};RU={rid,u,isNew:!uid,blobs:[]};rbUnitDraw()}
+function rbUnitDraw(){const{u}=RU;const f=(k,l,ph='')=>`<div><label>${l}</label><input id="ru_${k}" value="${esc(u[k]??'')}" placeholder="${ph}"></div>`;
+  modal(`<h2><span>${RU.isNew?'Add unit':'Edit unit'}</span><button class="sm" onclick="openRb('${RU.rid}')">‹ Back</button></h2>
+  <p class="small mut" style="margin-top:0">Take a clear photo of the <b>nameplate</b>, plus 1–3 photos of the unit and how it's installed. Then tap <b>✨ Read with AI</b>.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">${(u.photos||[]).map(p=>`<img class="rbth" data-p="${esc(p)}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;background:#eef1f6">`).join('')}${RU.blobs.map(b=>`<img src="${b.url}" style="width:72px;height:72px;object-fit:cover;border-radius:8px">`).join('')}</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn" style="margin:0;cursor:pointer">📷 Add photos<input type="file" accept="image/*" multiple hidden onchange="rbAddPhotos(this.files);this.value=''"></label>
+   <button class="pri" id="ru_ai" onclick="rbAI()" ${RU.blobs.length||(u.photos||[]).length?'':'disabled'}>✨ Read with AI</button></div>
+  <div class="fg" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+   ${f('tag','Unit tag','RTU-1')}${f('location','Location','Roof, wing B…')}
+   <div><label>Type</label><select id="ru_type"><option value="">—</option>${RB_TYPES.map(t=>`<option ${u.type===t?'selected':''}>${t}</option>`).join('')}</select></div>${f('qty','Qty','1')}
+   ${f('make','Make')}${f('model','Model #')}${f('serial','Serial #')}${f('year','Year')}
+   ${f('tonnage','Tons')}${f('capacity','Capacity','60,000 BTU')}${f('voltage','Voltage','208-230/3/60')}${f('refrigerant','Refrigerant')}
+   ${f('fuel','Fuel','Electric / Gas')}${f('mounting','Mounting','Rooftop, closet…')}
+   <div style="grid-column:1/-1"><label>Condition / notes</label><textarea id="ru_notes" rows="2">${esc(u.notes||'')}</textarea></div></div>
+  <div class="row" style="margin-top:14px">${RU.isNew?'':`<button onclick="rbUnitDel()">Delete</button>`}<span class="sp"></span><button class="pri" id="ru_save" onclick="rbUnitSave()">Save unit</button></div>`);rbThumbs()}
+function rbSync(){['tag','location','type','qty','make','model','serial','year','tonnage','capacity','voltage','refrigerant','fuel','mounting','notes'].forEach(k=>{const e=$('#ru_'+k);if(e)RU.u[k]=e.value.trim()})}
+async function shrinkImg(file,max=1600){const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
+async function rbAddPhotos(files){rbSync();for(const f of [...files].slice(0,8)){try{const b=await shrinkImg(f);RU.blobs.push({blob:b,url:URL.createObjectURL(b)})}catch(e){toast('Could not read one photo')}}rbUnitDraw()}
+const blob64=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(b)});
+async function rbAI(){rbSync();const btn=$('#ru_ai');btn.disabled=true;btn.textContent='✨ Reading…';
+  try{const imgs=[];for(const b of RU.blobs.slice(0,6))imgs.push({media_type:'image/jpeg',data:await blob64(b.blob)});
+    for(const p of (RU.u.photos||[]).slice(0,6-imgs.length)){const url=RBURL[p];if(!url)continue;const bl=await (await fetch(url)).blob();imgs.push({media_type:'image/jpeg',data:await blob64(await shrinkImg(bl))})}
+    const x=await api.readUnit(imgs);const map={type:x.equipment_type,make:x.make,model:x.model,serial:x.serial,capacity:x.capacity,tonnage:x.tonnage,fuel:x.fuel,refrigerant:x.refrigerant,voltage:x.voltage,year:x.mfg_year,mounting:x.mounting};
+    let n=0;for(const[k,v]of Object.entries(map))if(v!=null&&v!==''&&!RU.u[k]){RU.u[k]=String(v);n++}
+    if(x.install_notes||x.notes)RU.u.notes=[RU.u.notes,x.install_notes,x.notes].filter(Boolean).join(' — ');RU.u.ai_raw=x;rbUnitDraw();toast(n?`AI filled ${n} field${n>1?'s':''} — please check them`:'Nothing new read — try a closer nameplate photo')}
+  catch(e){toast(e.message);rbUnitDraw()}}
+async function rbUnitSave(){rbSync();const b=$('#ru_save');b.disabled=true;b.textContent='Saving…';
+  try{const paths=[...(RU.u.photos||[])];for(const x of RU.blobs){const p=`${RU.rid}/units/${RU.u.id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;await api.upload(p,x.blob);paths.push(p)}
+    const u={...RU.u,photos:paths};delete u.ai;await api.unitSave(RU.rid,u);await refresh();openRb(RU.rid);toast('Unit saved')}
+  catch(e){toast(e.message);b.disabled=false;b.textContent='Save unit'}}
+async function rbUnitDel(){if(!confirm('Delete this unit?'))return;try{await api.unitDel(RU.rid,RU.u.id);await refresh();openRb(RU.rid);toast('Unit deleted')}catch(e){toast(e.message)}}
+function vEquipment(){const eq=D.equipment.filter(inLoc);const t=today();
+  return `<h1>Your Equipment</h1><p class="sub">The HVAC equipment we service at your ${multi()?'locations':'location'}.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${eq.length?eq.map(e=>{const visits=D.jobs.filter(j=>(j.equipmentId===e.id||(j.unitIds||[]).includes(e.id))&&j.status==='Completed');const lastv=visits.sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+   return `<div class="card"><div class="row"><b style="font-size:17px">${esc(e.tag||'')} ${esc(e.type||'')}</b></div>${multi()?`<div class="mut small">${esc(locName(e.customerId))}</div>`:''}
+   <table class="small" style="margin-top:8px">${[['Make / model',`${e.make||''} ${e.model||''}`],['Serial',e.serial],['Location',e.location],['Installed',fdate(e.installDate)],['Warranty',e.warrantyExp?(e.warrantyExp>=t?'Until '+fdate(e.warrantyExp):'Expired '+fdate(e.warrantyExp)):''],['Last service',lastv?fdate(lastv.date):'']].filter(r=>String(r[1]||'').trim()).map(r=>`<tr><td class="mut" style="padding:4px 0;border:none;width:110px">${r[0]}</td><td style="padding:4px 0;border:none"><b>${esc(r[1])}</b></td></tr>`).join('')}</table>
+   ${visits.length?`<div class="mut small" style="margin-top:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em">Service history</div>${visits.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,6).map(j=>`<div class="small" style="padding:5px 0;border-top:1px solid #eee"><b>${fdate(j.date)}</b> · ${esc(j.type||'')}<div>${esc(((j.unitNotes||{})[e.id]||j.notes||j.description||'').slice(0,160))}</div></div>`).join('')}`:''}
+   <a class="btn sm" style="margin-top:10px" href="#request" onclick="window._eq='${e.id}'">Request service on this unit</a></div>`}).join(''):'<div class="card empty">No equipment on file yet</div>'}</div>
+  ${D.agreements.filter(inLoc).length?`<div class="card"><h2>Maintenance agreements</h2><table><tr><th>Plan</th><th>Visits / yr</th><th class="hide-m">Term</th><th>Next visit</th><th>Status</th></tr>${D.agreements.filter(inLoc).map(a=>`<tr><td><b>${esc(a.name)}</b>${multi()?`<div class="mut small">${esc(locName(a.customerId))}</div>`:''}</td><td>${esc(a.visits)}</td><td class="hide-m small">${fdate(a.start)} – ${fdate(a.end)}</td><td>${fdate(a.nextVisit)}</td><td>${badge(a.status)}</td></tr>`).join('')}</table></div>`:''}`}
+
+/* ---------- Request service ---------- */
+function vRequest(){const custs=D.customers;const cid=loc!=='all'?loc:(custs[0]&&custs[0].id);const eqSel=window._eq||'';
+  const reqs=(D.requests||[]).filter(inLoc);
+  return `<h1>Request Service</h1><p class="sub">Tell us what’s going on and we’ll confirm a time with you.${CFG.phone?` For emergencies (no heat, no cooling in a care area, leaks) please also call <b>${esc(CFG.phone)}</b>.`:''}</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"><div class="card">
+   ${custs.length>1?`<label style="margin-top:0">Location</label><select id="rq_c" onchange="loc=this.value;render()">${custs.map(c=>`<option value="${c.id}" ${c.id===cid?'selected':''}>${esc(c.company||c.name)}</option>`).join('')}</select>`:`<input type="hidden" id="rq_c" value="${esc(cid)}">`}
+   ${(s=>s.length>1?`<label${custs.length>1?'':' style="margin-top:0"'}>Service address *</label><select id="rq_s">${s.map(x=>`<option value="${x.id}">${esc((x.name&&x.name!=='Main'?x.name+' — ':'')+x.address)}</option>`).join('')}</select>`:`<input type="hidden" id="rq_s" value="${s[0]?s[0].id:''}">`)(((custs.find(c=>c.id===cid)||{}).sites)||[])}
+   <label>Equipment (if known)</label><select id="rq_e"><option value="">Not sure / general</option>${D.equipment.filter(e=>e.customerId===cid).map(e=>`<option value="${e.id}" ${e.id===eqSel?'selected':''}>${esc(e.tag||'')} ${esc(e.type||'')} ${e.location?'– '+esc(e.location):''}</option>`).join('')}</select>
+   <label>What’s happening? *</label><textarea id="rq_d" placeholder="e.g. 2nd floor east wing is not getting heat; thermostat set to 72, reading 64."></textarea>
+   <label>How urgent?</label><select id="rq_u"><option>Routine – within a few days</option><option>Soon – within 24 hours</option><option>Emergency – as soon as possible</option></select>
+   <label>Preferred date</label><input type="date" id="rq_p" min="${today()}">
+   <div class="row" style="gap:10px"><div style="flex:1;min-width:160px"><label>On-site contact</label><input id="rq_n" value="${esc(D.me&&D.me.name||'')}"></div><div style="flex:1;min-width:160px"><label>Phone</label><input id="rq_ph" type="tel"></div></div>
+   <button class="pri" style="width:100%;margin-top:16px" id="rq_btn" onclick="submitReq()">Submit request</button></div>
+   <div class="card"><h2>Your recent requests</h2>${reqs.length?`<table class="small">${reqs.map(r=>`<tr><td class="nowrap">${fdate(r.createdAt)}</td><td>${esc(r.description)}${multi()?`<div class="mut">${esc(locName(r.customerId))}</div>`:''}</td><td>${badge(r.status)}</td></tr>`).join('')}</table>`:'<div class="empty">No requests yet</div>'}</div></div>`}
+async function submitReq(){const d=$('#rq_d').value.trim();if(d.length<5){toast('Please describe the problem');return}$('#rq_btn').disabled=true;
+  try{await api.request({customerId:$('#rq_c').value,equipmentId:$('#rq_e').value,description:d,urgency:$('#rq_u').value,preferredDate:$('#rq_p').value,contact:$('#rq_n').value.trim(),phone:$('#rq_ph').value.trim(),siteId:($('#rq_s')||{}).value||''});window._eq='';await refresh();toast('Request received — we’ll be in touch shortly.')}
+  catch(e){toast(e.message||'Could not submit — please call us');$('#rq_btn').disabled=false}}
+
+
+/* ---------- Text message updates (consent) ---------- */
+const SMS_CONSENT=()=>`Yes, text me. I agree to receive appointment confirmations, reminders, technician on-the-way updates and service notifications from ${esc(CFG.company)} at the mobile number above. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of service. See our <a href="https://davidben3833.github.io/bhvac-app/sms/" target="_blank">SMS Terms</a> and <a href="https://davidben3833.github.io/bhvac-app/privacy/" target="_blank">Privacy Policy</a>.`;
+function smsCard(){const s=D.sms||{optIn:false,phone:''};
+  return `<div class="card"><h2>📱 Text message updates</h2>${s.optIn?`<p class="small">You’ll get texts at <b>${esc(s.phone)}</b> when your visit is scheduled, the day before, when your technician is on the way (with a live tracking link), and when work is done.</p><button class="sm" onclick="setSms(false)">Stop text updates</button>`:
+  `<p class="small mut" style="margin-top:0">Get a text when your technician is on the way — with a live map — plus appointment reminders.</p>
+   <label style="margin-top:0">Mobile number</label><input id="sms_ph" type="tel" placeholder="(555) 555-5555" value="${esc(s.phone||'')}">
+   <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;color:var(--txt);font-size:12px;line-height:1.5"><input type="checkbox" id="sms_ok" style="width:auto;margin-top:2px"> <span>${SMS_CONSENT()}</span></label>
+   <button class="pri" style="margin-top:10px" onclick="setSms(true)">Turn on text updates</button>`}</div>`}
+async function setSms(on){try{if(on){const ph=$('#sms_ph').value.trim();if(!$('#sms_ok').checked){toast('Please check the box to agree to texts');return}await api.setSms(true,ph)}else await api.setSms(false,'');await refresh();toast(on?'Text updates are on':'Text updates are off')}catch(e){toast(e.message||'Could not save')}}
+/* ---------- modal ---------- */
+function modal(h){$('#modal').style.maxWidth='';$('#ov').classList.remove('rbfull');$('#modal').innerHTML=h;$('#ov').classList.add('show')}
+function closeM(){$('#ov').classList.remove('show');$('#ov').classList.remove('rbfull')}
+$('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+boot();
+</script>
+<script src="/bhvac-app/dnd.js?v=1"></script>
+</body>
+</html>

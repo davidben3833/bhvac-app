@@ -1,0 +1,1 @@
+{"name": "BHVAC Customer Portal", "short_name": "BHVAC Portal", "start_url": "/bhvac-app/portal/", "scope": "/bhvac-app/portal/", "display": "standalone", "background_color": "#111111", "theme_color": "#111111", "icons": [{"src": "/bhvac-app/portal/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}

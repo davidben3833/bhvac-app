@@ -1,0 +1,1 @@
+{"name": "BHVAC", "short_name": "BHVAC", "start_url": "/bhvac-app/app/", "scope": "/bhvac-app/", "display": "standalone", "background_color": "#111111", "theme_color": "#111111", "icons": [{"src": "/bhvac-app/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}

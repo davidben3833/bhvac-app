@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BHVAC · Rebate Portal</title>
+<link rel="icon" href="/bhvac-app/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{--ink:#111;--bg:#f4f6fa;--card:#fff;--line:#e3e7ef;--txt:#1b2333;--mut:#6b7488;--ok:#1f9d55;--warn:#b77400;--bad:#d64545;--blue:#2f6fde}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.45}
+a{color:var(--blue)}
+button{font:inherit;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--txt);display:inline-flex;align-items:center;gap:6px}
+button:hover{border-color:#c3cad8}button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--ink);border-color:var(--ink);color:#fff}.pri:hover{background:#333}
+.grn{background:var(--ok);border-color:var(--ok);color:#fff}.red{color:var(--bad)}
+.sm{padding:5px 10px;font-size:13px}
+input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff;color:var(--txt)}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.03em}
+header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
+.hw{max-width:1200px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.hw b{font-size:17px}.hw .sp{flex:1}
+.hw nav button{background:transparent;color:#ccc;border:0}.hw nav button.on{color:#fff;background:#2a2a2a}
+main{max-width:1200px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}.hw nav{display:none}.mnav{display:flex!important}}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--mut);text-transform:uppercase}
+tr.click{cursor:pointer}tr.click:hover{background:#f8f9fc}
+.b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#eef1f6;color:#3b4459;white-space:nowrap}
+.b.Draft{background:#fff4dd;color:#8a5a00}.b.Approved,.b.Sending{background:#e8f0ff;color:#1f4fb0}.b.Sent{background:#e8f0ff;color:#1f4fb0}
+.b.Replied{background:#efe8ff;color:#5b2fb0}.b.Quoted,.b.Pre-approved,.b.Paid{background:#e3f6eb;color:#17713f}.b.Failed,.b.Declined{background:#fde8e8;color:#a32626}
+.mut{color:var(--mut)}.small{font-size:13px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow:auto}
+.tabs button{border:0;border-radius:0;border-bottom:2px solid transparent;background:none;color:var(--mut)}.tabs button.on{color:var(--txt);border-bottom-color:var(--ink)}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.unit{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;cursor:pointer}
+.unit img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#eee}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:8px;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(10,14,24,.5);display:flex;align-items:flex-start;justify-content:center;z-index:20;overflow:auto;padding:30px 12px}
+.mb{background:#fff;border-radius:16px;max-width:760px;width:100%;padding:20px}
+.mb h3{margin:0 0 6px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;z-index:50;font-weight:600}
+.login{max-width:380px;margin:9vh auto}.err{color:var(--bad);font-size:14px;margin-top:8px}
+.ai{background:#f3f0ff;border:1px solid #ddd3ff;border-radius:10px;padding:8px 10px;font-size:13px}
+.req{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.mnav{display:none;gap:6px;margin-bottom:12px}
+.stage{display:flex;gap:4px;flex-wrap:wrap}.stage span{font-size:12px;padding:3px 8px;border-radius:6px;background:#eef1f6;color:var(--mut)}.stage span.on{background:var(--ink);color:#fff}
+</style>
+<style>.embed .mnav{display:flex!important;gap:6px;margin-bottom:12px}.embed header{display:none}.embed main{padding-top:12px}</style></head>
+<body>
+<div id="app"></div>
+<script>
+const SB_URL='https://uqrbyfjlsohdtjajmbrk.supabase.co', SB_KEY='sb_publishable_4wVRpbK7evwjBkt1ek0MrQ_XpQrFgVj';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const STAGES=['Survey','Pricing requested','Quotes received','Submitted','Pre-approved','Installed','Paid','Closed'];
+const TYPES=['RTU','Split AC','Heat pump','Furnace','Boiler','Steam boiler','Chiller','AHU','DOAS','PTAC','Fan coil','Mini split','VRF','Water heater','Other'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null?'':'$'+Number(n).toLocaleString(undefined,{maximumFractionDigits:0});
+const when=d=>d?new Date(d).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+let ME=null, V={page:'projects',pid:null,tab:'survey'}, D={projects:[],suppliers:[],customers:[]}, P=null, chan=null;
+const canP=p=>ME&&(ME.base==='Admin'||(ME.perms||[]).includes('*')||(ME.perms||[]).includes(p));
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+async function q(p){const{data,error}=await p;if(error)throw new Error(error.message);return data}
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mb">${html}</div>`;m.addEventListener('mousedown',e=>{if(e.target===m)m.remove()});document.body.appendChild(m);return m}
+async function fn(name,body){const{data:{session}}=await sb.auth.getSession();const r=await fetch(`${SB_URL}/functions/v1/${name}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SB_KEY},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('Error '+r.status));return d}
+async function signed(path){const{data}=await sb.storage.from('rebate-files').createSignedUrl(path,3600);return data?.signedUrl}
+/* ===== Photo viewer: same page, ← → / swipe, zoom (wheel, pinch, double-click, + −), drag to pan, thumbnails ===== */
+const LB=(()=>{let st=null;
+  const css=`#lb{position:fixed;inset:0;background:rgba(10,12,16,.96);z-index:9999;display:flex;flex-direction:column;color:#fff;font:14px system-ui,sans-serif;user-select:none}
+  #lb .lbtop{display:flex;align-items:center;gap:10px;padding:10px 14px}#lb .lbtop .sp{flex:1}#lb button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:15px;cursor:pointer}#lb button:hover{background:rgba(255,255,255,.22)}
+  #lb .lbstage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}#lb .lbstage.drag{cursor:grabbing}#lb .lbstage img{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;transform-origin:center;will-change:transform}
+  #lb .lbnav{position:absolute;top:50%;transform:translateY(-50%);font-size:28px;width:52px;height:72px;border-radius:12px;z-index:2}#lb .lbprev{left:10px}#lb .lbnext{right:10px}
+  #lb .lbcap{padding:6px 14px;min-height:20px;font-size:13px;opacity:.85}#lb .lbstrip{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 12px}#lb .lbstrip img{height:56px;width:56px;object-fit:cover;border-radius:6px;opacity:.55;cursor:pointer;flex:0 0 auto;background:#222}#lb .lbstrip img.on{opacity:1;outline:2px solid #fff}
+  #lb select{background:#222;color:#fff;border:1px solid #444;border-radius:8px;padding:7px}#lb .lbtag{background:#c0392b;border-radius:6px;padding:2px 6px;font-size:12px}
+  @media(max-width:640px){#lb .lbnav{display:none}#lb .lbtop{flex-wrap:wrap}}`;
+  function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
+  async function url(it){if(it.url)return it.url;it.url=await st.resolve(it.path);return it.url}
+  function apply(){const i=st.img;if(!i)return;i.style.transform=`translate(calc(-50% + ${st.x}px),calc(-50% + ${st.y}px)) scale(${st.z})`;st.root.querySelector('.lbz').textContent=Math.round(st.z*100)+'%'}
+  function zoom(f,cx,cy){const r=st.stage.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;const nz=Math.min(8,Math.max(1,st.z*f));const k=nz/st.z;
+    st.x=(st.x-(cx-r.width/2))*k+(cx-r.width/2);st.y=(st.y-(cy-r.height/2))*k+(cy-r.height/2);st.z=nz;if(nz===1){st.x=0;st.y=0}apply()}
+  async function show(i){const n=st.items.length;st.i=(i+n)%n;const it=st.items[st.i];st.z=1;st.x=0;st.y=0;
+    const img=new Image();img.draggable=false;img.alt='';st.stage.querySelectorAll('img').forEach(x=>x.remove());st.stage.appendChild(img);st.img=img;apply();img.src=await url(it);
+    st.root.querySelector('.lbn').textContent=`${st.i+1} / ${n}`;st.root.querySelector('.lbcap').innerHTML=(it.title?`<b>${it.title}</b> `:'')+(it.hidden?'<span class="lbtag">hidden from client</span> ':'')+(it.caption||'');
+    st.root.querySelectorAll('.lbstrip img').forEach((t,k)=>{t.classList.toggle('on',k===st.i);if(k===st.i)t.scrollIntoView({block:'nearest',inline:'center'})});
+    const act=st.root.querySelector('.lbact');act.innerHTML='';(st.actions||[]).forEach(a=>{const b=a.render?a.render(it):el(`<button>${a.label}</button>`);if(!a.render)b.onclick=()=>a.run(it,st.i);act.appendChild(b)});
+    [st.i+1,st.i-1].forEach(k=>{const nx=st.items[(k+n)%n];if(nx&&!nx.url)url(nx)});
+    const strip=st.root.querySelectorAll('.lbstrip img');[st.i-6,st.i+6].forEach(()=>{});strip.forEach(async(t,k)=>{if(Math.abs(k-st.i)<12&&!t.src)t.src=await url(st.items[k])})}
+  function close(){if(!st)return;document.removeEventListener('keydown',st.key);st.root.remove();document.body.style.overflow=st.ov;const cb=st.onClose;st=null;cb&&cb()}
+  function open(items,i,opt={}){if(!items||!items.length)return;close();
+    if(!document.getElementById('lbcss')){const s=document.createElement('style');s.id='lbcss';s.textContent=css;document.head.appendChild(s)}
+    const root=el(`<div id="lb"><div class="lbtop"><b class="lbn"></b><span class="sp"></span><span class="lbact" style="display:flex;gap:6px;flex-wrap:wrap"></span><button class="lbzo" title="Zoom out">−</button><span class="lbz" style="min-width:44px;text-align:center"></span><button class="lbzi" title="Zoom in">+</button><button class="lbx" title="Close (Esc)">✕</button></div>
+      <div class="lbstage"><button class="lbnav lbprev" title="Previous (←)">‹</button><button class="lbnav lbnext" title="Next (→)">›</button></div><div class="lbcap"></div><div class="lbstrip">${items.map(()=>'<img alt="">').join('')}</div></div>`);
+    document.body.appendChild(root);st={items,i,root,stage:root.querySelector('.lbstage'),resolve:opt.resolve,actions:opt.actions,onClose:opt.onClose,z:1,x:0,y:0,ov:document.body.style.overflow};document.body.style.overflow='hidden';
+    root.querySelector('.lbx').onclick=close;root.querySelector('.lbprev').onclick=()=>show(st.i-1);root.querySelector('.lbnext').onclick=()=>show(st.i+1);
+    root.querySelector('.lbzi').onclick=()=>zoom(1.5);root.querySelector('.lbzo').onclick=()=>zoom(1/1.5);
+    root.querySelectorAll('.lbstrip img').forEach((t,k)=>t.onclick=()=>show(k));
+    st.key=e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(st.i-1);else if(e.key==='ArrowRight')show(st.i+1);else if(e.key==='+'||e.key==='=')zoom(1.5);else if(e.key==='-')zoom(1/1.5);else if(e.key==='0'){st.z=1;st.x=0;st.y=0;apply()}};document.addEventListener('keydown',st.key);
+    const sg=st.stage;sg.addEventListener('wheel',e=>{e.preventDefault();const r=sg.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+    sg.addEventListener('dblclick',e=>{const r=sg.getBoundingClientRect();if(st.z>1){st.z=1;st.x=0;st.y=0;apply()}else zoom(2.5,e.clientX-r.left,e.clientY-r.top)});
+    const pts=new Map();let start=null;
+    sg.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sg.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});start={x:e.clientX,y:e.clientY,sx:st.x,sy:st.y,t:Date.now(),d:null,z:st.z};if(pts.size===2){const [a,b]=[...pts.values()];start.d=Math.hypot(a.x-b.x,a.y-b.y)}sg.classList.add('drag')});
+    sg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(pts.size===2&&start.d){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const r=sg.getBoundingClientRect();const f=(start.z*d/start.d)/st.z;zoom(f,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top)}
+      else if(st.z>1){st.x=start.sx+(e.clientX-start.x);st.y=start.sy+(e.clientY-start.y);apply()}});
+    const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);sg.classList.remove('drag');if(pts.size===0&&start&&st.z===1&&!start.d){const dx=e.clientX-start.x;if(Math.abs(dx)>50&&Date.now()-start.t<600)show(st.i+(dx<0?1:-1))}if(pts.size<2&&start)start.d=null};
+    sg.addEventListener('pointerup',up);sg.addEventListener('pointercancel',up);
+    show(i||0)}
+  return{open,close,refresh:()=>st&&show(st.i),items:()=>st&&st.items,index:()=>st&&st.i,remove:(k)=>{if(!st)return;st.items.splice(k,1);if(!st.items.length)return close();st.root.querySelector('.lbstrip').children[k]?.remove();show(Math.min(k,st.items.length-1))}};
+})();
+
+
+const fileByPath=p=>P&&P.files&&P.files.find(f=>f.path===p);
+function lbItem(path,unit){const f=fileByPath(path)||{};const a=f.ai||{};const u=unit||(f.unit_id&&P.units.find(x=>x.id===f.unit_id));
+  return{path,id:f.id,hidden:!!f.hidden,title:esc(u?(u.tag||u.equipment_type||'Unit'):'Not assigned'),
+    caption:esc([a.where,a.shows,a.plate&&[a.plate.make,a.plate.model,a.plate.serial].filter(Boolean).join(' '),f.taken_at&&new Date(f.taken_at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),f.assign_why&&('AI: '+f.assign_why)].filter(Boolean).join(' · '))}}
+function lbOffice(items,i){LB.open(items,i,{resolve:thumb,onClose:()=>{if(PH.dirty){PH.dirty=0;projectView()}},actions:[
+  {render:it=>{const s=document.createElement('select');s.innerHTML=`<option value="">Move to unit…</option>${P.units.map(u=>`<option value="${u.id}">${esc(u.tag||u.equipment_type||'Unit')}</option>`).join('')}<option value="none">— Not assigned</option>`;
+    s.onchange=async()=>{if(!it.id||!s.value)return;const uid=s.value==='none'?null:s.value;await q(sb.from('rebate_files').update({unit_id:uid,assign_by:'manual',assign_conf:null}).eq('id',it.id));const f=fileByPath(it.path);if(f){f.unit_id=uid;f.assign_by='manual'}await phRebuild();PH.dirty=1;const u=uid&&P.units.find(x=>x.id===uid);it.title=esc(u?(u.tag||'Unit'):'Not assigned');toast('Moved');LB.refresh()};return s}},
+  {render:it=>{const b=document.createElement('button');b.textContent=it.hidden?'👁 Show to client':'🙈 Hide from client';b.onclick=async()=>{if(!it.id)return;it.hidden=!it.hidden;await q(sb.from('rebate_files').update({hidden:it.hidden}).eq('id',it.id));const f=fileByPath(it.path);if(f)f.hidden=it.hidden;PH.dirty=1;toast(it.hidden?'Hidden from client':'Visible to client');LB.refresh()};return b}},
+  {render:it=>{const b=document.createElement('button');b.textContent='🗑';b.title='Delete photo';b.onclick=async()=>{if(!it.id||!confirm('Delete this photo from the portal? (The original stays in SharePoint.)'))return;await sb.storage.from('rebate-files').remove([it.path]);await q(sb.from('rebate_files').delete().eq('id',it.id));P.files=P.files.filter(f=>f.id!==it.id);await phRebuild();PH.dirty=1;toast('Deleted');LB.remove(LB.index())};return b}},
+  {render:it=>{const b=document.createElement('button');b.textContent='⤓';b.title='Download original';b.onclick=async()=>{const u=await signed(it.path);if(u)dlFile(u,it.path.split('/').pop().replace(/^[0-9a-f]{8}-/,''))};return b}}]})}
+
+async function loadThumbs(root=document){const ims=[...root.querySelectorAll('img[data-th]')].filter(e=>e.dataset.th);ims.forEach(e=>{if(urlCache[e.dataset.th])e.src=urlCache[e.dataset.th]});const need=[...new Set(ims.filter(e=>!urlCache[e.dataset.th]).map(e=>e.dataset.th))];
+  for(let i=0;i<need.length;i+=100){const{data}=await sb.storage.from('rebate-files').createSignedUrls(need.slice(i,i+100),3600);(data||[]).forEach(d=>{if(d.signedUrl)urlCache[d.path]=d.signedUrl})}ims.forEach(e=>{if(!e.src&&urlCache[e.dataset.th])e.src=urlCache[e.dataset.th]})}
+const urlCache={};async function thumb(path){if(!urlCache[path])urlCache[path]=await signed(path);return urlCache[path]}
+async function shrink(file,max=1600){if(!file.type.startsWith('image/'))return file;const img=await createImageBitmap(file).catch(()=>null);if(!img)return file;const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.85))}
+async function upload(rid,file,folder){const blob=await shrink(file);const ext=blob.type==='image/jpeg'?'jpg':(file.name.split('.').pop()||'bin');const path=`${rid}/${folder}/${crypto.randomUUID()}.${ext}`;const{error}=await sb.storage.from('rebate-files').upload(path,blob,{contentType:blob.type||file.type});if(error)throw new Error(error.message);return{path,size:blob.size,mime:blob.type||file.type,name:file.name}}
+async function event(rid,text){await sb.from('rebate_events').insert({rebate_id:rid,who:ME.name,text})}
+
+/* ───────── auth ───────── */
+function loginView(msg=''){
+  $('#app').innerHTML=`<div class="login card"><h2 style="margin-top:0">BHVAC · Rebate Portal</h2>
+  <label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="row" style="margin-top:14px"><button class="pri" id="go">Sign in</button><span class="sp"></span><a href="#" id="fp" class="small">Forgot password?</a></div><div class="err" id="er">${esc(msg)}</div></div>`;
+  $('#go').onclick=async()=>{$('#er').textContent='';const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)$('#er').textContent=error.message;else boot()};
+  $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+  $('#fp').onclick=async e=>{e.preventDefault();const em=$('#em').value.trim();if(!em)return $('#er').textContent='Type your email first';await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/bhvac-app/app/'});$('#er').textContent='Check your email for a reset link.'};
+}
+const EMBED=new URLSearchParams(location.search).has('embed')||window.self!==window.top;
+if(EMBED)document.documentElement.classList.add('embed');
+async function boot(){
+  const{data:{session}}=await sb.auth.getSession();if(!session)return loginView();
+  const{data,error}=await sb.rpc('rebate_me');
+  if(error||!data){if(EMBED){document.getElementById('app').innerHTML='<p style="padding:20px">You don’t have access to rebate projects.</p>';return}location.replace('/bhvac-app/app/');return}
+  ME=data;await loadAll();route();
+}
+const isAdm=()=>ME&&(ME.base==='Admin'||(ME.perms||[]).includes('*'));
+async function loadAll(){
+  [D.projects,D.suppliers,D.customers]=await Promise.all([
+    // 'rebate_own_only' role (e.g. a surveyor): only the projects they're the surveyor on
+    (canP('rebate_own_only')&&!isAdm()?q(sb.from('rebates').select('*').eq('surveyor_id',ME.id).order('created_at',{ascending:false})):q(sb.from('rebates').select('*').order('created_at',{ascending:false}))),
+    q(sb.from('suppliers').select('*').order('company')),
+    q(sb.from('customers').select('id,name,company,address').order('name'))]);
+}
+function shell(inner){
+  const nav=[['projects','Projects'],['library','📚 Library'],['suppliers','Suppliers']];
+  $('#app').innerHTML=`<header><div class="hw"><b>BHVAC · Rebates</b><nav>${nav.map(([k,l])=>`<button data-nav="${k}" class="${V.page===k?'on':''}">${l}</button>`).join('')}</nav><span class="sp"></span>${['Office','Admin'].includes(ME.base)?'<a href="/bhvac-app/app/" class="sm" style="color:#fff;margin-right:8px;text-decoration:none;border:1px solid #555;border-radius:6px;padding:4px 10px">← Office</a>':''}<span class="small" style="color:#bbb">${esc(ME.name)}</span><button class="sm" id="lo">Sign out</button></div></header>
+  <main><div class="mnav">${nav.map(([k,l])=>`<button data-nav="${k}" class="sm ${V.page===k?'pri':''}">${l}</button>`).join('')}</div>${inner}</main>`;
+  document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{V={page:b.dataset.nav};location.hash=b.dataset.nav;route()});
+  $('#lo').onclick=async()=>{await sb.auth.signOut();loginView()};
+}
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('p/')){V.page='project';V.pid=h.slice(2)}else if(h==='suppliers')V.page='suppliers';else if(h==='library')V.page='library';else V.page='projects';
+  if(V.page==='project')return projectView();
+  if(V.page==='suppliers')return suppliersView();
+  if(V.page==='library')return libraryView();
+  projectsView();
+}
+window.onhashchange=()=>ME&&route();
+
+/* ───────── projects ───────── */
+function projectsView(){
+  const f=V.f||'', st=V.st||'';
+  const list=D.projects.filter(p=>(st==='__del'?!!p.deleted_at:!p.deleted_at)&&(!st||st==='__del'||p.stage===st)&&(!f||[p.number,p.title,p.site,p.company,p.program].join(' ').toLowerCase().includes(f.toLowerCase())));
+  shell(`<div class="row" style="margin-bottom:12px"><h2 style="margin:0">Projects</h2><span class="sp"></span><button class="pri" id="np">+ New project</button></div>
+  <div class="card"><div class="row" style="margin-bottom:10px"><input id="f" placeholder="Search…" value="${esc(f)}" style="max-width:280px"><select id="st" style="max-width:200px"><option value="">All stages</option>${STAGES.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join('')}${isAdm()&&D.projects.some(p=>p.deleted_at)?`<option value="__del" ${st==='__del'?'selected':''}>🗑 Deleted (${D.projects.filter(p=>p.deleted_at).length})</option>`:''}</select></div>
+  <table><tr><th>#</th><th>Project</th><th>Site</th><th>Program / company</th><th>Stage</th><th>Survey</th><th title="Tick to show the project in the partner's portal">Share with partner</th></tr>
+  ${list.map(p=>`<tr class="click" data-id="${p.id}"><td>${esc(p.number)}</td><td><b>${esc(p.title||'(untitled)')}</b></td><td>${esc(p.site||'')}</td><td>${esc([p.program,p.company].filter(Boolean).join(' · '))}</td><td><span class="b ${esc(p.stage)}">${esc(p.stage)}</span></td><td>${esc(p.survey_date||'')}</td><td class="pv">${p.customer_id?`<label style="cursor:pointer;white-space:nowrap"><input type="checkbox" data-pv="${p.id}" ${p.partner_visible?'checked':''}> ${esc((D.customers.find(c=>c.id===p.customer_id)||{}).company||'')}</label>`:'<span class="mut small">no customer</span>'}</td></tr>`).join('')||'<tr><td colspan=7 class="mut">No projects yet.</td></tr>'}</table></div>`);
+  $('#f').oninput=e=>{V.f=e.target.value;clearTimeout(V.t);V.t=setTimeout(()=>{projectsView();$('#f').focus();$('#f').setSelectionRange(99,99)},250)};
+  $('#st').onchange=e=>{V.st=e.target.value;projectsView()};
+  document.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=e=>{if(e.target.closest('.pv'))return;location.hash='p/'+r.dataset.id});
+  document.querySelectorAll('input[data-pv]').forEach(cb=>cb.onchange=async()=>{const p=D.projects.find(x=>x.id===cb.dataset.pv);try{await q(sb.from('rebates').update({partner_visible:cb.checked}).eq('id',p.id));p.partner_visible=cb.checked;event(p.id,cb.checked?'Shared with partner portal':'Hidden from partner portal');toast(cb.checked?'Shared':'Hidden from partner')}catch(e){cb.checked=!cb.checked;toast(e.message)}});
+  $('#np').onclick=()=>editProject();
+}
+function editProject(p={}){
+  const m=modal(`<h3>${p.id?'Edit project':'New project'}</h3>
+  <label>Project name</label><input id="t" value="${esc(p.title||'')}" placeholder="e.g. Sunrise Nursing Home – RTU replacement">
+  <label>Site address</label><input id="s" value="${esc(p.site||'')}">
+  <div class="g2"><div><label>Customer (optional)</label><select id="c"><option value="">—</option>${D.customers.map(c=>`<option value="${c.id}" ${c.id===p.customer_id?'selected':''}>${esc(c.company||c.name)}</option>`).join('')}</select></div>
+  <div><label>Survey date</label><input id="d" type="date" value="${esc(p.survey_date||new Date().toISOString().slice(0,10))}"></div>
+  <div><label>Rebate program</label><input id="pg" value="${esc(p.program||'')}" placeholder="e.g. NJ Clean Energy / PSE&G"></div>
+  <div><label>Rebate company</label><input id="co" value="${esc(p.company||'')}"></div>
+  <div><label>Application #</label><input id="an" value="${esc(p.app_no||'')}"></div>
+  <div><label>Stage</label><select id="sg">${STAGES.filter(s=>isAdm()||!['Paid','Closed'].includes(s)||s===p.stage).map(s=>`<option ${s===(p.stage||'Survey')?'selected':''}>${s}</option>`).join('')}</select></div></div>
+  <label>Notes</label><textarea id="n">${esc(p.notes||'')}</textarea>
+  <div class="row" style="margin-top:14px"><button class="pri" id="sv">Save</button><button id="cx">Cancel</button></div>`);
+  m.querySelector('#cx').onclick=()=>m.remove();
+  m.querySelector('#sv').onclick=async()=>{
+    const o={title:m.querySelector('#t').value.trim(),site:m.querySelector('#s').value.trim(),customer_id:m.querySelector('#c').value||null,survey_date:m.querySelector('#d').value||null,program:m.querySelector('#pg').value.trim()||null,company:m.querySelector('#co').value.trim()||null,app_no:m.querySelector('#an').value.trim()||null,stage:m.querySelector('#sg').value,notes:m.querySelector('#n').value.trim()||null,updated_at:new Date().toISOString()};
+    if(!o.title)return toast('Add a project name');
+    try{if(p.id){await q(sb.from('rebates').update(o).eq('id',p.id));if(o.stage!==p.stage)await event(p.id,`Stage → ${o.stage}`)}
+      else{o.surveyor_id=ME.id;const r=await q(sb.from('rebates').insert(o).select().single());await event(r.id,'Project created');p=r}
+      m.remove();await loadAll();location.hash='p/'+p.id;route()}catch(e){toast(e.message)}
+  };
+}
+
+/* ───────── project ───────── */
+const isVis=u=>!(u.specs&&u.specs.hide===true);
+function setUnits(list){P.all=list;P.units=list.filter(isVis)}
+function optUnits(){const all=P.all||P.units;const used=u=>(P.items||[]).some(i=>i.unit_id===u.id);return all.some(u=>!isVis(u)&&used(u))?all.filter(used):all.filter(isVis)}
+async function projectView(){
+  const p=D.projects.find(x=>x.id===V.pid);if(!p){location.hash='';return}
+  const [units,reqs,files,events]=await Promise.all([
+    q(sb.from('rebate_units').select('*').eq('rebate_id',p.id).order('created_at')),
+    q(sb.from('supplier_requests').select('*').eq('rebate_id',p.id).order('created_at',{ascending:false})),
+    q(sb.from('rebate_files').select('*').eq('rebate_id',p.id).order('created_at',{ascending:false})),
+    q(sb.from('rebate_events').select('*').eq('rebate_id',p.id).order('at',{ascending:false}).limit(200))]);
+  const opts=await q(sb.from('rebate_options').select('*').eq('rebate_id',p.id).order('sort')).catch(()=>[]);
+  const items=opts.length?await q(sb.from('rebate_option_items').select('*').in('option_id',opts.map(o=>o.id))).catch(()=>[]):[];
+  P={p,all:units,units:units.filter(isVis),reqs,files:files.filter(f=>!(f.source==='library'&&f.hidden)),events,opts,items};
+  if(chan)sb.removeChannel(chan);
+  chan=sb.channel('rb-'+p.id).on('postgres_changes',{event:'*',schema:'public',table:'supplier_requests',filter:'rebate_id=eq.'+p.id},()=>refresh())
+    .on('postgres_changes',{event:'*',schema:'public',table:'rebate_files',filter:'rebate_id=eq.'+p.id},()=>refresh()).subscribe();
+  drawProject();
+}
+let rt;function refresh(){clearTimeout(rt);rt=setTimeout(async()=>{if(V.page==='project'&&!document.querySelector('.modal')){await loadAll();projectView()}},800)}
+function drawProject(){
+  const{p,units,reqs,files,events}=P, tab=V.tab||'survey';
+  const cust=D.customers.find(c=>c.id===p.customer_id);
+  const drafts=reqs.filter(r=>r.status==='Draft').length;
+  shell(`<div class="row" style="margin-bottom:6px"><a href="#" id="bk">← Projects</a></div>
+  <div class="card"><div class="row"><div><div class="mut small">${esc(p.number||'')}</div><h2 style="margin:2px 0">${esc(p.title||'')}</h2><div class="mut">${esc(p.site||'')}${cust?' · '+esc(cust.company||cust.name):''}</div>
+  <div class="small mut">${esc([p.program,p.company,p.app_no&&('App # '+p.app_no)].filter(Boolean).join(' · '))}</div></div><span class="sp"></span>${cust?`<label class="small" style="margin-right:8px;cursor:pointer;padding:4px 8px;border-radius:6px;background:${p.partner_visible?'#e6f4ea':'#f3f3f3'}" title="When checked, ${esc(cust.company||cust.name)} can see this project in their partner portal"><input type="checkbox" id="pvis" ${p.partner_visible?'checked':''}> Share with ${esc(cust.company||cust.name)}</label>`:''}${p.deleted_at?'<span class="badge" style="background:#fde8e8;color:#c0392b">Deleted</span> <button class="sm" id="rst">Restore</button>':''}<button class="sm" id="ed">Edit</button>${isAdm()&&!p.deleted_at?' <button class="sm red" id="del">Delete</button>':''}</div>
+  <div class="stage" style="margin-top:10px">${STAGES.map(s=>`<span class="${s===p.stage?'on':''}" data-stage="${s}" style="cursor:pointer">${s}</span>`).join('')}</div></div>
+  <div class="tabs">${[['survey',`Survey (${units.length}) · 📷 ${files.filter(f=>f.kind==='Photo').length}`],['table','Unit table'],['options',`Options (${(P.opts||[]).length})${optIssues()?' ⚠️':''}`],['pricing',`Pricing (${reqs.length})${drafts?' · '+drafts+' to approve':''}`],['proposal','📄 Proposal'],['files',`Files (${files.filter(f=>f.kind!=='Photo').length})`],['activity','Activity']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
+  <div id="tb"></div>`);
+  $('#bk').onclick=e=>{e.preventDefault();location.hash=''};
+  {const pv=$('#pvis');if(pv)pv.onchange=async()=>{try{await q(sb.from('rebates').update({partner_visible:pv.checked}).eq('id',p.id));p.partner_visible=pv.checked;await event(p.id,pv.checked?'Shared with partner portal':'Hidden from partner portal');toast(pv.checked?'Shared':'Hidden from partner');drawProject()}catch(e){pv.checked=!pv.checked;toast(e.message)}}}
+  $('#ed').onclick=()=>editProject(p);
+  if($('#del'))$('#del').onclick=async()=>{const typed=prompt(`Delete ${p.number} — ${p.title||''}?\n\nThe partner will no longer see it. You can restore it later from Projects → 🗑 Deleted.\n\nType ${p.number} to confirm:`);if(typed===null)return;if(typed.trim().toUpperCase()!==String(p.number).toUpperCase()){toast('Not deleted — the number didn’t match');return}
+    await q(sb.from('rebates').update({deleted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',p.id));await event(p.id,'Project deleted');p.deleted_at=new Date().toISOString();toast(p.number+' deleted');location.hash=''};
+  if($('#rst'))$('#rst').onclick=async()=>{await q(sb.from('rebates').update({deleted_at:null}).eq('id',p.id));await event(p.id,'Project restored');p.deleted_at=null;toast('Restored');route()};
+  document.querySelectorAll('[data-stage]').forEach(s=>s.onclick=async()=>{if(s.dataset.stage===p.stage)return;if(['Paid','Closed'].includes(s.dataset.stage)&&!isAdm())return toast('Only an admin can mark a project Paid or Closed');await q(sb.from('rebates').update({stage:s.dataset.stage,updated_at:new Date().toISOString()}).eq('id',p.id));await event(p.id,'Stage → '+s.dataset.stage);await loadAll();projectView()});
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{V.tab=b.dataset.tab;drawProject()});
+  ({survey:surveyTab,table:tableTab,options:optionsTab,pricing:pricingTab,proposal:proposalTab,files:filesTab,activity:activityTab})[tab]();
+}
+
+/* ===== UNIT TABLE — one row per unit, everything a supplier needs to price it ===== */
+const UTYPES=['RTU','Condensing unit','Air handler','Furnace','Heat pump','Mini split','VRF','PTAC','Fan coil','DOAS / ERV','Boiler','Water heater','Storage tank','Pump','Fan / fan motor','Exhaust fan','Unit heater','Chiller','Cooling tower','Compressor','Expansion tank','Controls','Other'];
+const SPEC=[['tag','Tag','col'],['equipment_type','Type','type'],['qty','Qty','col'],['make','Make','col'],['model','Model','col'],['serial','Serial','col'],['tonnage','Tons','col'],['voltage','Voltage','col'],['fuel','Fuel','col'],['refrigerant','Refrig.','col'],['mfg_year','Year','col'],['efficiency','Efficiency','col'],['warranty','Warranty','spec'],
+ ['heat_in','Heat input (MBH)','spec'],['heat_out','Heat output (MBH)','spec'],['economizer','Economizer','yn'],['co2','CO₂ sensor','yn'],['enthalpy','Enthalpy sensor','yn'],['smoke','Smoke detector','yn'],['curb','Curb adapter','yn'],['spec_notes','Notes for supplier','spec']];
+const uval=(u,[k,,t])=>(t==='col'||t==='type')?(u[k]??''):((u.specs||{})[k]??'');
+const aiCell=(u,k)=>((u.specs||{}).ai_fields||[]).includes(k)?'background:#f3edff':'';
+const GRP=t=>({'Split system':'Condensing unit','Mini split indoor':'Mini split','Mini split outdoor':'Mini split','Duct furnace':'Furnace'}[t]||t||'');
+const GLABEL={'Condensing unit':'AC / Condensing units','Air handler':'AHU / Air handlers','RTU':'Rooftop units (RTU)','Boiler':'Boilers','Water heater':'Water heaters','Storage tank':'Storage tanks','Pump':'Pumps','Fan / fan motor':'Fans / fan motors','Exhaust fan':'Exhaust fans','Mini split':'Mini splits','Furnace':'Furnaces','Heat pump':'Heat pumps','Compressor':'Compressors','Unit heater':'Unit heaters','':'Not classified yet — press 🤖 Fill with AI'};
+const SC=(k,l,t='spec')=>[k,l,t];
+const GCOLS={
+ 'RTU':[SC('tonnage','Tons','col'),SC('fuel','Fuel','col'),SC('heat_in','Heat in (MBH)'),SC('heat_out','Heat out (MBH)'),SC('efficiency','Efficiency','col'),SC('refrigerant','Refrig.','col'),SC('economizer','Economizer','yn'),SC('co2','CO₂ sensor','yn'),SC('enthalpy','Enthalpy','yn'),SC('smoke','Smoke det.','yn'),SC('curb','Curb adapter','yn')],
+ 'Condensing unit':[SC('tonnage','Tons','col'),SC('refrigerant','Refrig.','col'),SC('efficiency','SEER/EER','col'),SC('paired_with','Paired with (AHU)')],
+ 'Heat pump':[SC('tonnage','Tons','col'),SC('refrigerant','Refrig.','col'),SC('efficiency','SEER2/HSPF2','col'),SC('paired_with','Paired with')],
+ 'Mini split':[SC('tonnage','Tons','col'),SC('heads','Indoor heads'),SC('head_type','Head type (wall/ceiling/ducted)'),SC('refrigerant','Refrig.','col'),SC('efficiency','SEER2','col')],
+ 'Air handler':[SC('tonnage','Tons','col'),SC('cfm','CFM'),SC('hp','Motor HP'),SC('orientation','Orientation','col'),SC('heat_type','Heat (elec/HW/steam/none)'),SC('paired_with','Paired with (CU)')],
+ 'Fan coil':[SC('tonnage','Tons','col'),SC('cfm','CFM'),SC('pipes','2 / 4 pipe'),SC('orientation','Orientation','col')],
+ 'Furnace':[SC('fuel','Fuel','col'),SC('heat_in','Heat in (MBH)'),SC('heat_out','Heat out (MBH)'),SC('efficiency','AFUE','col'),SC('cfm','CFM'),SC('orientation','Orientation','col')],
+ 'Boiler':[SC('boiler_kind','Hot water / Steam'),SC('fuel','Fuel','col'),SC('heat_in','Input (MBH)'),SC('heat_out','Output (MBH)'),SC('efficiency','AFUE / Eff.','col'),SC('venting','Venting')],
+ 'Water heater':[SC('fuel','Fuel','col'),SC('gallons','Gallons'),SC('heat_in','Input (MBH)'),SC('recovery','Recovery (GPH)'),SC('efficiency','UEF / Eff.','col'),SC('venting','Venting')],
+ 'Storage tank':[SC('gallons','Gallons'),SC('tank_kind','Indirect / storage'),SC('psi','Working PSI')],
+ 'Pump':[SC('gpm','GPM'),SC('head_ft','Head (ft)'),SC('hp','HP'),SC('rpm','RPM'),SC('phase','Phase'),SC('service','Service (heating/DHW/CHW)')],
+ 'Fan / fan motor':[SC('cfm','CFM'),SC('hp','HP'),SC('rpm','RPM'),SC('drive','Belt / direct'),SC('frame','Motor frame'),SC('phase','Phase')],
+ 'Exhaust fan':[SC('cfm','CFM'),SC('hp','HP'),SC('rpm','RPM'),SC('drive','Belt / direct'),SC('mount','Roof / wall / inline')],
+ 'Unit heater':[SC('fuel','Fuel','col'),SC('heat_in','Input (MBH)'),SC('cfm','CFM')],
+ 'Chiller':[SC('tonnage','Tons','col'),SC('refrigerant','Refrig.','col'),SC('efficiency','kW/ton','col'),SC('cooling','Air / water cooled')],
+ 'Compressor':[SC('tonnage','Tons','col'),SC('refrigerant','Refrig.','col'),SC('phase','Phase')],
+};
+const GDEF=[SC('tonnage','Tons','col'),SC('fuel','Fuel','col'),SC('heat_in','Input (MBH)'),SC('efficiency','Efficiency','col'),SC('refrigerant','Refrig.','col')];
+const HEADC=[SC('tag','Tag','col'),SC('equipment_type','Type','type'),SC('qty','Qty','col'),SC('make','Make','col'),SC('model','Model','col'),SC('serial','Serial','col'),SC('mfg_year','Year','col'),SC('voltage','Voltage','col')];
+const TAILC=[SC('warranty','Warranty'),SC('spec_notes','Notes for supplier')];
+const colsFor=g=>[...HEADC,...(GCOLS[g]||GDEF),...TAILC];
+function cellHTML(u,c){const v=uval(u,c),st=aiCell(u,c[0]);
+  if(c[2]==='yn')return `<td><select data-u="${u.id}" data-k="${c[0]}" data-t="spec" style="min-width:70px;${st}"><option value=""></option>${['Yes','No','Existing'].map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('')}</select></td>`;
+  if(c[2]==='type')return `<td><select data-u="${u.id}" data-k="${c[0]}" data-t="col" style="min-width:130px;${st}"><option value=""></option>${[...UTYPES,...(u.equipment_type&&!UTYPES.includes(u.equipment_type)?[u.equipment_type]:[])].map(x=>`<option ${v===x?'selected':''}>${esc(x)}</option>`).join('')}</select></td>`;
+  return `<td><input data-u="${u.id}" data-k="${c[0]}" data-t="${c[2]}" value="${esc(v)}" style="min-width:${c[0]==='spec_notes'?220:['model','serial'].includes(c[0])?140:c[0]==='tag'?70:80}px;${st}"></td>`}
+function tableTab(){const{units}=P;
+  const by={};units.forEach(u=>{const g=GRP(u.equipment_type);(by[g]=by[g]||[]).push(u)});
+  const order=[...UTYPES.filter(t=>by[t]),...Object.keys(by).filter(g=>g&&!UTYPES.includes(g)),...(by['']?['']:[])];
+  const tip=u=>esc((u.specs||{}).ai_why?('AI: '+u.specs.ai_why+' ('+(u.specs.ai_conf||'')+')'+((u.specs||{}).year_how?'\nYear: '+u.specs.year_how:'')):'');
+  $('#tb').innerHTML=`<div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><span class="mut small">One table per equipment type, with the specs that type needs. Changes save as you type. <span style="background:#f3edff;padding:1px 6px;border-radius:4px">Purple</span> = filled by AI, please check.</span><span class="sp"></span>
+   <label class="small" style="text-transform:none;letter-spacing:0;margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" id="aiow" style="width:auto"> overwrite</label><button class="sm pri" id="aifill">🤖 Fill with AI</button><button class="sm" id="csv">⬇ Export CSV</button></div>
+  <div class="small mut" id="aifst" style="margin-bottom:6px"></div>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${order.map(g=>`<a href="#" class="badge" data-jump="${esc(g)}" style="text-decoration:none">${esc(GLABEL[g]||g)} · ${by[g].length}</a>`).join('')}</div>
+  ${order.map(g=>{const C=colsFor(g);return `<div class="card" id="tg-${esc(g).replace(/\W/g,'_')}" style="margin-bottom:12px"><div class="row"><b>${esc(GLABEL[g]||g)}</b><span class="mut small">&nbsp;${by[g].length} unit${by[g].length===1?'':'s'}${by[g].reduce((a,u)=>a+(u.qty||1),0)!==by[g].length?' · qty '+by[g].reduce((a,u)=>a+(u.qty||1),0):''}</span></div>
+   <div style="overflow-x:auto"><table class="small"><tr>${C.map(c=>`<th style="white-space:nowrap">${c[1]}</th>`).join('')}</tr>
+   ${by[g].map(u=>`<tr title="${tip(u)}">${C.map(c=>cellHTML(u,c)).join('')}</tr>`).join('')}</table></div></div>`}).join('')}
+  ${units.length?'':'<p class="mut">No units yet — add them in the Survey tab.</p>'}`;
+  document.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById('tg-'+a.dataset.jump.replace(/\W/g,'_'));if(el)el.scrollIntoView({behavior:'smooth'})});
+  document.querySelectorAll('#tb [data-u]').forEach(e=>e.onchange=async()=>{const u=P.units.find(x=>x.id===e.dataset.u),k=e.dataset.k,v=e.value.trim();let up;
+    const sp={...(u.specs||{})};sp.ai_fields=(sp.ai_fields||[]).filter(x=>x!==k);
+    if(e.dataset.t==='col'){up={[k]:k==='qty'?(parseInt(v)||1):k==='tonnage'?(parseFloat(v)||null):k==='mfg_year'?(parseInt(v)||null):v||null,specs:sp};Object.assign(u,up)}else{sp[k]=v;u.specs=sp;up={specs:sp}}e.style.background='';
+    try{await q(sb.from('rebate_units').update({...up,updated_at:new Date().toISOString()}).eq('id',u.id));if(k==='equipment_type')return tableTab();e.style.background='#eefaf3';setTimeout(()=>e.style.background='',700)}catch(err){toast(err.message)}});
+  $('#aifill').onclick=async()=>{const btn=$('#aifill');btn.disabled=true;const st=$('#aifst');let off=0,n=0;
+    try{const{data:{session}}=await sb.auth.getSession();while(true){st.textContent=`🤖 Researching units ${off+1}–${Math.min(off+2,P.units.length)} of ${P.units.length} (nameplate → brand → serial year)…`;
+      const r=await fetch(SB_URL+'/functions/v1/rebate-photomap',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({rebateId:P.p.id,action:'classify',offset:off,force:$('#aiow').checked})}).then(x=>x.json());
+      if(r.error)throw new Error(r.error);n+=r.filled||0;if(r.done)break;off=r.next}
+      await event(P.p.id,`AI filled unit details for ${n} unit(s)`);setUnits(await q(sb.from('rebate_units').select('*').eq('rebate_id',P.p.id).order('created_at')));toast(`Done — ${n} units updated`);tableTab()}catch(e){toast(e.message);btn.disabled=false;st.textContent=''}};
+  $('#csv').onclick=()=>{const all=[];[...HEADC,...Object.values(GCOLS).flat(),...GDEF,...TAILC].forEach(c=>{if(!all.some(x=>x[0]===c[0]))all.push(c)});const rows=[all.map(c=>c[1]),...P.units.map(u=>all.map(c=>uval(u,c)))];const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${P.p.number||'units'} unit table.csv`;a.click()}}
+
+const fdt=d=>{try{return new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
+/* ===== NJ program minimum efficiencies — by unit type and size (David's table) ===== */
+const EFF_STD={
+ 'Split heat pump':[[5.4,15,10.5,7.8],[11.25,14.6,11.3,3.5],[20,14,10.9,3.36],[1e9,12.3,9.3,3.2]],
+ 'Packaged heat pump':[[5.4,14.05,10.5,7.05],[1e9,14.6,11.3,3.57]],
+ 'Split w/ electric resistance':[[5.4,14.05,10.5],[11.25,15.5,11.8],[20,14.9,11.6],[63,13.2,10],[1e9,12.5,9.7]],
+ 'Packaged unit (gas/electric heat)':[[5.4,14.05,10.5],[11.25,15.3,11.6],[20,14.7,11.3],[63,13,9.8],[1e9,12.3,9.5]]};
+const EFF_SIZES={5.4:'0–5.4 T',11.25:'5.4–11.2 T',20:'11.2–20 T',63:'20–63 T'};
+function effCat(type,fuel,rt){const t=String(type||'').toLowerCase(),f=String(fuel||'').toLowerCase();rt=rt||{};const hp=/heat ?pump|\bhp\b/.test(t+' '+f)||(+rt.hspf2||+rt.hspf||+rt.cop)>0;
+ if(/furnace/.test(t))return 'Furnace';
+ if(/mini|vrf|heat pump/.test(t))return 'Split heat pump';
+ if(/rtu|packaged|ptac|doas/.test(t))return hp?'Packaged heat pump':'Packaged unit (gas/electric heat)';
+ if(/condens|split|air handler/.test(t))return hp?'Split heat pump':'Split w/ electric resistance';
+ return null}
+/* returns {cat, size, req:[{l,min,have}], fails:[], missing:[]} or null when the program has no rule for this unit */
+/* tons from a model number when the unit has none: LGT092→7.5, KJ120→10, PG5E24→2, LCT036→3 */
+function effTons(model){const m=String(model||'').toUpperCase();const sz={18:1.5,24:2,30:2.5,36:3,37:3,42:3.5,48:4,60:5,72:6,74:6,78:6.5,90:7.5,92:7.5,102:8.5,120:10,150:12.5,151:12.5,156:13,180:15,210:17.5,240:20,300:25};
+ let x=m.match(/^[A-Z]{2,4}\d?[A-Z]?(\d{3})/)||m.match(/[A-Z](\d{3})[A-Z]/);if(x&&sz[+x[1]])return sz[+x[1]];x=m.match(/[A-Z]{2,}\d[A-Z](\d{2})[A-Z]/);if(x&&sz[+x[1]])return sz[+x[1]];
+ x=m.match(/(\d+(?:\.\d)?)\s*T(?:ON)?\b/);return x?+x[1]:null}
+function effCheck(type,tons,fuel,rt,model){rt=rt||{};const cat=effCat(type,fuel,rt);if(!cat)return null;const n=v=>{const x=parseFloat(v);return isNaN(x)?null:x};
+ const out={cat,size:'',req:[],fails:[],missing:[]};const add=(l,keys,min,must=true)=>{let have=null,used=l;for(const k of keys){if(n(rt[k])!=null){have=n(rt[k]);used=k.toUpperCase().replace('THERMAL_EFF','Thermal eff');break}}
+   out.req.push({l,min,have});if(have==null){if(must)out.missing.push(`${l} (needs ${min})`)}else if(have<min)out.fails.push(`${used} ${have} < ${min}`)};
+ const gas=/gas|ng|lp|propane/.test(String(fuel||'').toLowerCase());
+ if(cat==='Furnace'){add('AFUE',['afue','thermal_eff'],81);return out}
+ let T=n(tons);if(T==null)T=effTons(model);
+ if(T==null){if(n(rt.seer2)!=null||n(rt.eer2)!=null)T=3;else if(n(rt.ieer)!=null)T=7.5;else{out.missing.push('Tons');return out}out.guess=true}
+ const row=EFF_STD[cat].find(r=>T<r[0]);out.size=cat==='Packaged heat pump'?(T<5.4?'<65k BTU':'65k+ BTU'):(EFF_SIZES[row[0]]||'63+ T');const small=T<5.4;
+ add(small?'SEER2':'IEER',small?['seer2']:['ieer'],row[1]);add(small?'EER2':'EER',small?['eer2','eer']:['eer','eer2'],row[2]);
+ if(row[3]!=null)add(small?'HSPF2':'COP',small?['hspf2']:['cop'],row[3]);
+ if(gas)add('AFUE',['afue','thermal_eff'],81,false);return out}
+function effTableHtml(){const hd=(c3)=>`<tr><th>Tons</th><th>SEER2 / IEER</th><th>EER2 / EER</th>${c3?`<th>${c3}</th>`:''}</tr>`;
+ return Object.entries(EFF_STD).map(([cat,rows])=>`<div style="min-width:230px"><b class="small">${cat}</b><table class="small" style="margin-top:4px">${hd(rows[0][3]!=null?(cat==='Packaged heat pump'?'HSPF2 / COP':'HSPF2 / COP'):'')}${rows.map((r,i)=>`<tr><td>${cat==='Packaged heat pump'?(i?'65k+ BTU':'<65k BTU'):(EFF_SIZES[r[0]]||'63+ T')}</td><td>${r[1]}</td><td>${r[2]}</td>${r[3]!=null?`<td>${r[3]}</td>`:''}</tr>`).join('')}</table></div>`).join('')+`<div class="small" style="align-self:end"><b>Gas units:</b> AFUE 81% minimum</div>`}
+function effBad(e,k){return !!(e&&e.req.some(r=>r.l.toLowerCase()===k&&r.have!=null&&r.have<r.min))}
+/* ===== OPTIONS — each option assigns every unit to a supplier/model; quote, submittal and AHRI live on each unit inside the option ===== */
+const RATE=[['seer2','SEER2'],['eer2','EER2'],['ieer','IEER'],['hspf2','HSPF2'],['seer','SEER'],['eer','EER'],['hspf','HSPF'],['cop','COP'],['iplv','IPLV'],['afue','AFUE'],['thermal_eff','Thermal eff %'],['uef','UEF']];
+// 📦 Submittal package builder: pick the pages you want from every unit's submittal & AHRI (pages for your models are pre-checked),
+//    hide the old job's name/address on those pages and print this job's instead, BHVAC cover + unit schedule first. Saved to the project's files.
+async function pdfjsLib_(){if(window.pdfjsLib)return pdfjsLib;await new Promise((ok,bad)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';sc.onload=ok;sc.onerror=bad;document.head.appendChild(sc)});
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';return pdfjsLib}
+const pkgKey=m=>String(m||'').split(/[\s(]/)[0].replace(/[^A-Z0-9]/gi,'').toUpperCase();
+const pkgTagRe=t=>{const m=/^([A-Z]+)[\s\-_#]*0*(\d+)([A-Z]?)$/i.exec(String(t||'').trim());return m?new RegExp('(^|[^A-Z0-9])'+m[1]+'[\\s\\-_#]*0*'+m[2]+m[3]+'(?![0-9])','i'):null};
+const pkgNorm=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const pkgOldName=n=>String(n||'').replace(/\.pdf$/i,'').replace(/^Submittal-\d+-/i,'').replace(/^York_old\s*/i,'').replace(/\s*-\s*Submittal Report.*$/i,'').replace(/\s*\(\d+\)$/,'').replace(/_/g,',').trim();
+async function subPackage(oid,btn){const o=P.opts.find(x=>x.id===oid);if(!o)return;const old=btn.textContent;btn.disabled=true;btn.textContent='📦 Reading documents…';
+  try{const pj=await pdfjsLib_();const units=optUnits();const rows=[];
+    units.forEach(u=>{const it=itemOf(oid,u.id);if(!it||!(it.model||'').trim())return;const qn=itQty(it,u);if(!qn)return;rows.push({tag:u.tag||u.equipment_type||'Unit',it,q:qn})});
+    if(!rows.length)throw new Error('No units with a model in this option');
+    const docs=[];const byP={};rows.forEach(r=>[['sub',r.it.submittal],['ahri',r.it.ahri]].forEach(([k,d])=>{const p=d&&(d.path||d);if(!p||typeof p!=='string')return;
+      const nm=d.name||p.split('/').pop(),dk=k+':'+nm.toLowerCase().replace(/\s*\(\d+\)(?=\.pdf$|$)/,'');const key=byP[p]?p:(Object.values(byP).find(x=>x.dk===dk)||{}).p||p;if(!byP[key]){byP[key]={p,name:nm,kind:k,dk,keys:new Set(),tags:new Set()};docs.push(byP[key])}byP[key].keys.add(pkgKey(r.it.model).slice(0,7));byP[key].tags.add(r.tag)}));
+    // what else lives in the same document (other options' models, this option's other units) → those pages / rows get left out
+    const allTags=rows.map(r=>r.tag);docs.forEach(d=>{const ok=new Set(),ot=new Set();(P.items||[]).forEach(i=>{[['sub',i.submittal],['ahri',i.ahri]].forEach(([k,x])=>{const nm=x&&(x.name||String(x.path||x).split('/').pop());if(!nm||k!==d.kind)return;if(k+':'+String(nm).toLowerCase().replace(/\s*\(\d+\)(?=\.pdf$|$)/,'')!==d.dk)return;const kk=pkgKey(i.model).slice(0,7);if(kk&&!d.keys.has(kk))ok.add(kk)})});
+      allTags.forEach(t=>{if(!d.tags.has(t))ot.add(t)});d.oKeys=[...ok];d.oTags=[...ot];d.tRe=[...d.tags].map(pkgTagRe).filter(Boolean);d.oRe=d.oTags.map(pkgTagRe).filter(Boolean)});
+    const lineMine=(d,raw,nrm)=>[...d.keys].some(k=>k&&nrm.includes(k))||d.tRe.some(r=>r.test(raw)),lineOther=(d,raw,nrm)=>d.oKeys.some(k=>nrm.includes(k))||d.oRe.some(r=>r.test(raw));
+    const here=pkgNorm(P.p.site||'')+pkgNorm(P.p.title||'');const hide=new Set();
+    for(const [n,d] of docs.entries()){btn.textContent=`📦 Reading ${n+1}/${docs.length}…`;const{data,error}=await sb.storage.from('rebate-files').download(d.p);if(error){d.err=error.message;continue}
+      d.buf=await data.arrayBuffer();if(docs.some(x=>x!==d&&x.buf&&x.buf.byteLength===d.buf.byteLength&&x.kind===d.kind&&!x.dup)){d.dup=true;continue}try{const pdf=await pj.getDocument({data:d.buf.slice(0)}).promise;d.pages=[];
+        for(let k=1;k<=pdf.numPages;k++){const pg=await pdf.getPage(k);const tc=await pg.getTextContent();const raw=tc.items.map(x=>x.str).join(' ').toUpperCase(),txt=pkgNorm(raw);
+          const vp=pg.getViewport({scale:.22});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+          const px=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let ink=0;for(let q=0;q<px.length;q+=16)if(px[q]<200||px[q+1]<200||px[q+2]<200)ink++;const blank=ink<px.length/16*0.004;
+          const mine=lineMine(d,raw,txt),other=lineOther(d,raw,txt);const hit=!blank&&(mine||(d.kind==='ahri'&&!other));
+          // rows on this page that belong to units not in this option (other tags / other models) → covered when built
+          const L={};tc.items.forEach(it=>{if(!String(it.str).trim())return;const yk=Math.round(it.transform[5]/3);(L[yk]=L[yk]||[]).push(it)});const cut=[];
+          if(mine&&other)Object.values(L).forEach(ln=>{const r=ln.map(x=>x.str).join(' ').toUpperCase(),n=pkgNorm(r);if(lineOther(d,r,n)&&!lineMine(d,r,n))cut.push(ln)});
+          d.pages.push({k,img:c.toDataURL('image/jpeg',.6),on:hit,blank,items:tc.items,cut,onlyOther:other&&!mine})}
+        if(!d.pages.some(x=>x.on))d.pages.forEach(x=>x.on=!x.blank&&!x.onlyOther);const on=pkgOldName(d.name);if(on&&!here.includes(pkgNorm(on))&&!/^\d+$/.test(on)&&on.length>3)hide.add(on)}catch(e){d.err='not a readable PDF'}}
+    btn.disabled=false;btn.textContent=old;
+    const m=modal(`<h2 style="margin-top:0">📦 Submittal package — ${esc(o.name)}</h2>
+      <div class="small mut">Only the pages for the units in this option are checked — pages for other units are left out, and on shared pages (unit lists, schedules) the other units' rows are cut out. Click a page to add or remove it.</div>
+      <label class="small" style="display:block;margin-top:6px"><input type="checkbox" id="pk_cut" checked> Cut out rows for units that aren't in this option</label>
+      <div class="row" style="gap:10px;margin:10px 0;flex-wrap:wrap;align-items:flex-start"><label class="small" style="flex:1;min-width:260px">Hide these old job names / addresses — any line on the page that contains them is covered (one per line)<textarea id="pk_hide" style="min-height:64px">${esc([...hide].join('\n'))}</textarea></label>
+      <label class="small" style="flex:1;min-width:220px">Show this job instead<input id="pk_rep" value="${esc(P.p.site||P.p.title||'')}"></label></div>
+      <div id="pk_docs" style="max-height:58vh;overflow:auto">${docs.map((d,di)=>d.dup?'':`<div style="margin-bottom:12px"><b>${d.kind==='ahri'?'🏷 AHRI':'📄'} ${esc(d.name)}</b> <span class="small">for ${esc([...d.tags].join(', '))} (${esc([...d.keys].join(', '))})</span>${(d.pages||[]).some(p=>p.cut&&p.cut.length)?` <span class="small" style="color:#b7791f">✂ rows for other units are cut out</span>`:''} <span class="mut small">${d.err?'— '+esc(d.err):`${d.pages.filter(x=>x.on).length}/${d.pages.length} pages`}</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${(d.pages||[]).map((p,pi)=>`<img src="${p.img}" data-pk="${di}:${pi}" title="Page ${p.k}${p.blank?' (blank)':''}" style="width:96px;border:3px solid ${p.on?'#1f9d55':'#ddd'};border-radius:4px;cursor:pointer;opacity:${p.on?1:.45}">`).join('')}</div></div>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><span class="sp"></span><button class="sm" id="pk_x">Cancel</button> <button class="pri" id="pk_go">Build package</button></div>`);
+    m.querySelectorAll('[data-pk]').forEach(im=>im.onclick=()=>{const[a,b]=im.dataset.pk.split(':').map(Number);const p=docs[a].pages[b];p.on=!p.on;im.style.borderColor=p.on?'#1f9d55':'#ddd';im.style.opacity=p.on?1:.45});
+    m.querySelector('#pk_x').onclick=()=>m.remove();
+    m.querySelector('#pk_go').onclick=async()=>{const go=m.querySelector('#pk_go');go.disabled=true;go.textContent='Building…';
+      try{await subPackageBuild(o,rows,docs,m.querySelector('#pk_hide').value.split('\n').map(x=>x.trim()).filter(x=>x.length>2),m.querySelector('#pk_rep').value.trim(),m.querySelector('#pk_cut').checked);m.remove()}catch(e){toast('Package failed: '+e.message);go.disabled=false;go.textContent='Build package'}}
+  }catch(e){toast('Package failed: '+e.message);btn.disabled=false;btn.textContent=old}}
+async function subPackageBuild(o,rows,docs,hides,rep,cutRows){const L=window.PDFLib||await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm');
+  const doc=await L.PDFDocument.create();const F=await doc.embedFont(L.StandardFonts.Helvetica),B=await doc.embedFont(L.StandardFonts.HelveticaBold);
+  const W=612,H=792;let pg=doc.addPage([W,H]),y=H-60;const clean=s=>String(s||'').replace(/[^\x20-\x7E]/g,'-');const t=(x,yy,s,sz=10,f=F)=>pg.drawText(clean(s),{x,y:yy,size:sz,font:f});
+  const fit=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1)+'.':s};
+  t(50,y,'BHVAC',18,B);t(400,y,'SUBMITTAL PACKAGE',12,B);y-=18;t(50,y,'14 Preston Ct, Brooklyn, NY 11234  |  (718) 554-0111  |  info@bhvac.com',9);y-=34;
+  [['Project:',P.p.title],['Site:',P.p.site],['Option:',o.name],['Date:',new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})]].forEach(([a,b])=>{t(50,y,a,11,B);t(120,y,fit(b,70),11);y-=16});y-=14;
+  t(50,y,'UNIT SCHEDULE',12,B);y-=16;const head=()=>{t(50,y,'Tag',9,B);t(130,y,'Make',9,B);t(195,y,'Model',9,B);t(420,y,'Qty',9,B);t(450,y,'AHRI #',9,B);y-=4;pg.drawLine({start:{x:50,y},end:{x:W-50,y},thickness:.5});y-=12};head();
+  rows.forEach(r=>{if(y<70){pg=doc.addPage([W,H]);y=H-60;head()}t(50,y,fit(r.tag,14),9);t(130,y,fit(r.it.make,11),9);t(195,y,fit(r.it.model,42),9);t(420,y,String(r.q),9);t(450,y,fit(r.it.ahri_no,20),9);y-=14});
+  const H_=hides.map(h=>h.toUpperCase());const hit=s=>{const u=String(s||'').toUpperCase().trim();if(u.length<3)return false;return H_.some(h=>u.includes(h)||(h.includes(u)&&u.length>=Math.min(8,h.length)))};
+  let n=0,covered=0,cutN=0;for(const d of docs){if(d.dup||!d.buf||!d.pages)continue;const sel=d.pages.filter(x=>x.on);if(!sel.length)continue;
+    const src=await L.PDFDocument.load(d.buf,{ignoreEncryption:true});const cp=await doc.copyPages(src,sel.map(x=>x.k-1));
+    cp.forEach((p,ix)=>{doc.addPage(p);n++;let first=true;
+      if(cutRows)(sel[ix].cut||[]).forEach(ln=>{let x0=1e9,x1=0,y0=1e9,hh=0;ln.forEach(it=>{const tr=it.transform,sz=Math.max(6,Math.hypot(tr[2],tr[3])||it.height||9);x0=Math.min(x0,tr[4]);x1=Math.max(x1,tr[4]+Math.max(it.width||0,sz*String(it.str).length*.45));y0=Math.min(y0,tr[5]);hh=Math.max(hh,sz)});
+        if(hh>30)return;p.drawRectangle({x:x0-2,y:y0-hh*.3,width:x1-x0+4,height:hh*1.3,color:L.rgb(1,1,1)});cutN++});(sel[ix].items||[]).forEach(it=>{if(!hit(it.str))return;const tr=it.transform,sz=Math.max(6,Math.hypot(tr[2],tr[3])||it.height||9),w=Math.max(it.width||0,sz*String(it.str).length*.5);
+      if(sz>30||w>p.getWidth()*.8)return;p.drawRectangle({x:tr[4]-1,y:tr[5]-sz*.25,width:w+2,height:sz*1.2,color:L.rgb(1,1,1)});covered++;
+      if(first&&rep){first=false;let fs=Math.min(sz,10);while(fs>5&&F.widthOfTextAtSize(clean(rep),fs)>Math.max(w,160))fs-=.5;p.drawText(clean(rep),{x:tr[4],y:tr[5],size:fs,font:F})}})})}
+  const bytes=await doc.save();const blob=new Blob([bytes],{type:'application/pdf'});const nm=`Submittal Package - ${(P.p.title||'Project').replace(/[^\w\- ]+/g,' ').trim()} - ${o.name.replace(/[^\w\- ]+/g,' ').trim()}.pdf`;
+  const path=`${P.p.id}/files/package/${Date.now()}-${nm}`;const up=await sb.storage.from('rebate-files').upload(path,blob,{contentType:'application/pdf'});
+  if(!up.error){try{await sb.from('rebate_files').insert({rebate_id:P.p.id,name:nm,path,mime:'application/pdf',size:blob.size,kind:'submittal',source:'package'})}catch(_){}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();a.remove();
+  toast(`📦 Package ready — cover + ${n} pages${cutN?`, ${cutN} row${cutN===1?'':'s'} for other units cut out`:''}${covered?`, old job name covered in ${covered} place${covered===1?'':'s'}`:''}${up.error?' — not saved to files: '+up.error.message:' — saved to this project\'s files'}`)}
+// ✉ Request submittals: one DRAFT email per supplier listing only this option's units (tag, make, model, qty, AHRI). Approve & send from Pricing.
+async function subRequest(oid,btn){const o=P.opts.find(x=>x.id===oid);if(!o)return;const g={},miss=[];try{D.suppliers=await q(sb.from('suppliers').select('*').order('company'))}catch(_){}
+  optUnits().forEach(u=>{const it=itemOf(oid,u.id);if(!it||!(it.model||'').trim())return;const qn=itQty(it,u);if(!qn)return;
+    const sp=D.suppliers.find(x=>x.id===it.supplier_id)||D.suppliers.find(x=>x.active!==false&&(x.brands||[]).some(b=>String(b).toLowerCase()===String(it.make||'').toLowerCase()));
+    if(!sp||!sp.email){miss.push((u.tag||'Unit')+' ('+(it.make||'?')+')');return}(g[sp.id]=g[sp.id]||{sp,rows:[]}).rows.push({u,it,qn})});
+  if(!Object.keys(g).length)return toast('No supplier with an email for these units'+(miss.length?': '+miss.join(', '):''));
+  btn.disabled=true;let first=null;
+  try{for(const{sp,rows}of Object.values(g)){const site=P.p.site||P.p.title||'';
+      const body=`Hi${sp.contact_name?' '+sp.contact_name.split(' ')[0]:''},\n\nPlease send us your pricing and a submittal package for the job below (job name and address on the submittals), for these units only:\n\nJob: ${P.p.title||''}\nSite: ${site}\n\n`+rows.map(r=>`${r.u.tag||'Unit'} — ${r.it.make||''} ${r.it.model} — qty ${r.qn}${r.it.ahri_no?' — AHRI '+r.it.ahri_no:''}`).join('\n')+`\n\nPlease include pricing for each unit, the AHRI certificate for each unit, and all factory options/accessories, plus lead times.\n\nThank you,\n${(ME&&ME.name)||'BHVAC'}\nBHVAC\n(718) 554-0111`;
+      const n=await q(sb.from('supplier_requests').insert({rebate_id:P.p.id,supplier_id:sp.id,to_addr:sp.email,cc:((sp.learned||{}).cc||null),subject:`Pricing & submittal request — ${site} — ${rows.length} unit${rows.length===1?'':'s'}`,body,unit_ids:[],ai_reason:'submittal',status:'Draft',updated_at:new Date().toISOString()}).select().single());first=first||n}
+    toast(`${Object.keys(g).length} pricing & submittal request draft(s) ready — review and send from Pricing${miss.length?'. No supplier for: '+miss.join(', '):''}`);V.tab='pricing';await projectView();if(first)editReq(first)}
+  catch(e){toast(e.message);btn.disabled=false}}
+function itemOf(oid,uid){return (P.items||[]).find(i=>i.option_id===oid&&i.unit_id===uid)}
+const itQty=(it,u)=>it&&it.qty!=null&&it.qty!==''?+it.qty:(+u.qty||1);
+function optCheck(o){const req=P.p.requirements||{},out={missing:[],low:[],nodocs:[],total:0,covered:0};
+  optUnits().forEach(u=>{const it=itemOf(o.id,u.id);const name=u.tag||u.equipment_type||'Unit';
+    if(it&&itQty(it,u)===0){out.skipped=(out.skipped||0)+1;return}
+    if(!it||!(it.model||'').trim()){out.missing.push(name);return}out.covered++;out.total+=(+it.price||0)*itQty(it,u);
+    const e=effCheck(it.unit_type||u.equipment_type,it.tons??effTons(it.model)??u.tonnage,u.fuel,it.ratings,it.model);if(e){e.fails.forEach(f=>out.low.push(`${name}: ${f}`));e.missing.forEach(f=>out.low.push(`${name}: ${f} not entered`))}
+    const miss=[!it.submittal&&'submittal',!it.ahri&&!it.ahri_no&&'AHRI #'].filter(Boolean);if(miss.length)out.nodocs.push(`${name}: ${miss.join(', ')}`)});return out}
+function optIssues(){return (P.opts||[]).reduce((n,o)=>{const c=optCheck(o);return n+c.missing.length+c.low.length},0)}
+function optionsTab(){const units=optUnits(),{opts}=P;const req=P.p.requirements||{};
+  $('#tb').innerHTML=`<details class="card" style="padding:12px"><summary style="cursor:pointer"><b>Program minimum efficiencies</b> <span class="mut small">— every unit is checked against its own type and size. Tap to see the table.</span></summary><div class="row" style="gap:16px;margin-top:8px;flex-wrap:wrap;align-items:flex-start">${effTableHtml()}</div></details>
+  ${(()=>{const rv=(P.p.extra||{}).review;if(!rv)return '';const iss=rv.issues||[];
+   return `<div class="card" style="padding:12px;margin-top:10px;border-left:4px solid ${iss.length?'var(--warn)':'var(--ok)'}"><div class="row"><b>🧠 Project review</b><span class="mut small" style="margin-left:8px">checked ${fdt(rv.at)}</span></div>
+   ${(rv.fixed||[]).length?`<div class="small" style="margin-top:6px;color:var(--ok)"><b>Corrected automatically from the documents (${rv.fixed.length}):</b><br>${rv.fixed.map(esc).join('<br>')}</div>`:''}
+   ${iss.length?`<div class="small" style="margin-top:6px"><b>Needs your decision (${iss.length}):</b>${iss.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)"><span style="flex:1">${{missing:'➕',efficiency:'⚠️',ratings:'❔',price:'💲',size:'📏',ahri:'🏷'}[x.type]||'•'} ${x.tag?`<b>${esc(x.option.split(' — ')[0])}</b> · `:''}${esc(x.text)}</span>${x.fix?`<button class="sm" data-rvfix="${i}">${esc(x.fixLabel||'Apply')}</button>`:''}</div>`).join('')}</div>`:'<div class="small" style="margin-top:6px;color:var(--ok)">✓ No problems found</div>'}</div>`})()}
+  <div class="row" style="margin:12px 0"><button class="pri" id="nopt">+ New option</button><button class="sm" id="ufq" title="Build a new option from a supplier quote / submittal: one line per unit with model, efficiency, heat, sensors, curb adapter and price">📄 Units from quote / submittal</button>${opts.length?`<button class="sm" id="copt">⧉ Copy option ${opts.length}</button>`:''}<button class="sm pri" id="rvrun" title="Master review: checks every option against the submittals, AHRIs, survey and program table">🧠 Review project</button> <button class="sm" id="docscan" title="Agent reads this job's submittals and AHRI certificates and links them to each unit">🔍 Check paperwork</button><span class="sp"></span><span class="mut small">${units.length} units in the survey</span></div>
+  ${opts.map((o,oi)=>{const c=optCheck(o);return `<div class="card" style="padding:12px;margin-bottom:12px"><div class="row"><input data-oname="${o.id}" value="${esc(o.name)}" style="font-weight:700;max-width:260px"><span class="sp"></span>
+    <span class="small"><b>${c.covered}/${units.length-(c.skipped||0)}</b> units${c.skipped?` <span class="mut">(${c.skipped} at qty 0, not counted)</span>`:''} · supplier cost <b>${(c.total||0).toLocaleString('en-US',{style:'currency',currency:'USD'})}</b></span> <button class="sm pri" data-omatch="${o.id}" title="AI picks a replacement for every unit without a model, from the submittal library">🤖 Match from library</button> <button class="sm" data-oeff="${o.id}" title="Fill SEER2/EER2/HSPF2… for every line that has a model">⚡ Fill efficiencies</button> <button class="sm" data-oreq="${o.id}" title="Draft an email to each supplier asking for the submittal package for exactly these units — nothing is sent until you approve it">✉ Request submittals</button> <button class="sm red" data-odel="${o.id}">Delete</button></div>
+    <div class="row" style="gap:10px;margin-top:8px;flex-wrap:wrap;background:#f6f8fb;border-radius:8px;padding:8px">
+     <label class="small" style="display:flex;gap:6px;align-items:center;font-weight:700;text-transform:none;letter-spacing:0;margin:0;color:inherit"><input type="checkbox" style="width:auto" data-oshare="${o.id}" ${o.shared?'checked':''}> Show to partner</label>
+     <label class="small" style="display:flex;gap:4px;align-items:center;text-transform:none;letter-spacing:0;margin:0;color:inherit">Our price $<input data-oprice="${o.id}" value="${esc(o.our_price??'')}" style="width:110px" placeholder="sell price"></label>
+     <input data-onotes="${o.id}" value="${esc(o.notes||'')}" placeholder="Note for partner (e.g. best efficiency, 3-week lead)" style="flex:1;min-width:200px">
+     ${(P.p.extra||{}).chosenOption===o.id?'<span class="badge" style="background:#e7f6ee;color:#1f9d55">✓ Partner chose this</span>':''}</div>
+    <div class="small mut" style="margin-top:4px">Partner sees: your price, makes/models, ratings vs program, submittals & AHRIs. Never supplier names, supplier prices or quotes.</div>
+    ${(()=>{const by={};let tot=0;units.forEach(u=>{const it=itemOf(o.id,u.id)||{};const q=itQty(it,u);if(!q)return;const t=(it.unit_type||u.equipment_type||'Unit')+((it.tons??u.tonnage)?' '+(+(it.tons??u.tonnage))+'T':'');by[t]=(by[t]||0)+q;tot+=q});
+      return `<div class="small" style="margin-top:8px;background:#eef4ff;border-radius:8px;padding:6px 8px"><b>Unit count: ${tot}</b> — ${Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0])).map(([t,n])=>`${esc(t)} <b>×${n}</b>`).join(' · ')}</div>`})()}
+    ${c.missing.length?`<div class="small" style="color:var(--bad);margin-top:6px">❌ Missing ${c.missing.length} unit${c.missing.length>1?'s':''}: ${c.missing.map(esc).join(', ')}</div>`:`<div class="small" style="color:var(--ok);margin-top:6px">✓ All ${units.length-(c.skipped||0)} units covered</div>`}
+    ${c.low.length?`<div class="small" style="color:var(--bad)">⚠️ Doesn't meet the program: ${c.low.map(esc).join(' · ')}</div>`:''}
+    ${(()=>{const dc=(P.p.extra||{}).docCheck;if(!dc)return `<div class="small mut">📄 Paperwork not checked yet — the agent is reading this job's submittals and AHRIs…</div>`;return c.nodocs.length?`<div class="small" style="color:var(--warn)">📄 Checked ${fdt(dc.at)} — still missing: ${c.nodocs.map(esc).join(' · ')}</div>`:`<div class="small" style="color:var(--ok)">📄 Paperwork checked ${fdt(dc.at)} — every unit has its submittal and AHRI #</div>`})()}
+    <div style="overflow-x:auto;margin-top:8px"><table class="small" style="min-width:1900px"><tr><th>Unit</th><th>Type</th><th>Tons</th><th>Qty</th><th>Supplier</th><th>Make</th><th>Model</th><th>AHRI #</th>${RATE.map(r=>`<th>${r[1]}</th>`).join('')}<th>Price ea.</th><th>Total</th><th>Lead</th><th>Docs</th></tr>
+    ${units.map(u=>{const it=itemOf(o.id,u.id)||{};const rt=it.ratings||{};const ef=itQty(it,u)===0?null:effCheck(it.unit_type||u.equipment_type,it.tons??effTons(it.model)??u.tonnage,u.fuel,rt,it.model);const bad=k=>effBad(ef,k);
+      return `<tr><td><input data-oi="${o.id}|${u.id}" data-f="unit_label" value="${esc(it.unit_label||u.tag||'')}" placeholder="${esc(u.tag||'Unit')}" style="width:110px;font-weight:700"><div class="mut" title="Surveyed unit">${esc([u.tag,u.equipment_type,u.tonnage&&u.tonnage+'T',u.make].filter(Boolean).join(' · '))}</div>${ef?`<div class="mut" style="color:${ef.fails.length?'var(--bad)':ef.missing.length?'var(--warn)':'var(--ok)'}" title="Program rule used">${esc(ef.cat)}${ef.size?' · '+esc(ef.size):''} ${ef.fails.length?'✗':ef.missing.length?'?':'✓'}</div>`:''}${(()=>{const alts=(P.opts||[]).filter(x=>x.id!==o.id).map(x=>({x,a:itemOf(x.id,u.id)})).filter(z=>z.a&&(z.a.model||'').trim()&&itQty(z.a,u)!==0);if(!alts.length)return '';
+        return `<select data-swap="${o.id}|${u.id}" style="margin-top:3px;font-size:11px;max-width:200px" title="Use this unit from another vendor's quote"><option value="">↔ Use from another quote…</option>${alts.map(z=>{const e2=effCheck(z.a.unit_type||u.equipment_type,z.a.tons??effTons(z.a.model)??u.tonnage,u.fuel,z.a.ratings,z.a.model);const ok=e2?(e2.fails.length?' ✗':e2.missing.length?' ?':' ✓'):'';return `<option value="${z.a.id}">${esc(z.x.name)}: ${esc([z.a.make,z.a.model].filter(Boolean).join(' '))}${z.a.price!=null?' · $'+(+z.a.price).toLocaleString():''}${ok}</option>`}).join('')}</select>`})()}</td>
+      <td><select data-oi="${o.id}|${u.id}" data-f="unit_type" style="min-width:120px">${[...new Set([it.unit_type||u.equipment_type||'',...UTYPES])].map(t=>`<option ${t===(it.unit_type||u.equipment_type||'')?'selected':''}>${esc(t)}</option>`).join('')}</select></td>
+      <td><input data-oi="${o.id}|${u.id}" data-f="tons" value="${esc(it.tons??u.tonnage??'')}" style="width:50px"></td>
+      <td><input data-oi="${o.id}|${u.id}" data-f="qty" value="${esc(itQty(it,u))}" style="width:46px"></td>
+      <td><select data-oi="${o.id}|${u.id}" data-f="supplier_id" style="min-width:120px"><option value=""></option>${D.suppliers.map(sp=>`<option value="${sp.id}" ${it.supplier_id===sp.id?'selected':''}>${esc(sp.company)}</option>`).join('')}</select></td>
+      ${['make','model','ahri_no'].map(f=>`<td><input data-oi="${o.id}|${u.id}" data-f="${f}" value="${esc(it[f]||'')}" style="min-width:${f==='model'?150:90}px"></td>`).join('')}
+      ${RATE.map(([k])=>`<td><input data-oi="${o.id}|${u.id}" data-r="${k}" value="${esc(rt[k]??'')}" style="width:58px;${bad(k)?'background:#fde8e8;color:var(--bad)':''}"></td>`).join('')}
+      <td><input data-oi="${o.id}|${u.id}" data-f="price" value="${esc(it.price??'')}" style="width:80px"></td><td style="white-space:nowrap">${it.price!=null&&it.price!==''?((+it.price)*itQty(it,u)).toLocaleString('en-US',{style:'currency',currency:'USD'}):''}</td><td><input data-oi="${o.id}|${u.id}" data-f="lead" value="${esc(it.lead||'')}" style="width:70px"></td>
+      <td style="white-space:nowrap">${rt._src?`<span title="Efficiency from: ${esc(rt._src)}" style="cursor:help">${/verify/.test(rt._src)?'🌐':'✓'}</span> `:''}<a href="#" data-lib="${o.id}|${u.id}" title="Pick from the equipment library">📚</a> ${[['quote','💲'],['submittal','📐'],['ahri','🏷']].map(([d,ic])=>it[d]?`<a href="#" data-open="${esc(it[d].path)}" title="${d}">${ic}</a>`:`<label title="Upload ${d}" style="cursor:pointer;opacity:.35">${ic}<input type="file" hidden data-up="${o.id}|${u.id}|${d}"></label>`).join(' ')}</td></tr>`}).join('')}</table></div>
+    <div class="small mut" style="margin-top:4px">📚 pick from the library · 💲 quote · 📐 submittal · 🏷 AHRI certificate — faded = missing, tap to upload.</div></div>`}).join('')||'<p class="mut">No options yet. Create one and assign a supplier and model to every unit — e.g. 7 Lennox, 2 York, 6 Trane.</p>'}`;
+  const reqFill=async(force)=>{const b=$('#reqAuto');if(b){b.disabled=true;b.textContent='🔎 Looking up…'}
+    try{const r=await fn('rebate-library',{action:'requirements',rebate_id:P.p.id,force});if(r.found){P.p.requirements=r.requirements;toast('Program minimums filled — verify')}else toast(r.note||'Not found');optionsTab()}catch(err){toast(err.message);if(b){b.disabled=false;b.textContent='🔎 Fill automatically'}}};
+  document.querySelectorAll('[data-req]').forEach(e=>e.onchange=async()=>{const r={...(P.p.requirements||{})};const v=e.value.trim();if(v)r[e.dataset.req]=+v;else delete r[e.dataset.req];P.p.requirements=r;await q(sb.from('rebates').update({requirements:r}).eq('id',P.p.id));optionsTab()});
+  $('#nopt').onclick=async()=>{if((P.files||[]).some(f=>/\.pdf$/i.test(f.name||'')&&/quote|submittal/i.test(f.kind||'')&&f.source!=='library'))return ufqOpen();const o=(await q(sb.from('rebate_options').insert({rebate_id:P.p.id,name:'Option '+(opts.length+1),sort:opts.length}).select()))[0];P.opts.push(o);await event(P.p.id,'Created '+o.name);optionsTab()};
+  if($('#copt'))$('#copt').onclick=async()=>{const src=opts[opts.length-1];const o=(await q(sb.from('rebate_options').insert({rebate_id:P.p.id,name:'Option '+(opts.length+1),sort:opts.length}).select()))[0];
+    const its=P.items.filter(i=>i.option_id===src.id).map(i=>({option_id:o.id,unit_id:i.unit_id,supplier_id:i.supplier_id,make:i.make,model:i.model,ahri_no:i.ahri_no,ratings:i.ratings,price:i.price,qty:i.qty,unit_label:i.unit_label,unit_type:i.unit_type,tons:i.tons,lead:i.lead,submittal:i.submittal,ahri:i.ahri,quote:i.quote}));
+    if(its.length)P.items.push(...await q(sb.from('rebate_option_items').insert(its).select()));P.opts.push(o);optionsTab()};
+  document.querySelectorAll('[data-oshare]').forEach(e=>e.onchange=async()=>{const id=e.dataset.oshare;const o=P.opts.find(x=>x.id===id);
+    if(e.checked){const c=optCheck(o);if(c.missing.length&&!confirm(`${o.name} is missing ${c.missing.length} unit(s). Show it to the partner anyway?`)){e.checked=false;return}}
+    await q(sb.from('rebate_options').update({shared:e.checked,shared_at:e.checked?new Date().toISOString():null}).eq('id',id));o.shared=e.checked;await event(P.p.id,(e.checked?'Shared ':'Hid ')+o.name+(e.checked?' with partner':' from partner'));toast(e.checked?'Partner can now see '+o.name:'Hidden from partner')});
+  document.querySelectorAll('[data-oprice]').forEach(e=>e.onchange=async()=>{const v=e.value.replace(/[$,\s]/g,'');const n=v===''?null:+v;if(v!==''&&isNaN(n)){toast('Enter a number');return}
+    await q(sb.from('rebate_options').update({our_price:n}).eq('id',e.dataset.oprice));P.opts.find(x=>x.id===e.dataset.oprice).our_price=n;toast('Saved')});
+  document.querySelectorAll('[data-onotes]').forEach(e=>e.onchange=async()=>{await q(sb.from('rebate_options').update({notes:e.value.trim()||null}).eq('id',e.dataset.onotes));P.opts.find(x=>x.id===e.dataset.onotes).notes=e.value.trim()});
+  document.querySelectorAll('[data-oname]').forEach(e=>e.onchange=async()=>{await q(sb.from('rebate_options').update({name:e.value.trim()||'Option'}).eq('id',e.dataset.oname));P.opts.find(o=>o.id===e.dataset.oname).name=e.value.trim()});
+  document.querySelectorAll('[data-odel]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this option and everything entered in it?'))return;await q(sb.from('rebate_options').delete().eq('id',b.dataset.odel));P.opts=P.opts.filter(o=>o.id!==b.dataset.odel);P.items=P.items.filter(i=>i.option_id!==b.dataset.odel);optionsTab()});
+  const save=async(oid,uid,patch)=>{let it=itemOf(oid,uid);if(it){Object.assign(it,patch);await q(sb.from('rebate_option_items').update({...patch,updated_at:new Date().toISOString()}).eq('id',it.id))}
+    else{it=(await q(sb.from('rebate_option_items').insert({option_id:oid,unit_id:uid,...patch}).select()))[0];P.items.push(it)}};
+  const effFill=async(oid,uid,quiet)=>{const it=itemOf(oid,uid);if(!it||!(it.model||it.ahri_no))return false;
+    try{const r=await fn('rebate-library',{action:'ratings',item_id:it.id});if(r.found){it.ratings=r.ratings;if(r.ahri_no)it.ahri_no=r.ahri_no;if(!quiet)toast('Efficiency filled ('+r.source+')');return true}if(!quiet)toast(r.note);return false}catch(err){if(!quiet)toast(err.message);return false}};
+  const noRt=it=>!RATE.some(([k])=>(it.ratings||{})[k]!=null&&(it.ratings||{})[k]!=='');
+  document.querySelectorAll('[data-oeff]').forEach(b=>b.onclick=async()=>{const oid=b.dataset.oeff;const todo=optUnits().map(u=>itemOf(oid,u.id)).filter(it=>it&&(it.model||it.ahri_no)&&noRt(it));
+    if(!todo.length){toast('Every line with a model already has its efficiency');return}b.disabled=true;let n=0;
+    for(let i=0;i<todo.length;i+=4){b.textContent=`⚡ ${i}/${todo.length}…`;const r=await Promise.all(todo.slice(i,i+4).map(it=>effFill(oid,it.unit_id,true)));n+=r.filter(Boolean).length}
+    toast(`Filled ${n} of ${todo.length} line(s)`+(n<todo.length?' — the rest need the AHRI certificate':''));optionsTab()});
+  document.querySelectorAll('[data-oi]').forEach(e=>e.onchange=async()=>{const[oid,uid]=e.dataset.oi.split('|');const v=e.value.trim();
+    try{if(e.dataset.r){const it=itemOf(oid,uid)||{};await save(oid,uid,{ratings:{...(it.ratings||{}),[e.dataset.r]:v===''?null:+v}})}
+      else{const f=e.dataset.f;await save(oid,uid,{[f]:(f==='price'||f==='qty'||f==='tons')?(v===''?null:+v.replace(/[^\d.]/g,'')):(v||null)});if(f==='supplier_id'){const sp=D.suppliers.find(x=>x.id===v);const it=itemOf(oid,uid);if(sp&&!it.make&&(sp.brands||[]).length===1){await save(oid,uid,{make:sp.brands[0]})}}
+        if((f==='model'||f==='ahri_no')&&v&&noRt(itemOf(oid,uid)))await effFill(oid,uid)}
+      optionsTab()}catch(err){toast(err.message)}});
+  const runReview=async(quiet)=>{const b=$('#rvrun');if(b){b.disabled=true;b.textContent='🧠 Reviewing…'}
+    try{const r=await fn('rebate-library',{action:'review',rebate_id:P.p.id});P.p.extra={...(P.p.extra||{}),review:r};P.items=await q(sb.from('rebate_option_items').select('*').in('option_id',P.opts.map(o=>o.id)));
+      if(!quiet)toast(`Review done — ${r.fixed.length} corrected, ${r.issues.length} to decide`)}catch(err){if(!quiet)toast(err.message)}finally{if($('#tb'))optionsTab()}};
+  $('#rvrun').onclick=()=>runReview(false);
+  document.querySelectorAll('[data-rvfix]').forEach(b=>b.onclick=async()=>{const x=((P.p.extra||{}).review||{}).issues[+b.dataset.rvfix];if(!x||!x.fix)return;b.disabled=true;
+    try{await save(x.fix.oid,x.fix.uid,x.fix.patch);await event(P.p.id,`${x.option.split(' — ')[0]}: ${x.tag} — ${x.fixLabel}`);await runReview(true);toast('Done')}catch(err){toast(err.message)}});
+  {const rv=(P.p.extra||{}).review;const last=(P.items||[]).reduce((m,i)=>i.updated_at>m?i.updated_at:m,'');if(opts.length&&(!rv||(last&&last>rv.at))&&!window._rvAuto?.[P.p.id+last]){(window._rvAuto=window._rvAuto||{})[P.p.id+last]=1;setTimeout(()=>runReview(true),50)}}
+  const docScan=async(quiet)=>{const b=$('#docscan');if(window._docBusy)return;window._docBusy=1;if(b){b.disabled=true;b.textContent='🔍 Reading documents…'}
+    try{let r;for(let i=0;i<20;i++){r=await fn('rebate-library',{action:'docscan',rebate_id:P.p.id});if(r.done)break;if(b)b.textContent=`🔍 Reading documents… ${r.left} left`}
+      const p=(await q(sb.from('rebates').select('extra').eq('id',P.p.id)))[0];if(p)P.p.extra=p.extra;P.items=await q(sb.from('rebate_option_items').select('*').in('option_id',P.opts.map(o=>o.id)));
+      if(!quiet)toast(r&&r.done?(r.linked?`Linked ${r.linked} document(s)`:'Checked')+(r.missing.length?` — ${r.missing.length} line(s) still missing paperwork`:' — all paperwork found'):'Still reading — try again in a minute')}
+    catch(err){if(!quiet)toast(err.message)}finally{window._docBusy=0;if($('#tb'))optionsTab()}};
+  $('#docscan').onclick=()=>docScan(false);
+  {const dc=(P.p.extra||{}).docCheck;const newest=(P.files||[]).filter(f=>/Submittal|AHRI/.test(f.kind||'')&&f.source!=='library').reduce((m,f)=>f.created_at>m?f.created_at:m,'');
+   if(opts.length&&(!dc||(newest&&newest>dc.at))&&!window._docAuto?.[P.p.id]){(window._docAuto=window._docAuto||{})[P.p.id]=1;docScan(true)}}
+  document.querySelectorAll('[data-swap]').forEach(e=>e.onchange=async()=>{if(!e.value)return;const[oid,uid]=e.dataset.swap.split('|');const a=(P.items||[]).find(i=>i.id===e.value);if(!a)return;
+    try{const pick=['supplier_id','make','model','ahri_no','ratings','price','lead','submittal','ahri','quote','tons','unit_type'];const patch={};pick.forEach(k=>patch[k]=a[k]??null);patch.notes='Swapped in from '+((P.opts.find(x=>x.id===a.option_id)||{}).name||'another quote');
+      await save(oid,uid,patch);await event(P.p.id,`${(P.opts.find(x=>x.id===oid)||{}).name}: ${(P.all.find(x=>x.id===uid)||{}).tag||'unit'} → ${a.make||''} ${a.model||''}`);toast('Swapped');optionsTab()}catch(err){toast(err.message)}});
+  document.querySelectorAll('[data-up]').forEach(e=>e.onchange=async()=>{const[oid,uid,d]=e.dataset.up.split('|');const f=e.files[0];if(!f)return;
+    try{const up=await upload(P.p.id,f,`options/${oid}`);await save(oid,uid,{[d]:{path:up.path,name:f.name}});await q(sb.from('rebate_files').insert({rebate_id:P.p.id,name:f.name,path:up.path,mime:up.mime,size:up.size,kind:d==='quote'?'Quote':d==='submittal'?'Submittal':'AHRI'}));toast('Uploaded');if(d!=='quote'&&noRt(itemOf(oid,uid)||{}))await effFill(oid,uid);optionsTab()}catch(err){toast(err.message)}});
+  document.querySelectorAll('[data-lib]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const[oid,uid]=a.dataset.lib.split('|');const u=P.all.find(x=>x.id===uid);
+    libPicker(u,async l=>{try{await save(oid,uid,{make:l.make,model:[l.model,l.model_indoor,l.model_furnace].filter(Boolean).join(' + '),ahri_no:l.ahri_no,ratings:l.ratings||{},submittal:await libCopyDoc(l.submittal,oid,'Submittal'),ahri:await libCopyDoc(l.ahri,oid,'AHRI'),notes:'From library'});toast((u.tag||'Unit')+' → '+libName(l));optionsTab()}catch(err){toast(err.message)}})});
+  document.querySelectorAll('[data-opkg]').forEach(b=>b.onclick=()=>subPackage(b.dataset.opkg,b));
+  document.querySelectorAll('[data-oreq]').forEach(b=>b.onclick=()=>subRequest(b.dataset.oreq,b));
+  document.querySelectorAll('[data-omatch]').forEach(b=>b.onclick=async()=>{const all=confirm('Replace units that already have a model too?\nOK = redo all units · Cancel = only units without a model');b.disabled=true;b.textContent='🤖 Matching…';
+    try{const r=await fn('rebate-library',{action:'match',option_id:b.dataset.omatch,force:all});P.items=await q(sb.from('rebate_option_items').select('*').in('option_id',P.opts.map(o=>o.id)));P.files=await q(sb.from('rebate_files').select('*').eq('rebate_id',P.p.id).order('created_at',{ascending:false}));toast(r.note||`Matched ${r.filled} of ${r.asked} unit(s) — check the rows`);optionsTab()}catch(err){toast(err.message);b.disabled=false;b.textContent='🤖 Match from library'}});
+  document.querySelectorAll('[data-open]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const pth=a.dataset.open;const f=fileByPath(pth)||{path:pth,name:pth.split('/').pop()};docView(f)});}
+
+/* ===== PROPOSAL — build the customer proposal from this project (units + chosen option + supplier prices), then edit/send it in the office app ===== */
+const isOff=()=>ME&&['Admin','Office'].includes(ME.base);
+function openProposal(id){const w=EMBED?window.top:window;const u='/bhvac-app/app/#proposal='+id+'&back='+encodeURIComponent(w.location.href);w.location.href=u}
+const stateTax=site=>/\bNJ\b|New Jersey/i.test(site||'')?6.625:/\bNY\b|New York/i.test(site||'')?8.875:/\bCT\b/i.test(site||'')?6.35:/\bMA\b/i.test(site||'')?6.25:/\bPA\b/i.test(site||'')?6:0;
+async function proposalTab(){const{p,opts}=P;
+  if(!isOff()){$('#tb').innerHTML='<div class="card mut">Proposals are made by the office. Ask the office to build the proposal for this project.</div>';return}
+  $('#tb').innerHTML='<div class="card mut">Loading…</div>';
+  let props=[];try{props=await q(sb.from('estimates').select('id,number,title,status,date,options,extra,sent_at').or(`extra->>rebateId.eq.${p.id}${p.estimate_id?',id.eq.'+p.estimate_id:''}`).order('created_at',{ascending:false}))}catch(_){}
+  const priceOf=e=>{const o=(e.options||[])[0]||{};return o.final?+o.final:null};
+  const last=JSON.parse(localStorage.getItem('rbPropDefaults')||'{}');
+  $('#tb').innerHTML=`<div class="card"><b>Proposals for this project</b>
+   ${props.length?`<table class="small" style="margin-top:8px;width:100%"><tr><th>#</th><th>Title</th><th>Date</th><th>Status</th><th></th></tr>${props.map(e=>`<tr><td><b>${esc(e.number)}</b></td><td>${esc(e.title||'')}</td><td>${esc(e.date||'')}</td><td>${esc(e.status||'')}</td><td style="text-align:right"><button class="sm pri" data-popen="${e.id}">Open / edit / send</button></td></tr>`).join('')}</table>`:'<p class="mut small">No proposal yet.</p>'}</div>
+  <div class="card"><b>＋ New proposal from this project</b><div class="mut small" style="margin:4px 0 10px">Builds a BHVAC proposal (our numbering), one line per unit. Pick the option to build from (the newest is picked for you). Units in the chosen option get its make/model and supplier price; units without a price are listed as “PRICE NEEDED” for you to fill in. Then it opens in the proposal editor to review and send.</div>
+   <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <div class="small" style="flex-basis:100%"><b>Options to include</b> <span class="mut">(tick the ones you want — each becomes its own option in the proposal; none ticked = survey units)</span><br>${(()=>{const pick=(P.p.extra||{}).chosenOption||'';return opts.map(o=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 14px 0 0;text-transform:none;letter-spacing:0;font-weight:600;color:inherit"><input type="checkbox" style="width:auto" data-ppopt="${o.id}" ${pick===o.id?'checked':''}> ${esc(o.name)} <select data-ppmode="${o.id}" style="width:auto;font-size:12px"><option value="">— scope —</option><option value="fi">Furnish &amp; install</option><option value="io">Install only (furnished by others)</option><option value="fo">Furnish only (no installation)</option></select></label>`).join('')||'<span class="mut">No options yet — it will use the survey units.</span>'})()}</div>
+    <label class="small" style="flex-basis:100%">Scope when building from survey units (no option ticked)<br><select id="pp_mode"><option value="">— choose —</option><option value="fi">Furnish &amp; install</option><option value="io">Install only — equipment furnished by others</option><option value="fo">Furnish only — supply, no installation</option></select></label>
+    <label class="small">Labor per system $<br><input id="pp_lab" value="${esc(last.labor??'')}" placeholder="e.g. 9300" style="width:100px"></label>
+    <label class="small">Markup %<br><input id="pp_mk" value="${esc(last.markup??20)}" style="width:60px"></label>
+    <label class="small">Tax on equipment %<br><input id="pp_tax" value="${stateTax(p.site)}" style="width:70px"></label>
+    <label class="small">Deposit %<br><input id="pp_dep" value="${esc(last.deposit??30)}" style="width:60px"></label>
+    <button class="pri" id="pp_go">Build proposal</button></div>
+   <div class="mut small" style="margin-top:6px">“System” = each outdoor / stand-alone unit (air handlers paired with a condensing unit are not counted twice).</div></div>`;
+  document.querySelectorAll('[data-popen]').forEach(b=>b.onclick=()=>openProposal(b.dataset.popen));
+  $('#pp_go').onclick=async()=>{const b=$('#pp_go');b.disabled=true;b.textContent='Building…';
+    try{const sel=[...document.querySelectorAll('[data-ppopt]:checked')].map(x=>({id:x.dataset.ppopt,mode:(document.querySelector(`[data-ppmode="${x.dataset.ppopt}"]`)||{}).value||''}));const mode=$('#pp_mode').value;
+      const miss=sel.length?sel.filter(x=>!x.mode).length:(mode?0:1);if(miss){toast('Choose the scope for '+(sel.length?'each ticked option':'the survey units')+': furnish & install, install only, or furnish only');b.disabled=false;b.textContent='Build proposal';return}const labor=+$('#pp_lab').value.replace(/[^\d.]/g,'')||'',mk=+$('#pp_mk').value||20,tax=+$('#pp_tax').value||0,dep=Math.min(100,Math.max(5,+$('#pp_dep').value||30));
+      localStorage.setItem('rbPropDefaults',JSON.stringify({labor,markup:mk,deposit:dep}));
+      const id=await buildProposal({sel,mode,labor,mk,tax,dep});toast('Proposal created — opening the editor');openProposal(id)}
+    catch(err){toast(err.message);b.disabled=false;b.textContent='Build proposal'}}}
+function optBuild(opt,units,labor,io,fo){
+  // rebate program: every rooftop / packaged unit always gets economizer, CO2 sensor, enthalpy sensor and thermostat
+  const ACC=u=>{const sp=u.specs||{};const pk=/rtu|roof|packag/i.test(u.equipment_type||'');const a=[(pk||sp.economizer==='Yes')&&'economizer',(pk||sp.co2==='Yes')&&'CO2 sensor',(pk||sp.enthalpy==='Yes')&&'enthalpy sensor',pk&&'thermostat',sp.smoke==='Yes'&&'smoke detector',sp.curb==='Yes'&&'curb adapter'].filter(Boolean);return a.length?' with '+a.join(', ').replace(/, ([^,]*)$/,' and $1'):''};
+  const itm=u=>opt?(P.items||[]).find(i=>i.option_id===opt&&i.unit_id===u.id):null;
+  const V=u=>{const it=itm(u)||{};return{tag:it.unit_label||u.tag||u.equipment_type||'Unit',type:it.unit_type||u.equipment_type||'Unit',tons:it.tons??u.tonnage}};
+  const tag=u=>V(u).tag,ton=u=>V(u).tons?(+V(u).tons)+'-Ton ':'';
+  const hasCU=units.some(u=>/condens|heat pump|split/i.test(V(u).type));
+  const isAH=u=>/air handler/i.test(V(u).type)&&hasCU;
+  const groups=new Map(),need=new Map();
+  units.forEach(u=>{const it=itm(u);const q=itQty(it,u);if(!q)return;
+    if(it&&(it.model||it.price!=null)){if(isAH(u)&&!(+it.price))return;
+      const k=[it.make||'',it.model||'',+it.price||0,tag(u)].join('|');const g=groups.get(k)||{make:it.make||'',model:it.model||'',price:it.price,qty:0,tags:[],ton:ton(u),acc:ACC(u)};g.qty+=q;g.tags.push(tag(u));groups.set(k,g)}
+    else{if(isAH(u))return;const v=V(u);const k=v.type+'|'+(v.tons||u.capacity||'');const g=need.get(k)||{type:v.type,size:v.tons?(+v.tons)+' Ton':(u.capacity||''),qty:0,tags:[]};g.qty+=q;g.tags.push(tag(u));need.set(k,g)}});
+  const lines=[],scope=[];
+  [...groups.values()].forEach(g=>{if(io){lines.push({desc:`Labor — install ${g.make} ${g.ton}${g.model} (${g.tags.join(', ')})${g.acc}, unit furnished by others`.replace(/\s+/g,' ').trim(),qty:g.qty,cost:'',kind:'labor',model:g.model,src:'Install only'});
+      scope.push(`Install (${g.qty}) ${g.make} ${g.ton}${g.model} (${g.tags.join(', ')})${g.acc}, furnished by others.`.replace(/\s+/g,' '));return}
+    lines.push({desc:`${g.make} ${g.ton}${g.model} (${g.tags.join(', ')})${g.acc}`.replace(/\s+/g,' ').trim(),qty:g.qty,cost:g.price==null?'':+g.price,kind:'equip',model:g.model,src:'From project option'});
+    scope.push(`${fo?'Furnish':'Furnish and Install'} (${g.qty}) ${g.make} ${g.ton}${g.model} (${g.tags.join(', ')})${g.acc}${fo?', delivered to site':''}.`.replace(/\s+/g,' '))});
+  [...need.values()].forEach(g=>{if(io){lines.push({desc:`Labor — install ${g.type}${g.size?' '+g.size:''} (${g.tags.join(', ')}), unit furnished by others`,qty:g.qty,cost:'',kind:'labor',src:'Install only'});scope.push(`Install (${g.qty}) ${g.type}${g.size?' '+g.size:''} (${g.tags.join(', ')}), furnished by others.`);return}
+    lines.push({desc:`Replace ${g.type}${g.size?' '+g.size:''} (${g.tags.join(', ')}) — PRICE NEEDED`,qty:g.qty,cost:'',kind:'equip'});
+    scope.push(`${fo?'Furnish':'Furnish and Install'} (${g.qty}) new ${g.type}${g.qty>1?'s':''}${g.size?' — '+g.size:''}.`)});
+  const systems=lines.reduce((a,l)=>a+(+l.qty||0),0);
+  if(!fo&&!io)lines.push({desc:'Labor — replacement per system (demo, recovery, piping, duct / drain / gas connections, controls, start-up, rigging)',qty:systems,cost:labor===''?'':labor,kind:'labor'});
+  const split=units.some(u=>/condens|air handler|heat pump|mini split|split/i.test(V(u).type)),wet=units.some(u=>/boiler|water heater/i.test(V(u).type));
+  return {lines,scope,split,wet};}
+async function buildProposal({sel,mode,labor,mk,tax,dep}){const{p}=P;const picks=sel&&sel.length?sel:[{id:'',mode}];const io=picks[0].mode==='io',fo=picks[0].mode==='fo',anyIO=picks.some(x=>x.mode==='io'),anyFO=picks.some(x=>x.mode==='fo');const units=(P.all||P.units).filter(isVis);
+  if(!p.customer_id)throw new Error('Pick the customer on this project first (Edit)');
+  const built=picks.map(x=>({opt:x.id,mode:x.mode,...optBuild(x.id,units,labor,x.mode==='io',x.mode==='fo')}));const{scope,split,wet}=built[0];
+  if(fo)scope.push('Equipment delivered to site; unloading, rigging and installation by others.','Manufacturer warranty on the equipment.');
+  else{  scope.push('Recover and Dispose of Refrigerant from old Units.','Demolish and Remove old Units.');
+  if(split)scope.push('Furnish and Install All Necessary Refrigerant Piping to connect to existing Piping.','Fabricate and Install All the Necessary Ductwork to Connect to existing Ductwork.','Furnish and Install Thermostats.','Furnish and Install All Necessary Drain Piping to Connect to existing Drain.');
+  if(wet)scope.push('Connect Existing Water, Gas and Venting to new Boilers / Water Heaters.');
+  scope.push('Wire Final Connections for Controls.');if(split)scope.push('Perform system leak testing with pressure 500 PSI for 24 hours.','Perform a Vacuum to 500 microns.');
+  scope.push('Perform system Start-Up.','Provide a Tutorial to the End User on system operations.','Perform Rigging and Lifting.',io?'1 Year Warranty on our workmanship (labor) only.':'1 Year Warranty.');}
+  const EXCL=fo?['Installation, rigging, start-up and all labor by others.','Electrical, plumbing, controls and permits by others.']:[...(anyIO?['Equipment is furnished by others — no warranty on the units, and we do not handle manufacturer warranty claims (no manufacturer contact, no parts sourcing).','Any service or repair on furnished units is billed separately.']:[]),'Plumbing, Seismic isolation, Burglar Bars, Cutting, Chopping, painting, Patching, Core Drilling, Concrete Wall Openings','Fire stopping by others.','Roofing by others.','Access Panels for walls or ceilings by others.','Duct Cleaning in or out.','Duct Smoke Detectors','BMS (Building Management System) of any kind.','Controlled inspection, and equipment use permits.','Electric wiring of any kind','Duct Leakage Testing','3rd Party Testing.','Shop Drawings'];
+  // our numbering: yy-NNN-01, next after every proposal / agreement number this year
+  const yy=String(new Date().getFullYear()).slice(2),re=new RegExp('^(?:[A-Z]-)?'+yy+'-(\\d{3})-\\d+$');let m=0;
+  const nums=[...(await q(sb.from('estimates').select('number'))),...(await q(sb.from('agreements').select('number')).catch(()=>[]))];nums.forEach(x=>{const r=re.exec(x.number||'');if(r)m=Math.max(m,+r[1])});
+  const number=`B-${yy}-${String(m+1).padStart(3,'0')}-01`,today=new Date().toISOString().slice(0,10);
+  const row={number,customer_id:p.customer_id,title:p.title||'Equipment replacement',date:today,valid_days:30,status:'Draft',selected:null,
+    options:built.map((b,i)=>({name:(b.opt?((P.opts.find(o=>o.id===b.opt)||{}).name||'Option '+(i+1)):'Option 1')+(built.length>1?' — '+({fi:'Furnish & install',io:'Install only',fo:'Furnish only'}[b.mode]||''):''),desc:'',items:[],lines:b.lines})),
+    extra:{rebate:'Yes',jobType:'B',rebateId:p.id,pro:{markup:mk,tax,roundTo:100,deposit:dep,depositManual:1,pay:'deposit',site:p.site||'',drawings:'N/A',dated:'N/A',jobdesc:'',scope:scope.join('\n'),exclusions:EXCL.join('\n')}}};
+  const ins=(await q(sb.from('estimates').insert(row).select('id')))[0];
+  await q(sb.from('rebates').update({estimate_id:ins.id}).eq('id',p.id));p.estimate_id=ins.id;
+  await event(p.id,`Proposal ${number} created${sel&&sel.length?' with '+sel.length+' option(s)':''}`);return ins.id}
+
+/* survey — every unit is its own folder: rebate-files/<project>/units/<unit id>/ (photos + docs) */
+const unitDir=(uid)=>`units/${uid}`;
+function surveyTab(){
+  const{units}=P;const mode=V.sv||'cards';
+  const paths=u=>(u.photos||[]).map(x=>x&&x.path||x).filter(Boolean).filter(pth=>{const f=fileByPath(pth);return !f||f.kind==='Photo'||!f.kind});
+  const tot=units.reduce((a,u)=>a+paths(u).length,0);
+  $('#tb').innerHTML=`<div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><button class="pri" id="add">📷 New unit</button>
+    <div class="seg" style="display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden"><button class="sm" data-sv="cards" style="border:0;border-radius:0;${mode==='cards'?'background:#111;color:#fff':''}">▦ Cards</button><button class="sm" data-sv="wall" style="border:0;border-radius:0;${mode==='wall'?'background:#111;color:#fff':''}">🖼 All photos</button></div>
+    <span class="sp"></span><span class="mut small">${units.reduce((a,u)=>a+(u.qty||1),0)} units · ${tot} photos</span></div>
+  ${mode==='wall'?photosHTML(true)
+  :`${(n=>n?`<div class="card" style="padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:10px;background:#fffaf0;border-color:#f6d58e">📷 <b>${n} photo${n>1?'s':''} not assigned to a unit</b><span class="small mut">overview, route, or not sorted yet</span><span class="sp"></span><button class="sm" data-sv="wall">Review</button></div>`:'')(P.files.filter(f=>f.kind==='Photo'&&!f.unit_id).length)}<div class="units">${units.map(u=>{const ps=paths(u);const more=ps.length-5;return `<div class="unit" data-u="${u.id}" style="padding:0;overflow:hidden">
+    ${ps.length?`<div style="display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:62px 62px;gap:2px;background:#eef1f6">${ps.slice(0,5).map((pth,k)=>`<div style="position:relative;${k===0?'grid-row:1 / span 2':''}"><img data-th="${esc(pth)}" data-ulb="${u.id}|${k}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:0;cursor:zoom-in;display:block">${k===4&&more>0?`<span data-ulb="${u.id}|4" style="position:absolute;inset:0;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:zoom-in">+${more}</span>`:''}</div>`).join('')}</div>`:`<div style="height:60px;background:#f6f8fb;display:flex;align-items:center;justify-content:center" class="small mut">📷 No photos yet</div>`}
+    <div style="padding:10px 12px"><div class="row"><b>${esc(u.tag||u.equipment_type||'Unit')}</b> ${u.qty>1?`<span class="b">×${u.qty}</span>`:''}<span class="sp"></span>${u.difficulty?`<b class="small" style="color:${u.difficulty==='Hard'?'var(--bad)':u.difficulty==='Moderate'?'var(--warn)':'var(--ok)'}">${esc(u.difficulty)}</b>`:''}</div>
+     <div class="small">${esc([u.make,u.model].filter(Boolean).join(' '))||'<span class="mut">no model yet</span>'}</div>
+     <div class="small mut">${esc([u.equipment_type,u.tonnage&&(u.tonnage+' ton'),u.mounting,u.mfg_year,u.location].filter(Boolean).join(' · '))}</div>
+     <div class="small mut">📷 ${ps.length}${(u.docs||[]).length?` · 📄 ${(u.docs||[]).length}`:''}</div>
+     ${u.ai_status==='reading'?'<div class="small" style="color:#5b2fb0">AI reading…</div>':''}</div></div>`}).join('')||'<div class="mut">No units yet. Tap “New unit” for each unit on site.</div>'}</div>`}`;
+  loadThumbs();
+  document.querySelectorAll('[data-ulb]').forEach(t=>t.onclick=e=>{e.stopPropagation();const[uid,k]=t.dataset.ulb.split('|');const u=units.find(x=>x.id===uid);lbOffice(paths(u).map(pth=>lbItem(pth,u)),+k)});
+  document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{V.sv=b.dataset.sv;surveyTab()});
+  if(mode==='wall')photosWire();
+  document.querySelectorAll('[data-u]').forEach(c=>c.onclick=()=>editUnit(units.find(u=>u.id===c.dataset.u)));
+  $('#add').onclick=()=>editUnit({},true);
+}
+// 📄 Units from quote / submittal (Options tab): pick the supplier file(s) → a new option with one line per unit, filled from the submittal + quote
+function ufqOpen(){const pdfs=(P.files||[]).filter(f=>/\.pdf$/i.test(f.name||'')&&f.source!=='library');
+  if(!pdfs.length)return toast('No PDFs in this project yet — the supplier quotes and submittals appear in Files when they come in');
+  const pre=f=>/quote|submittal/i.test(f.kind||'');
+  const m=modal(`<h3 style="margin-top:0">📄 New option from quote / submittal</h3><p class="small mut">This project has supplier files. Pick which one(s) to pull the units from. It builds a new option with one line per unit — model, efficiency, heat in/out, economizer, sensors, curb adapter and the quote price. You can edit or remove any line after.</p>
+   <div style="max-height:50vh;overflow:auto">${pdfs.map(f=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)"><input type="checkbox" value="${f.id}" ${pre(f)?'checked':''}><span><b>${esc(f.name)}</b><br><span class="small mut">${esc(f.kind||'File')}${f.created_at?' · '+new Date(f.created_at).toLocaleDateString():''}</span></span></label>`).join('')}</div>
+   <div class="row" style="margin-top:12px"><button id="ufqblank" title="Empty option, fill it by hand">Blank option</button><span class="sp"></span><button id="ufqx">Cancel</button><button class="pri" id="ufqgo">Build option</button></div>`);
+  m.querySelector('#ufqx').onclick=()=>m.remove();
+  m.querySelector('#ufqblank').onclick=async()=>{m.remove();const o=(await q(sb.from('rebate_options').insert({rebate_id:P.p.id,name:'Option '+(P.opts.length+1),sort:P.opts.length}).select()))[0];P.opts.push(o);await event(P.p.id,'Created '+o.name);optionsTab()};
+  m.querySelector('#ufqgo').onclick=async e=>{const ids=[...m.querySelectorAll('input:checked')].map(x=>x.value);if(!ids.length)return toast('Pick at least one file');if(ids.length>6)return toast('Pick up to 6 files');
+    e.target.disabled=true;e.target.textContent='🤖 Reading the files…';
+    try{const r=await fn('rebate-library',{action:'option_from_docs',rebate_id:P.p.id,file_ids:ids});m.remove();
+      setUnits(await q(sb.from('rebate_units').select('*').eq('rebate_id',P.p.id).order('created_at')));
+      P.opts=await q(sb.from('rebate_options').select('*').eq('rebate_id',P.p.id).order('sort'));
+      P.items=P.opts.length?await q(sb.from('rebate_option_items').select('*').in('option_id',P.opts.map(o=>o.id))):[];
+      toast(`${r.name}: ${r.lines} unit line(s)${r.priced<r.lines?` — ${r.lines-r.priced} without a price on the quote`:''}`);optionsTab()}
+    catch(err){toast(err.message);e.target.disabled=false;e.target.textContent='Build option'}}}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='ufq')ufqOpen()});
+async function refreshUnits(){setUnits(await q(sb.from('rebate_units').select('*').eq('rebate_id',P.p.id).order('created_at')));if(V.tab==='survey'&&!document.querySelector('.modal'))surveyTab()}
+function aiRead(uid,paths){return fn('ai-assist',{action:'nameplate',paths,unit_id:uid})}
+function editUnit(u,openCam){
+  const isNew=!u.id, uid=u.id||crypto.randomUUID();
+  const F=(k,l,t='text')=>`<div><label>${l}</label><input id="u_${k}" type="${t}" value="${esc(u[k]??'')}"></div>`;
+  const S=(k,l,opts)=>`<div><label>${l}</label><select id="u_${k}"><option value=""></option>${opts.map(o=>`<option ${o===u[k]?'selected':''}>${o}</option>`).join('')}</select></div>`;
+  const m=modal(`<h3>📁 ${isNew?'New unit':esc(u.tag||u.equipment_type||'Unit')}</h3>
+  <div class="row"><button class="sm pri" id="cam1">📷 Take photo</button><button class="sm" id="gal">🖼️ Add photos</button><button class="sm" id="doc">📄 Add file</button><span class="sp"></span><button class="sm" id="air">✨ Fill with AI</button><button class="sm" id="cmp">⚖️ Compare AIs</button>
+  <input type="file" id="pc" accept="image/*" capture="environment" hidden><input type="file" id="pg" accept="image/*" multiple hidden><input type="file" id="pd" multiple hidden></div>
+  <div class="small mut" id="pcount" style="margin-top:6px"></div><div class="thumbs" id="th"></div><div id="docs" class="small" style="margin-top:6px"></div>
+  <div id="aibox"></div>
+  <div class="g3">${F('tag','Tag / name')}${F('location','Location')}${S('equipment_type','Type',TYPES)}
+  ${F('make','Make')}${F('model','Model')}${F('serial','Serial')}${F('capacity','Capacity')}${F('tonnage','Tons','number')}${F('fuel','Fuel')}
+  ${F('refrigerant','Refrigerant')}${F('voltage','Voltage')}${F('mfg_year','Year','number')}${F('efficiency','Efficiency')}
+  ${S('orientation','Orientation',['Vertical','Horizontal','Upflow','Downflow'])}${S('mounting','Mounted',['Rooftop','Ceiling','Wall','Floor','Pad','Closet','Attic','Mechanical room','Through-wall','Other'])}
+  ${S('difficulty','Install difficulty',['Easy','Moderate','Hard'])}${F('condition','Condition')}${F('qty','Qty','number')}</div>
+  <label>Install / access notes</label><textarea id="u_install_notes" placeholder="Crane, lift, tight space, curb adapter, long line set…">${esc(u.install_notes||'')}</textarea>
+  <label>Notes</label><textarea id="u_notes">${esc(u.notes||'')}</textarea>
+  <div class="row" style="margin-top:14px"><button class="pri" id="sv">Save</button><button id="cx">Close</button><span class="sp"></span>${isNew?'':'<button class="red" id="dl">Delete unit</button>'}</div>`);
+  let photos=[...(u.photos||[])], docs=[...(u.docs||[])], ai=u.ai||null, dirty=false;
+  const showAi=()=>{m.querySelector('#aibox').innerHTML=ai?`<div class="ai" style="margin-top:8px">AI (${esc(ai.confidence||'')} confidence)${ai.install_notes?' — '+esc(ai.install_notes):''}${ai.notes?'<br>'+esc(ai.notes):''}</div>`:''};showAi();
+  const drawTh=()=>{const t=m.querySelector('#th');m.querySelector('#pcount').textContent=photos.length?`${photos.length} photo${photos.length>1?'s':''} in this unit's folder`:'No photos yet';
+    t.innerHTML=photos.map((p,i)=>`<span style="position:relative"><img data-i="${i}"><b data-rm="${i}" style="position:absolute;top:2px;right:4px;color:#fff;text-shadow:0 0 3px #000;cursor:pointer">✕</b></span>`).join('');
+    photos.forEach(async(p,i)=>{const im=t.querySelector(`[data-i="${i}"]`);im.src=await thumb(p.path);im.onclick=()=>LB.open(photos.map(x=>lbItem(x.path,u.id?u:null)),i,{resolve:thumb})});
+    t.querySelectorAll('[data-rm]').forEach(x=>x.onclick=async()=>{if(!confirm('Remove this photo?'))return;const[p]=photos.splice(+x.dataset.rm,1);dirty=true;sb.storage.from('rebate-files').remove([p.path]);drawTh()});
+    m.querySelector('#docs').innerHTML=docs.map((d,i)=>`<div>📄 <a href="#" data-d="${i}">${esc(d.name)}</a> <a href="#" data-dx="${i}" class="red">✕</a></div>`).join('');
+    m.querySelectorAll('[data-d]').forEach(a=>a.onclick=e=>{e.preventDefault();const d=docs[+a.dataset.d];docView({path:d.path,name:d.name||d.path.split('/').pop(),mime:d.mime})});
+    m.querySelectorAll('[data-dx]').forEach(a=>a.onclick=e=>{e.preventDefault();const[d]=docs.splice(+a.dataset.dx,1);dirty=true;sb.storage.from('rebate-files').remove([d.path]);drawTh()});
+  };drawTh();
+  const addFiles=async(files,asDoc)=>{for(const f of files){try{
+      if(!asDoc&&f.type.startsWith('image/')){const up=await upload(P.p.id,f,unitDir(uid));photos.push({path:up.path,at:new Date().toISOString()})}
+      else{const path=`${P.p.id}/${unitDir(uid)}/${Date.now()}-${f.name.replace(/[^\w.\- ]+/g,'_')}`;const{error}=await sb.storage.from('rebate-files').upload(path,f,{contentType:f.type});if(error)throw error;docs.push({path,name:f.name,mime:f.type})}
+      dirty=true;drawTh()}catch(err){toast(err.message)}}};
+  m.querySelector('#cam1').onclick=()=>m.querySelector('#pc').click();
+  m.querySelector('#gal').onclick=()=>m.querySelector('#pg').click();
+  m.querySelector('#doc').onclick=()=>m.querySelector('#pd').click();
+  m.querySelector('#pc').onchange=async e=>{await addFiles([...e.target.files]);e.target.value='';};
+  m.querySelector('#pg').onchange=async e=>{await addFiles([...e.target.files]);e.target.value='';};
+  m.querySelector('#pd').onchange=async e=>{await addFiles([...e.target.files],true);e.target.value='';};
+  if(openCam)setTimeout(()=>m.querySelector('#pc').click(),100);
+  const FIELDS=['tag','location','equipment_type','make','model','serial','capacity','fuel','refrigerant','voltage','efficiency','orientation','mounting','difficulty','condition','install_notes','notes'];
+  const val=()=>{const o={};FIELDS.forEach(k=>o[k]=m.querySelector('#u_'+k).value.trim()||null);['tonnage','mfg_year','qty'].forEach(k=>{const v=m.querySelector('#u_'+k).value;o[k]=v===''?null:Number(v)});o.qty=o.qty||1;o.photos=photos;o.docs=docs;o.ai=ai;return o};
+  m.querySelector('#air').onclick=async e=>{
+    if(!photos.length)return toast('Add photos first');
+    e.target.disabled=true;e.target.textContent=`Reading ${Math.min(photos.length,12)} photos…`;
+    try{const r=await fn('ai-assist',{action:'nameplate',paths:photos.slice(0,12).map(p=>p.path)});ai=r.unit||{};
+      for(const k of ['equipment_type','make','model','serial','capacity','tonnage','fuel','refrigerant','voltage','mfg_year','efficiency','orientation','mounting','difficulty','install_notes']){const el=m.querySelector('#u_'+k);if(el&&ai[k]!=null&&ai[k]!==''&&!el.value)el.value=ai[k]}
+      showAi();dirty=true;toast('Filled from photos — check and save')}catch(err){toast(err.message)}
+    e.target.disabled=false;e.target.textContent='✨ Fill with AI'};
+  m.querySelector('#cmp').onclick=async e=>{
+    if(!photos.length)return toast('Add photos first');
+    e.target.disabled=true;e.target.textContent='Asking all AIs…';
+    try{const r=await fn('ai-assist',{action:'compare',paths:photos.slice(0,12).map(p=>p.path),unit_id:isNew?null:uid});
+      const N={anthropic:'Claude',openai:'OpenAI',gemini:'Gemini'},K=[['equipment_type','Type'],['make','Make'],['model','Model'],['serial','Serial'],['capacity','Capacity'],['tonnage','Tons'],['fuel','Fuel'],['voltage','Voltage'],['mfg_year','Year'],['orientation','Orientation'],['mounting','Mounted'],['difficulty','Difficulty'],['install_notes','Install notes'],['confidence','Confidence']];
+      const ps=Object.keys(N),R=r.results||{};
+      const cm=modal(`<h3>⚖️ Same photos, three AIs</h3><div style="overflow:auto"><table><tr><th></th>${ps.map(p=>`<th>${N[p]}<div class="small mut" style="text-transform:none">${R[p]?.error?esc(R[p].error):esc(R[p]?.model||'')+' · '+((R[p]?.ms||0)/1000).toFixed(1)+'s'}</div></th>`).join('')}</tr>
+        ${K.map(([k,l])=>{const vals=ps.map(p=>R[p]?.unit?.[k]??'');const same=vals.filter(x=>x!=='').every(x=>String(x).toLowerCase()===String(vals.find(y=>y!=='')).toLowerCase());
+          return `<tr><td class="small mut">${l}</td>${vals.map(x=>`<td class="small" style="${!same&&x!==''?'background:#fff4dd':''}">${esc(x)}</td>`).join('')}</tr>`}).join('')}
+        <tr><td></td>${ps.map(p=>`<td>${R[p]?.unit?`<button class="sm" data-use="${p}">Use this</button>`:''}</td>`).join('')}</tr></table></div>
+        <div class="small mut">Yellow = the AIs disagree — check the nameplate photo. Nothing is saved until you pick one and Save the unit.</div><div class="row" style="margin-top:12px"><button id="cc">Close</button></div>`);
+      cm.querySelector('#cc').onclick=()=>cm.remove();
+      cm.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{ai=R[b.dataset.use].unit;for(const [k] of K){const el=m.querySelector('#u_'+k);if(el&&ai[k]!=null&&ai[k]!=='')el.value=ai[k]}showAi();dirty=true;cm.remove();toast(N[b.dataset.use]+' values filled — check and save')});
+    }catch(err){toast(err.message)}
+    e.target.disabled=false;e.target.textContent='⚖️ Compare AIs'};
+  const close=()=>{m.remove();refreshUnits()};
+  m.querySelector('#cx').onclick=async()=>{if(dirty&&confirm('Save changes to this unit?'))return m.querySelector('#sv').click();
+    if(isNew&&photos.length+docs.length&&!confirm('Discard this unit and its photos?'))return;
+    if(isNew&&photos.length+docs.length)sb.storage.from('rebate-files').remove([...photos,...docs].map(p=>p.path));close()};
+  m.querySelector('#sv').onclick=async()=>{const o=val();if(!o.tag)o.tag=`Unit ${P.units.length+(isNew?1:0)}`;
+    try{if(isNew){await q(sb.from('rebate_units').insert({...o,id:uid,rebate_id:P.p.id,ai_status:!o.ai&&photos.length?'reading':null}));await event(P.p.id,`Unit "${o.tag}" added (${photos.length} photos)`)}
+      else await q(sb.from('rebate_units').update({...o,updated_at:new Date().toISOString()}).eq('id',uid));
+      if(!o.ai&&photos.length)aiRead(uid,photos.slice(0,12).map(p=>p.path)).then(refreshUnits).catch(err=>{toast('AI: '+err.message);sb.from('rebate_units').update({ai_status:'failed'}).eq('id',uid).then(refreshUnits)});
+      close()}catch(e){toast(e.message)}};
+  if(!isNew)m.querySelector('#dl').onclick=async()=>{if(!confirm('Delete this unit and its folder (all photos and files)?'))return;await sb.storage.from('rebate-files').remove([...photos,...docs].map(p=>p.path));await q(sb.from('rebate_units').delete().eq('id',uid));close()};
+}
+
+/* pricing */
+function pricingTab(){
+  const{p,reqs,units}=P;const sup=id=>D.suppliers.find(s=>s.id===id)||{};
+  const unitName=id=>{const u=units.find(x=>x.id===id);return u?(u.tag||u.equipment_type)+(u.model?' ('+u.model+')':''):''};
+  $('#tb').innerHTML=`<div class="row" style="margin-bottom:12px"><button class="pri" id="ai">✨ AI: pick suppliers & draft pricing emails</button><button id="man">+ Manual request</button><span class="sp"></span><button class="sm" id="chk">Check mailbox now</button></div>
+  <div class="mut small" style="margin-bottom:10px">Emails go out from the person who filed the project (cc rebates@bhvac.com), only after you approve them. Supplier replies and attached quotes/submittals are filed here automatically.</div>
+  <div class="card" id="smap"></div>
+  ${reqs.map(r=>`<div class="req"><div class="row"><b>${esc(sup(r.supplier_id).company||r.to_addr)}</b><span class="b ${esc(r.status)}">${esc(r.status)}</span>${r.quote_total?`<b>${money(r.quote_total)}</b>`:''}<span class="sp"></span><span class="small mut">${r.sent_at?'Sent '+when(r.sent_at):'Created '+when(r.created_at)}</span></div>
+   <div class="small mut">To: ${esc(r.to_addr||'')}${r.cc?' · Cc: '+esc(r.cc):''} · Ref BHV-${esc(r.token)}</div>
+   ${r.ai_reason?`<div class="ai" style="margin:6px 0">AI: ${esc(r.ai_reason)}</div>`:''}
+   <div class="small">Units: ${(r.unit_ids||[]).map(unitName).filter(Boolean).map(esc).join(', ')||'—'}</div>
+   ${r.reply_snippet?`<div class="small" style="margin-top:6px;border-left:3px solid #ddd;padding-left:8px"><b>${esc(r.reply_from||'')}</b> ${when(r.replied_at)}<br>${esc(r.reply_snippet)}</div>`:''}
+   ${r.error?`<div class="err">${esc(r.error)}</div>`:''}
+   <div class="row" style="margin-top:8px">${['Draft','Failed'].includes(r.status)?`<button class="sm" data-open="${r.id}">Review / edit</button>${canP('rebate_approve')?`<button class="sm grn" data-send="${r.id}">Approve & send</button>`:'<span class="small mut">Waiting for approval</span>'}<button class="sm red" data-del="${r.id}">Discard</button>`:`<button class="sm" data-open="${r.id}">View email</button>`}
+   ${['Sent','Replied'].includes(r.status)?`<button class="sm" data-mark="${r.id}">Mark quoted</button>`:''}${!['Declined','Draft'].includes(r.status)?`<button class="sm" data-dec="${r.id}">Declined</button>`:''}</div></div>`).join('')||'<div class="card mut">No pricing requests yet. Add units in Survey, then let the AI pick suppliers and draft the emails.</div>'}`;
+  smapRender();
+  $('#ai').onclick=async e=>{if(!units.length)return toast('Add units first');e.target.disabled=true;e.target.textContent='Drafting…';try{const r=await fn('ai-assist',{action:'rebate_plan',rebate_id:p.id});toast(`${r.drafted} draft(s) ready for approval`);await projectView()}catch(err){toast(err.message);e.target.disabled=false}};
+  $('#man').onclick=()=>editReq({rebate_id:p.id,status:'Draft',unit_ids:units.map(u=>u.id),subject:`Pricing needed for job ${p.site||p.title}`,body:''});
+  $('#chk').onclick=async e=>{e.target.disabled=true;try{const r=await fn('rebate-mail',{action:'poll'});toast(`Checked: ${r.matched} new repl${r.matched===1?'y':'ies'}, ${r.files} file(s)`);projectView()}catch(err){toast(err.message)}e.target.disabled=false};
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>editReq(reqs.find(r=>r.id===b.dataset.open)));
+  document.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>approve(reqs.find(r=>r.id===b.dataset.send),b));
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Discard this draft?'))return;await q(sb.from('supplier_requests').delete().eq('id',b.dataset.del));projectView()});
+  document.querySelectorAll('[data-mark]').forEach(b=>b.onclick=async()=>{const t=prompt('Quote total (optional)');await q(sb.from('supplier_requests').update({status:'Quoted',quote_total:t?Number(t.replace(/[^\d.]/g,''))||null:null}).eq('id',b.dataset.mark));projectView()});
+  document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=async()=>{await q(sb.from('supplier_requests').update({status:'Declined'}).eq('id',b.dataset.dec));projectView()});
+}
+
+/* ===== Supplier map: which item goes to which supplier ===== */
+function smapRender(){const el=$('#smap');if(!el)return;const{p,units}=P;const map=p.supplier_map||{};
+  const sup=id=>D.suppliers.find(s=>s.id===id)||{company:'?'};
+  let cols=[...new Set([...Object.values(map).flat().map(x=>x.id),...(V.smExtra||[])])].filter(id=>D.suppliers.some(s=>s.id===id));
+  const has=(u,s)=>(map[u]||[]).some(x=>x.id===s), why=(u,s)=>((map[u]||[]).find(x=>x.id===s)||{}).why||'';
+  const cnt=s=>units.filter(u=>has(u.id,s)).length;
+  el.innerHTML=`<div class="row" style="gap:8px;flex-wrap:wrap"><b>🗺 Supplier map — what goes to who</b><span class="sp"></span>
+   <button class="sm pri" id="smai">🤖 ${Object.keys(map).length?'Re-map':'Map items to suppliers'}</button>
+   <select id="smadd" style="max-width:200px"><option value="">+ Add supplier column</option>${D.suppliers.filter(s=>s.active&&!cols.includes(s.id)).map(s=>`<option value="${s.id}">${esc(s.company)}</option>`).join('')}</select>
+   ${cols.length?`<button class="sm grn" id="smdraft">✉ Draft one email per supplier (${cols.filter(c=>cnt(c)).length})</button>`:''}</div>
+   <div class="small mut" style="margin:4px 0 8px">Each supplier only gets the items ticked in its column. Hover a tick to see why the AI picked it.</div>
+   ${cols.length?`<div style="overflow-x:auto"><table class="small"><tr><th>Item</th>${cols.map(c=>`<th style="min-width:90px;white-space:normal" title="${esc((sup(c).line_card||{}).summary||'')}">${esc(sup(c).company)}<div class="mut" style="font-weight:400;text-transform:none">${cnt(c)} item${cnt(c)===1?'':'s'}</div></th>`).join('')}</tr>
+   ${units.map(u=>`<tr><td><b>${esc(u.tag||'Unit')}</b> <span class="mut">${esc([u.equipment_type,u.make,u.model,u.tonnage?u.tonnage+'T':''].filter(Boolean).join(' · '))}</span></td>${cols.map(c=>`<td style="text-align:center" title="${esc(why(u.id,c))}"><input type="checkbox" style="width:auto" data-smu="${u.id}" data-sms="${c}" ${has(u.id,c)?'checked':''}></td>`).join('')}</tr>`).join('')}</table></div>`:'<div class="mut small">Not mapped yet.</div>'}`;
+  const save=async()=>{await q(sb.from('rebates').update({supplier_map:P.p.supplier_map}).eq('id',P.p.id))};
+  el.querySelectorAll('[data-smu]').forEach(c=>c.onchange=async()=>{const m={...(P.p.supplier_map||{})};const u=c.dataset.smu,s=c.dataset.sms;m[u]=(m[u]||[]).filter(x=>x.id!==s);if(c.checked)m[u].push({id:s,why:'added by hand'});P.p.supplier_map=m;await save();smapRender()});
+  $('#smadd').onchange=e=>{if(!e.target.value)return;V.smExtra=[...(V.smExtra||[]),e.target.value];smapRender()};
+  $('#smai').onclick=async e=>{if(!units.length)return toast('Add units first');e.target.disabled=true;e.target.textContent='🤖 Mapping…';
+    try{const r=await fn('rebate-photomap',{rebateId:P.p.id,action:'supplier_map'});P.p.supplier_map=r.map;toast('Mapped — check the ticks');smapRender()}catch(err){toast(err.message);e.target.disabled=false}};
+  if($('#smdraft'))$('#smdraft').onclick=async e=>{const groups={};for(const[u,l]of Object.entries(P.p.supplier_map||{}))for(const x of l)(groups[x.id]=groups[x.id]||[]).push(u);
+    if(!Object.keys(groups).length)return toast('Tick at least one item');if(!confirm(`Draft ${Object.keys(groups).length} pricing email(s)? Nothing is sent until you approve each one.`))return;
+    e.target.disabled=true;e.target.textContent='Drafting…';try{const r=await fn('rebate-photomap',{rebateId:P.p.id,action:'draft',groups});toast(`${r.drafted} draft(s) ready for approval`);await projectView()}catch(err){toast(err.message);e.target.disabled=false}};
+}
+
+/* ===== 📚 Equipment library — every submittal / AHRI we have, as pickable replacement units ===== */
+let LIB=null;
+async function loadLib(force){if(!LIB||force)LIB=await q(sb.from('equipment_library').select('*').order('equipment_type').order('make').order('tons').limit(3000));return LIB}
+const libName=l=>[l.make,[l.model,l.model_indoor,l.model_furnace].filter(Boolean).join(' + ')].filter(Boolean).join(' ');
+const libRate=l=>Object.entries(l.ratings||{}).map(([k,v])=>`${k.toUpperCase()} ${v}`).join(' · ');
+function libFilter(L,f){const t=(f.q||'').toLowerCase().trim();return L.filter(l=>(!f.type||GRP(l.equipment_type)===f.type)&&(!f.tons||Math.abs((+l.tons||0)-(+f.tons))<=0.6)&&(!t||[l.make,l.model,l.model_indoor,l.model_furnace,l.ahri_no,l.notes,l.voltage,l.fuel].join(' ').toLowerCase().includes(t)))}
+function libTable(L,pick){return `<div style="overflow-x:auto"><table class="small"><tr><th>Type</th><th>Make / model</th><th>Size</th><th>Electrical</th><th>Fuel</th><th>Ratings</th><th>AHRI #</th><th>Docs</th>${pick?'<th></th>':''}</tr>
+  ${L.slice(0,400).map(l=>`<tr><td>${esc(l.equipment_type||'')}</td><td><b>${esc(libName(l))}</b>${l.notes?`<div class="mut">${esc(l.notes)}</div>`:''}</td><td>${l.tons?l.tons+'T':''}${l.cooling_btu?`<div class="mut">${(+l.cooling_btu).toLocaleString()} BTU</div>`:''}${l.heating_btu?`<div class="mut">heat ${(+l.heating_btu).toLocaleString()}</div>`:''}</td>
+   <td>${esc([l.voltage,l.phase&&l.phase+'ph'].filter(Boolean).join(' '))}</td><td>${esc(l.fuel||'')}</td><td>${esc(libRate(l))}</td><td>${esc(l.ahri_no||'')}</td>
+   <td style="white-space:nowrap">${l.submittal?`<a href="#" data-lopen="${esc(l.submittal.path)}" title="Submittal">📐</a>`:''} ${l.ahri?`<a href="#" data-lopen="${esc(l.ahri.path)}" title="AHRI">🏷</a>`:''}</td>${pick?`<td><button class="sm pri" data-lpick="${l.id}">Use</button></td>`:''}</tr>`).join('')}</table></div>${L.length>400?`<div class="small mut">Showing 400 of ${L.length} — narrow the search.</div>`:''}${L.length?'':'<p class="mut">Nothing found.</p>'}`}
+function libWire(root){root.querySelectorAll('[data-lopen]').forEach(a=>a.onclick=e=>{e.preventDefault();const p=a.dataset.lopen;docView(fileByPath&&P&&P.files?(fileByPath(p)||{path:p,name:p.split('/').pop()}):{path:p,name:p.split('/').pop()})})}
+async function libraryView(){shell('<div class="card mut">Loading library…</div>');const L=await loadLib(true);V.lf=V.lf||{};
+  const types=[...new Set(L.map(l=>GRP(l.equipment_type)))].filter(Boolean);
+  const draw=()=>{const R=libFilter(L,V.lf);$('#libres').innerHTML=libTable(R,false);libWire($('#libres'))};
+  shell(`<div class="row" style="margin-bottom:12px;gap:8px;flex-wrap:wrap"><h2 style="margin:0">📚 Equipment library</h2><span class="mut small">${L.length} units / systems from every submittal and AHRI certificate</span><span class="sp"></span>
+   <button class="sm" id="libread">🤖 Read new submittals</button><label class="btn sm" style="margin:0;cursor:pointer">⬆ Add submittal / AHRI (PDF)<input type="file" id="libup" accept="application/pdf" multiple hidden></label></div>
+   <div class="small mut" id="libst" style="margin-bottom:6px"></div>
+   <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap"><input id="lq" placeholder="Search make, model, AHRI #…" value="${esc(V.lf.q||'')}" style="max-width:280px">
+   <select id="lt" style="max-width:200px"><option value="">All types</option>${types.map(t=>`<option ${V.lf.type===t?'selected':''} value="${esc(t)}">${esc(GLABEL[t]||t)} (${L.filter(l=>GRP(l.equipment_type)===t).length})</option>`).join('')}</select>
+   <input id="ltons" placeholder="Tons" value="${esc(V.lf.tons||'')}" style="width:80px"></div><div class="card" id="libres"></div>`);
+  draw();$('#lq').oninput=e=>{V.lf.q=e.target.value;draw()};$('#lt').onchange=e=>{V.lf.type=e.target.value;draw()};$('#ltons').oninput=e=>{V.lf.tons=e.target.value;draw()};
+  $('#libread').onclick=async e=>{e.target.disabled=true;let n=0;try{while(true){const r=await fn('rebate-library',{action:'extract'});if(r.done)break;n+=(r.added||0);$('#libst').textContent=`🤖 Reading ${r.file||r.skipped||''}… ${r.left} left · ${n} added`}toast('Library up to date');libraryView()}catch(err){toast(err.message);e.target.disabled=false}};
+  $('#libup').onchange=async e=>{for(const f of e.target.files){$('#libst').textContent='Reading '+f.name+'…';try{const path=`library/${crypto.randomUUID()}-${f.name.replace(/[^\w.\- ]/g,'')}`;const{error}=await sb.storage.from('rebate-files').upload(path,f,{contentType:'application/pdf'});if(error)throw error;
+     const r=await fn('rebate-library',{action:'extract',path,name:f.name,kind:/ahri/i.test(f.name)?'AHRI':'Submittal'});toast(`${f.name}: ${r.added||0} added, ${r.merged||0} merged`)}catch(err){toast(err.message)}}libraryView()}}
+function libPicker(u,onPick){loadLib().then(L=>{const f={type:GRP(u.equipment_type),tons:u.tonnage||'',q:''};
+  const m=modal(`<h3>📚 Pick a replacement for ${esc(u.tag||'unit')} <span class="mut small">${esc([u.equipment_type,u.tonnage&&u.tonnage+'T',u.voltage,u.fuel].filter(Boolean).join(' · '))}</span></h3>
+   <div class="row" style="gap:8px;margin-bottom:8px;flex-wrap:wrap"><input id="pq" placeholder="Search make / model…" style="max-width:240px"><select id="pt"><option value="">All types</option>${[...new Set(L.map(l=>GRP(l.equipment_type)))].map(t=>`<option ${f.type===t?'selected':''} value="${esc(t)}">${esc(GLABEL[t]||t)}</option>`).join('')}</select><input id="ptn" value="${esc(f.tons)}" placeholder="Tons" style="width:70px"><span class="sp"></span><button id="pcx">Close</button></div><div id="pres" style="max-height:60vh;overflow:auto"></div>`);
+  m.querySelector('.mb').style.maxWidth='1100px';
+  const draw=()=>{m.querySelector('#pres').innerHTML=libTable(libFilter(L,f),true);libWire(m);m.querySelectorAll('[data-lpick]').forEach(b=>b.onclick=async()=>{b.disabled=true;await onPick(L.find(l=>l.id===b.dataset.lpick));m.remove()})};
+  draw();m.querySelector('#pq').oninput=e=>{f.q=e.target.value;draw()};m.querySelector('#pt').onchange=e=>{f.type=e.target.value;draw()};m.querySelector('#ptn').oninput=e=>{f.tons=e.target.value;draw()};m.querySelector('#pcx').onclick=()=>m.remove()})}
+async function libCopyDoc(d,oid,kind){if(!d||!d.path)return null;if(d.path.startsWith(P.p.id+'/'))return d;const to=`${P.p.id}/options/${oid}/lib-${crypto.randomUUID().slice(0,6)}-${d.name}`;
+  const{error}=await sb.storage.from('rebate-files').copy(d.path,to);if(error)return d;const row=await q(sb.from('rebate_files').insert({rebate_id:P.p.id,name:d.name,path:to,mime:'application/pdf',kind,source:'library',lib_done:new Date().toISOString()}).select().single());P.files.unshift(row);return{path:to,name:d.name}}
+async function approve(r,btn){if(!canP('rebate_approve'))return toast('You don’t have permission to send supplier emails — ask an Admin');
+  if(!confirm(`Send this pricing request to ${r.to_addr} from the project owner's email (cc rebates@)?`))return;
+  if(btn){btn.disabled=true;btn.textContent='Sending…'}
+  try{await fn('rebate-mail',{action:'send',id:r.id});toast('Sent');}catch(e){toast(e.message)}
+  projectView();
+}
+function editReq(r){
+  const ro=!['Draft','Failed'].includes(r.status)&&r.id;
+  const m=modal(`<h3>${ro?'Pricing request':'Review pricing email'}</h3>
+  <div class="g2"><div><label>Supplier</label><select id="s" ${ro?'disabled':''}><option value="">—</option>${D.suppliers.filter(s=>s.active||s.id===r.supplier_id).map(s=>`<option value="${s.id}" ${s.id===r.supplier_id?'selected':''}>${esc(s.company)}${s.contact_name?' – '+esc(s.contact_name):''}</option>`).join('')}</select></div>
+  <div><label>To</label><input id="to" value="${esc(r.to_addr||'')}" ${ro?'disabled':''}></div></div>
+  <label>Cc</label><input id="cc" value="${esc(r.cc||'')}" ${ro?'disabled':''}>
+  <label>Units</label><div class="small">${P.units.map(u=>`<label style="display:inline-flex;gap:4px;text-transform:none;font-weight:500;margin-right:10px;color:var(--txt)"><input type="checkbox" style="width:auto" value="${u.id}" ${(r.unit_ids||[]).includes(u.id)?'checked':''} ${ro?'disabled':''}>${esc(u.tag||u.equipment_type||'Unit')}</label>`).join('')}</div>
+  <label>Subject</label><input id="sj" value="${esc(r.subject||'')}" ${ro?'disabled':''}>
+  <label>Message</label><textarea id="bd" style="min-height:260px" ${ro?'disabled':''}>${esc(r.body||'')}</textarea>
+  <div class="small mut">Nameplate photos of the selected units are attached automatically. Reference [BHV-${esc(r.token||'xxxxxx')}] is added to the subject so replies are matched.</div>
+  <div class="row" style="margin-top:14px">${ro?'':'<button class="pri" id="sv">Save draft</button>'+(canP('rebate_approve')?'<button class="grn" id="sd">Approve & send</button>':'')}<button id="cx">Close</button></div>`);
+  const sel=m.querySelector('#s');sel.onchange=()=>{const s=D.suppliers.find(x=>x.id===sel.value);if(s)m.querySelector('#to').value=s.email||''};
+  m.querySelector('#cx').onclick=()=>m.remove();
+  if(ro)return;
+  const save=async()=>{const o={supplier_id:sel.value||null,to_addr:m.querySelector('#to').value.trim(),cc:m.querySelector('#cc').value.trim()||null,subject:m.querySelector('#sj').value.trim(),body:m.querySelector('#bd').value,unit_ids:[...m.querySelectorAll('input[type=checkbox]:checked')].map(c=>c.value),status:'Draft',updated_at:new Date().toISOString()};
+    if(!o.supplier_id||!o.to_addr||!o.subject||!o.body.trim())throw new Error('Supplier, To, subject and message are required');
+    if(r.id){await q(sb.from('supplier_requests').update(o).eq('id',r.id));return{...r,...o}}const n=await q(sb.from('supplier_requests').insert({...o,rebate_id:P.p.id}).select().single());return n};
+  m.querySelector('#sv').onclick=async()=>{try{await save();m.remove();projectView()}catch(e){toast(e.message)}};
+  if(m.querySelector('#sd'))m.querySelector('#sd').onclick=async()=>{try{const n=await save();m.remove();approve(n)}catch(e){toast(e.message)}};
+}
+
+/* files */
+/* ===== Site photos, grouped by unit: select, move, hide from client, delete, AI sort ===== */
+let PH={sel:new Set(),open:{}};
+const phRender=()=>surveyTab();
+function photosHTML(big){const ph=P.files.filter(f=>f.kind==='Photo');if(!ph.length)return '';
+  const by={};ph.forEach(f=>{(by[f.unit_id||'none']=by[f.unit_id||'none']||[]).push(f)});
+  const ord=(a,b)=>((a.ai&&a.ai.shows==='nameplate')?0:1)-((b.ai&&b.ai.shows==='nameplate')?0:1)||String(a.taken_at||a.name).localeCompare(String(b.taken_at||b.name));
+  const groups=[...P.units.filter(u=>by[u.id]).map(u=>({id:u.id,name:`${u.tag||u.equipment_type||'Unit'}`,sub:[u.make,u.model].filter(Boolean).join(' '),list:by[u.id].sort(ord)})),...(by.none?[{id:'none',name:'Not assigned to a unit',sub:'overview, route, or not sorted yet',list:by.none.sort(ord)}]:[])];
+  PH.groups={};groups.forEach(g=>PH.groups[g.id]=g.list);
+  const hid=ph.filter(f=>f.hidden).length, n=PH.sel.size;
+  return `<div class="card"><div class="row" style="flex-wrap:wrap;gap:6px"><b>📷 Site photos (${ph.length})</b>${hid?`<span class="badge">${hid} hidden from client</span>`:''}<span class="sp"></span><button class="sm pri" id="aimap">🤖 Sort photos into units</button></div>
+   <div class="small mut" id="aimapst" style="margin:4px 0 8px">AI reads nameplates, where each photo was taken and what it shows (ductwork, curb, piping, electrical, access) and files it under its unit. Tick photos to move, hide or delete them.</div>
+   ${n?`<div class="row" style="gap:6px;flex-wrap:wrap;position:sticky;top:0;background:#fff;padding:6px 0;z-index:2;border-bottom:1px solid var(--line)"><b>${n} selected</b>
+     <select id="phmv" style="max-width:220px"><option value="">Move to unit…</option>${P.units.map(u=>`<option value="${u.id}">${esc(u.tag||u.equipment_type||'Unit')}</option>`).join('')}<option value="none">— Not assigned</option></select>
+     <button class="sm" id="phhide">🙈 Hide from client</button><button class="sm" id="phshow">👁 Show to client</button><button class="sm red" id="phdel">🗑 Delete</button><button class="sm" id="phclr">Clear</button></div>`:''}
+   ${groups.map(g=>{const open=PH.open[g.id]||g.list.length<=12;const show=open?g.list:g.list.slice(0,12);return `<div style="margin-top:12px"><div class="row" style="gap:8px"><b>${esc(g.name)}</b><span class="small mut">${esc(g.sub)} · ${g.list.length} photo${g.list.length===1?'':'s'}</span><span class="sp"></span><label class="small" style="text-transform:none;letter-spacing:0;margin:0;cursor:pointer"><input type="checkbox" data-gsel="${g.id}" style="width:auto"> select all</label></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${big?150:104}px,1fr));gap:6px;margin-top:6px">${show.map((f,fi)=>`<div style="position:relative${f.hidden?';opacity:.4':''}">
+      <a href="#" data-lb="${g.id}|${fi}" title="${esc([f.ai&&f.ai.where,f.ai&&f.ai.shows,f.assign_why].filter(Boolean).join(' · '))}"><img data-th="${esc(f.path)}" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#eef1f6;${PH.sel.has(f.id)?'outline:3px solid #2563eb':''}"></a>
+      <input type="checkbox" data-psel="${f.id}" ${PH.sel.has(f.id)?'checked':''} style="position:absolute;top:4px;left:4px;width:18px;height:18px">
+      ${f.ai&&f.ai.shows==='nameplate'?'<span style="position:absolute;bottom:4px;left:4px;background:#111;color:#fff;font-size:10px;padding:1px 4px;border-radius:4px">nameplate</span>':''}
+      ${f.hidden?'<span style="position:absolute;top:4px;right:4px;background:#c0392b;color:#fff;font-size:10px;padding:1px 4px;border-radius:4px">hidden</span>':f.assign_by==='ai'&&f.assign_conf==='low'?'<span title="AI not sure" style="position:absolute;top:4px;right:4px;background:#f39c12;color:#fff;font-size:10px;padding:1px 4px;border-radius:4px">check</span>':''}
+     </div>`).join('')}</div>${!open?`<button class="sm" data-gopen="${g.id}" style="margin-top:6px">Show all ${g.list.length}</button>`:''}</div>`}).join('')}</div>`}
+async function phRebuild(){const{data:{session}}=await sb.auth.getSession();await fetch(SB_URL+'/functions/v1/rebate-photomap',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({rebateId:P.p.id,action:'rebuild'})})}
+function photosWire(){
+  document.querySelectorAll('[data-psel]').forEach(c=>c.onchange=()=>{c.checked?PH.sel.add(c.dataset.psel):PH.sel.delete(c.dataset.psel);phRender()});
+  document.querySelectorAll('[data-gsel]').forEach(c=>c.onchange=()=>{const g=c.dataset.gsel;P.files.filter(f=>f.kind==='Photo'&&(f.unit_id||'none')===g).forEach(f=>c.checked?PH.sel.add(f.id):PH.sel.delete(f.id));phRender()});
+  document.querySelectorAll('[data-gopen]').forEach(b=>b.onclick=()=>{PH.open[b.dataset.gopen]=1;phRender()});
+  document.querySelectorAll('[data-lb]').forEach(a=>a.onclick=e=>{e.preventDefault();const[g,i]=a.dataset.lb.split('|');const list=PH.groups[g]||[];lbOffice(list.map(f=>lbItem(f.path)),+i)});
+  const ids=()=>[...PH.sel];
+  if($('#phclr'))$('#phclr').onclick=()=>{PH.sel.clear();phRender()};
+  const setHidden=async v=>{await q(sb.from('rebate_files').update({hidden:v}).in('id',ids()));P.files.forEach(f=>{if(PH.sel.has(f.id))f.hidden=v});await event(P.p.id,`${v?'Hid':'Showed'} ${PH.sel.size} photo(s) ${v?'from':'to'} the client`);toast(v?'Hidden from client':'Visible to client');PH.sel.clear();phRender()};
+  if($('#phhide'))$('#phhide').onclick=()=>setHidden(true);
+  if($('#phshow'))$('#phshow').onclick=()=>setHidden(false);
+  if($('#phmv'))$('#phmv').onchange=async e=>{const v=e.target.value;if(!v)return;const uid=v==='none'?null:v;
+    await q(sb.from('rebate_files').update({unit_id:uid,assign_by:uid?'manual':'manual',assign_conf:null}).in('id',ids()));P.files.forEach(f=>{if(PH.sel.has(f.id)){f.unit_id=uid;f.assign_by='manual'}});await phRebuild();toast('Moved');PH.sel.clear();projectView()};
+  if($('#phdel'))$('#phdel').onclick=async()=>{const fs=P.files.filter(f=>PH.sel.has(f.id));if(!confirm(`Delete ${fs.length} photo(s)? They are removed for good from the portal (the original stays in SharePoint).`))return;
+    await sb.storage.from('rebate-files').remove(fs.map(f=>f.path));await q(sb.from('rebate_files').delete().in('id',fs.map(f=>f.id)));await phRebuild();await event(P.p.id,`Deleted ${fs.length} photo(s)`);toast('Deleted');PH.sel.clear();projectView()};
+  if($('#aimap'))$('#aimap').onclick=async()=>{const b=$('#aimap');b.disabled=true;const st=$('#aimapst');
+    try{const{data:{session}}=await sb.auth.getSession();const call=body=>fetch(SB_URL+'/functions/v1/rebate-photomap',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({rebateId:P.p.id,...body})}).then(x=>x.json());
+      while(true){const r=await call({action:'describe',batch:6});if(r.error)throw new Error(r.error);if(r.done)break;st.textContent=`Step 1 — looking at each photo… ${r.total-r.left} of ${r.total}`}
+      let win=0,placed=0;while(true){st.textContent=`Step 2 — matching photos to units… ${win}`;const r=await call({action:'assign',win});if(r.error)throw new Error(r.error);placed+=r.placed||0;if(r.done)break;win=r.next}
+      st.textContent='Step 3 — looking for equipment that is not in the survey yet (water heaters, pumps, fans…)';const d=await call({action:'discover'});if(d.error)throw new Error(d.error);
+      {let v=0;while(true){const x=await fetch(SB_URL+'/functions/v1/rebate-photovis',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({rebateId:P.p.id})}).then(r=>r.json());if(x.error||x.done)break;if(x.tag)v++;st.textContent=`Step 3b — comparing each leftover photo with the units (marks, scratches, surroundings, connections)… ${x.left} left · ${v} matched`;}placed+=v}
+      if(d.added){let off=0;const U=(await q(sb.from('rebate_units').select('id').eq('rebate_id',P.p.id))).length;while(true){st.textContent=`Step 4 — reading the new units' nameplates… ${Math.min(off+2,U)} of ${U}`;const c=await call({action:'classify',offset:off});if(c.error||c.done)break;off=c.next}}
+      await event(P.p.id,`AI sorted ${placed} photo(s) into units${d.added?`, found ${d.added} new unit(s)`:''}`);toast(`Done — ${placed} photos filed${d.added?`, ${d.added} new unit(s) added`:''}`);projectView()}catch(e){toast(e.message);b.disabled=false}};
+}
+/* Drag documents out into a folder (Chrome & Edge). Links are fetched when the list shows, because the drag can't wait for them. */
+const DRAG_URL={};
+async function dragPrep(paths){const need=[...new Set(paths)].filter(x=>x&&!DRAG_URL[x]);for(let i=0;i<need.length;i+=100){const{data}=await sb.storage.from('rebate-files').createSignedUrls(need.slice(i,i+100),3600);(data||[]).forEach(d=>{if(d.signedUrl)DRAG_URL[d.path]=d.signedUrl})}}
+document.addEventListener('dragstart',e=>{const el=e.target&&e.target.closest&&e.target.closest('[data-drag]');if(!el||!e.dataTransfer)return;
+  const u=DRAG_URL[el.dataset.drag];if(!u){e.preventDefault();dragPrep([el.dataset.drag]);toast('Getting the file ready — try the drag again in a second');return}
+  const n=(el.dataset.dname||'document.pdf').replace(/[:\\/]/g,'-'),ext=(n.split('.').pop()||'').toLowerCase();
+  const mime={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',xls:'application/vnd.ms-excel',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',csv:'text/csv'}[ext]||'application/octet-stream';
+  e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('DownloadURL',`${mime}:${n}:${u}`);e.dataTransfer.setData('text/uri-list',u)});
+async function dlFile(u,name){try{const b=await fetch(u).then(r=>r.blob());const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name||'file';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){toast('Download failed')}}
+const DOCK=[['Proposal','📝 Proposals'],['Submittal','📐 Submittals'],['AHRI','🏷 AHRI certificates'],['Application','📋 Applications'],['Pre-approval','✅ Pre-approvals'],['Quote','💲 Supplier quotes & pricing (internal — never shown to the client)'],['Invoice','🧾 Invoices (internal)'],['Other','📄 Other']];
+function docView(f){const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:rgba(10,12,16,.92);z-index:9998;display:flex;flex-direction:column';
+  m.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff"><b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b><button class="sm" id="dvo">⤓ Download</button><button class="sm" id="dvx">✕ Close</button></div><div style="flex:1;background:#fff"><div class="mut" style="padding:20px">Loading…</div></div>`;
+  document.body.appendChild(m);const close=()=>{m.remove();document.removeEventListener('keydown',k)};const k=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',k);
+  m.querySelector('#dvx').onclick=close;signed(f.path).then(u=>{if(!u)return;m.querySelector('#dvo').onclick=()=>dlFile(u,f.name);
+    const box=m.lastElementChild;if(/pdf/i.test(f.mime||f.name))box.innerHTML=`<iframe src="${u}#view=FitH" style="width:100%;height:100%;border:0"></iframe>`;else if(/^image\//.test(f.mime||''))box.innerHTML=`<img src="${u}" style="max-width:100%;max-height:100%;display:block;margin:auto">`;else box.innerHTML=`<div style="padding:24px">This file type can't be previewed here. <a href="${u}" target="_blank">Download it</a>.</div>`})}
+function filesTab(){
+  const{p}=P;const docs=P.files.filter(f=>f.kind!=='Photo');const kinds=DOCK.map(k=>k[0]);
+  const grp=DOCK.map(([k,l])=>({k,l,list:docs.filter(f=>(kinds.includes(f.kind)?f.kind:'Other')===k)})).filter(g=>g.list.length);
+  $('#tb').innerHTML=`<div class="row" style="margin-bottom:12px;gap:8px;flex-wrap:wrap"><b>Documents (${docs.length})</b><span class="small mut">Photos are in the Survey tab.</span><span class="sp"></span><select id="k" style="max-width:180px">${DOCK.map(([k])=>`<option ${k==='Submittal'?'selected':''}>${k}</option>`).join('')}</select><button class="pri" id="up">⬆ Upload documents</button><input type="file" id="ff" multiple hidden></div>
+  <div id="dz" class="small mut" style="border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;margin-bottom:12px">Drop files here to upload them as the type picked above · drag any document out into a folder on your computer</div>
+  ${grp.map(g=>`<div class="card" style="padding:12px;margin-bottom:12px"><div class="row"><b>${g.l}</b><span class="sp"></span><span class="small mut">${g.list.length}</span></div>
+    ${g.list.map(f=>`<div class="row" draggable="true" data-drag="${esc(f.path)}" data-dname="${esc(f.name)}" title="Drag into a folder on your computer" style="padding:8px 0;border-top:1px solid var(--line);gap:10px;cursor:grab"><span style="font-size:20px">${/pdf/i.test(f.mime||f.name)?'📄':/sheet|xls/i.test(f.mime||f.name)?'📊':/^image/.test(f.mime||'')?'🖼':'📎'}</span><a href="#" data-dv="${f.id}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</a>${f.hidden?'<span class="badge">hidden</span>':''}<span class="small mut" style="white-space:nowrap">${f.size?Math.max(1,Math.round(f.size/1024))+' KB · ':''}${when(f.created_at)}</span>
+      <select data-dk="${f.id}" class="sm" style="max-width:130px">${DOCK.map(([k])=>`<option ${(kinds.includes(f.kind)?f.kind:'Other')===k?'selected':''}>${k}</option>`).join('')}</select><button class="sm red" data-x="${f.id}" title="Delete">🗑</button></div>`).join('')}</div>`).join('')||'<div class="card mut">No documents yet.</div>'}`;
+  document.querySelectorAll('[data-dv]').forEach(a=>a.onclick=e=>{e.preventDefault();docView(P.files.find(f=>f.id===a.dataset.dv))});
+  document.querySelectorAll('[data-dk]').forEach(sel=>sel.onchange=async()=>{await q(sb.from('rebate_files').update({kind:sel.value}).eq('id',sel.dataset.dk));P.files.find(f=>f.id===sel.dataset.dk).kind=sel.value;toast('Moved to '+sel.value);filesTab()});
+  $('#up').onclick=()=>$('#ff').click();
+  const upl=async files=>{files=[...files];if(!files.length)return;toast(`Uploading ${files.length} file(s)…`);for(const f of files){try{const path=`${p.id}/files/${Date.now()}-${f.name.replace(/[^\w.\- ]+/g,'_')}`;const{error}=await sb.storage.from('rebate-files').upload(path,f,{contentType:f.type});if(error)throw error;await q(sb.from('rebate_files').insert({rebate_id:p.id,name:f.name,path,mime:f.type,size:f.size,kind:/^image\//.test(f.type)&&!/pric|quote/i.test(f.name)?'Photo':$('#k').value}))}catch(err){toast(err.message)}}await event(p.id,`Uploaded ${files.length} file(s)`);projectView()};
+  $('#ff').onchange=e=>upl(e.target.files);
+  const dz=$('#tb');dz.ondragover=e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy';$('#dz').style.borderColor='#2563eb';$('#dz').style.background='#eef4ff'}};
+  dz.ondragleave=e=>{if(!dz.contains(e.relatedTarget)){$('#dz').style.borderColor='';$('#dz').style.background=''}};
+  dz.ondrop=e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();$('#dz').style.borderColor='';$('#dz').style.background='';upl(e.dataTransfer.files)};
+  dragPrep(docs.map(f=>f.path));
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const f=P.files.find(x=>x.id===b.dataset.x);if(!confirm(`Delete ${f.name}?`))return;await sb.storage.from('rebate-files').remove([f.path]);await q(sb.from('rebate_files').delete().eq('id',f.id));projectView()});
+}
+function activityTab(){
+  $('#tb').innerHTML=`<div class="card"><div class="row"><input id="nt" placeholder="Add a note…"><button class="pri" id="an">Add</button></div></div>
+  <div class="card">${P.events.map(e=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="small mut">${when(e.at)} · ${esc(e.who||'')}</span><div>${esc(e.text)}</div></div>`).join('')||'<span class="mut">Nothing yet.</span>'}</div>`;
+  $('#an').onclick=async()=>{const t=$('#nt').value.trim();if(!t)return;await event(P.p.id,t);projectView()};
+}
+
+/* ───────── suppliers ───────── */
+function suppliersView(){
+  shell(`<div class="row" style="margin-bottom:12px"><h2 style="margin:0">Suppliers</h2><span class="sp"></span>${canP('suppliers')?'<button class="pri" id="ns">+ Add supplier</button>':''}</div>
+  <div class="row" style="margin-bottom:10px"><span class="mut small">The AI picks suppliers from this list by equipment type, brand and region (from each supplier's line card), and learns from who replies and quotes.</span><span class="sp"></span>${canP('suppliers')?'<button class="sm" id="lcall">🔎 Update all line cards</button>':''}</div><div class="small mut" id="lcst"></div>
+  <div class="card" style="overflow:auto"><table><tr><th>Company</th><th>Contact</th><th>Equipment</th><th>Brands</th><th>Regions</th><th>Record</th></tr>
+  ${D.suppliers.map(s=>`<tr class="click" data-s="${s.id}" style="${s.active?'':'opacity:.5'}"><td><b>${esc(s.company)}</b>${s.line_card?.summary?`<div class="small mut" style="max-width:260px">${esc(s.line_card.summary)}</div>`:''}${s.website?`<div class="small"><a href="${esc(/^https?:/.test(s.website)?s.website:'https://'+s.website)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(s.website.replace(/^https?:\/\//,''))}</a></div>`:''}</td><td class="small">${esc(s.contact_name||'')}<br>${esc(s.email||'')}</td><td class="small">${esc((s.categories||[]).join(', '))}</td><td class="small">${esc((s.brands||[]).join(', '))}</td><td class="small">${esc((s.regions||[]).join(', '))}</td>
+  <td class="small">${s.stats?.sent?`${s.stats.sent} sent · ${s.stats.quoted||0} quoted${s.stats.avgReplyHrs!=null?' · ~'+s.stats.avgReplyHrs+'h reply':''}`:'<span class="mut">new</span>'}</td></tr>`).join('')}</table></div>`);
+  if($('#ns'))$('#ns').onclick=()=>editSupplier({active:true});
+  if($('#lcall'))$('#lcall').onclick=async e=>{e.target.disabled=true;const L=D.suppliers.filter(s=>s.active);let i=0;for(const s of L){i++;$('#lcst').textContent=`🔎 ${i}/${L.length} — ${s.company}…`;try{await fn('rebate-photomap',{action:'linecard',supplier_id:s.id})}catch(err){}}await loadAll();suppliersView();toast('Line cards updated')};
+  document.querySelectorAll('[data-s]').forEach(r=>r.onclick=()=>editSupplier(D.suppliers.find(s=>s.id===r.dataset.s)));
+}
+function editSupplier(s){
+  const arr=v=>(v||[]).join(', '), split=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
+  const m=modal(`<h3>${s.id?'Supplier':'New supplier'}</h3><div class="g2">
+  <div><label>Company</label><input id="c" value="${esc(s.company||'')}"></div><div><label>Contact name</label><input id="n" value="${esc(s.contact_name||'')}"></div>
+  <div><label>Email</label><input id="e" type="email" value="${esc(s.email||'')}"></div><div><label>Phone</label><input id="p" value="${esc(s.phone||'')}"></div></div>
+  <label>Equipment types (comma separated)</label><input id="cat" value="${esc(arr(s.categories))}" placeholder="RTU, Split system, Boiler, PTAC…">
+  <label>Brands</label><input id="br" value="${esc(arr(s.brands))}"><label>Regions / states</label><input id="rg" value="${esc(arr(s.regions))}" placeholder="NJ, NY, MA">
+  <label>Notes (the AI reads these)</label><textarea id="nt">${esc(s.notes||'')}</textarea>
+  <label>Website</label><input id="ws" value="${esc(s.website||'')}" placeholder="lionhvac.com">
+  ${s.line_card?`<div class="ai" style="margin-top:8px"><b>Line card</b> (${esc(String(s.line_card.updated_at||'').slice(0,10))}): ${esc(s.line_card.summary||'')}${s.line_card.branches?'<br>Branches: '+esc(s.line_card.branches):''}</div>`:''}
+  ${s.id&&canP('suppliers')?'<button class="sm" id="lc1" style="margin-top:6px">🔎 Look up what they sell</button>':''}
+  ${s.learned?.quoted?`<div class="ai">Learned: quoted ${esc(Object.entries(s.learned.quoted).map(([k,v])=>k+' ×'+v).join(', '))}</div>`:''}
+  <label style="text-transform:none"><input type="checkbox" id="ac" style="width:auto" ${s.active!==false?'checked':''}> Active</label>
+  <div class="row" style="margin-top:14px">${canP('suppliers')?'<button class="pri" id="sv">Save</button>':''}<button id="cx">Close</button></div>`);
+  m.querySelector('#cx').onclick=()=>m.remove();
+  if(m.querySelector('#sv'))m.querySelector('#sv').onclick=async()=>{const o={company:m.querySelector('#c').value.trim(),contact_name:m.querySelector('#n').value.trim()||null,email:m.querySelector('#e').value.trim()||null,phone:m.querySelector('#p').value.trim()||null,categories:split(m.querySelector('#cat').value),brands:split(m.querySelector('#br').value),regions:split(m.querySelector('#rg').value),notes:m.querySelector('#nt').value.trim()||null,website:m.querySelector('#ws').value.trim()||null,active:m.querySelector('#ac').checked,updated_at:new Date().toISOString()};
+    if(!o.company)return toast('Company is required');
+    try{let nid=s.id;if(s.id)await q(sb.from('suppliers').update(o).eq('id',s.id));else nid=(await q(sb.from('suppliers').insert({...o,source:'manual'}).select('id').single())).id;m.remove();await loadAll();suppliersView();
+      if(!s.id){toast('Saved — looking up what they sell…');fn('rebate-photomap',{action:'linecard',supplier_id:nid}).then(async()=>{await loadAll();if(V.page==='suppliers')suppliersView();toast(o.company+': line card added')}).catch(err=>toast('Line card: '+err.message))}}catch(e){toast(e.message)}};
+  if(m.querySelector('#lc1'))m.querySelector('#lc1').onclick=async e=>{e.target.disabled=true;e.target.textContent='🔎 Searching the web…';try{await fn('rebate-photomap',{action:'linecard',supplier_id:s.id});m.remove();await loadAll();suppliersView();editSupplier(D.suppliers.find(x=>x.id===s.id))}catch(err){toast(err.message);e.target.disabled=false}};
+}
+boot();
+</script>
+<script src="/bhvac-app/dnd.js?v=1"></script>
+</body>
+</html>
