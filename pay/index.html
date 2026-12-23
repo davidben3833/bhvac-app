@@ -39,7 +39,7 @@ async function load(){
   <div class="tot" style="margin-top:12px"><span style="font-weight:700">Balance due</span><span class="big">${money(d.balance)}</span></div>
   ${paidNow?`<div class="ok">✓ Thank you! Your payment was received.</div>`:''}${d.balance<=0?'<div class="ok">✓ This invoice is paid in full. Thank you!</div>':''}</div>`;
  if(d.balance>0){
-  h+=`<div class="card"><h2>Pay with Zelle — fastest</h2><div class="zelle"><img src="${esc(d.zelle.qr)}" alt="Zelle QR code"><div class="mut">Scan with your bank app, or send to<br><b style="color:#1b2430;font-size:16px">${esc(d.zelle.email)}</b><br>(${esc(d.zelle.name)})<br><br>Put <b style="color:#1b2430">${esc(d.number)}</b> in the memo.</div></div></div>`;
+  if(d.zelle)h+=`<div class="card"><h2>Pay with Zelle — fastest</h2><div class="zelle"><img src="${esc(d.zelle.qr)}" alt="Zelle QR code"><div class="mut">Scan with your bank app, or send to<br><b style="color:#1b2430;font-size:16px">${esc(d.zelle.email)}</b><br>(${esc(d.zelle.name)})<br><br>Put <b style="color:#1b2430">${esc(d.number)}</b> in the memo.</div></div></div>`;
   h+=`<div class="card"><h2>Pay by bank transfer (ACH or wire)</h2>${d.remit?`<div class="bank">${esc(d.remit)}</div>`:`<div class="mut">Call us${d.phone?' at '+esc(d.phone):''} for our bank details.</div>`}<div class="mut" style="margin-top:8px">Include invoice <b>${esc(d.number)}</b> with your payment.</div></div>`;
   if(d.online)h+=`<div class="card"><h2>Pay online</h2><button data-m="bank">Pay ${money(d.balance)} by bank account (ACH)</button><button data-m="card" style="background:#fff;color:#1b2430;border:2px solid #1b2430">Pay by card${+d.card_fee?` (+${esc(d.card_fee_pct)}% fee)`:''}</button><div id="m"></div></div>`;
  }
