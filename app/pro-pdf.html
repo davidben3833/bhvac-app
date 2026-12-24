@@ -60,15 +60,15 @@ function proPayTxt(e){const pay=(e.pro||{}).pay||'deposit';
   return pay==='requisition'?['Requisitions: Payments are due based on monthly requisitions for work completed and equipment/materials delivered to the site, payable within 30 days of submission.']
    :pay==='completion'?['Payment in full is due upon completion of the work.']
    :[`Deposit: A ${+((e.pro||{}).deposit)||30}% deposit is required upon issuance of the Purchase Order.`,`Final Payment: The remaining balance is due within 30 days after completion of installation and final system testing${e.rebate?', and is not contingent upon the utility rebate program or any rebate disbursement':''}.`]}
-function proTerms(e,co,price){const L=co.legalName||co.name||'BHVAC',txt=((e.pro||{}).terms||'').trim()||(isSvc(e)?PRO_TERMS_SVC:PRO_TERMS_STD);let out='',ul=false;
+function proTerms(e,co,price){const L=legalName(co),txt=((e.pro||{}).terms||'').trim()||(isSvc(e)?PRO_TERMS_SVC:PRO_TERMS_STD);let out='',ul=false;
   const close=()=>{if(ul){out+='</ul>';ul=false}};
   txt.split('\n').map(x=>x.trim()).filter(Boolean).forEach(l=>{
     if(l==='{payment}'){close();out+='<ul>'+proPayTxt(e).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';return}
     l=esc(l).replace(/\{company\}/g,esc(L)).replace(/\{price\}/g,price);
     if(l.startsWith('# ')){close();out+=`<h5>${l.slice(2)}</h5>`}else if(/^[-•] /.test(l)){if(!ul){out+='<ul>';ul=true}out+=`<li>${l.slice(2)}</li>`}else{close();out+=`<p>${l}</p>`}});
   close();return `<div class="tch">Terms and Conditions</div><div class="tc">${out}</div>`}
-function proDoc(e){const c=byId('customers',e.customerId)||e.client||{},co=company(),p={...PRO_DEF,...e.pro},L=co.legalName||co.name||'BHVAC';
-  const est=(e.createdByName)||((S.techs||[]).find(t=>t.id===e.createdBy||t.userId===e.createdBy)||{}).name||(e.rebateId?'David':'')||(me&&me.name)||'';const site=p.site??c.address??'';const sp=s=>esc(s||'').replace(/\n/g,'<br>');
+function proDoc(e){const c=byId('customers',e.customerId)||e.client||{},co=company(),p={...PRO_DEF,...e.pro},L=legalName(co);
+  const est=proEst(e);const site=p.site??c.address??'';const sp=s=>esc(s||'').replace(/\n/g,'<br>');
   const two=a=>{a=String(a||'').trim();if(!a)return[];if(a.includes('\n'))return a.split('\n').map(s=>s.trim()).filter(Boolean);const i=a.indexOf(',');return i<0?[a]:[a.slice(0,i).trim(),a.slice(i+1).trim()]};const addr=two(c.address),saddr=two(site);
   const opts=e.options.map(o=>({o,c:proCalc(e,o)}));const sel=e.selected!=null&&opts[e.selected]?[opts[e.selected]]:opts;const priceTxt=sel.map(x=>money(x.c.price)).join(' / ');
   return `<div class="pdoc"><div class="lh"><div>${INV_LOGO}</div><div class="r">${esc(co.website||'www.bhvac.com')}<br>Phone: ${esc(co.phone||'')}</div></div>
@@ -107,7 +107,7 @@ function proDoc(e){const c=byId('customers',e.customerId)||e.client||{},co=compa
       ${rows.length?`<div style="font-weight:700;margin:4px 0 3px">Summary of work</div><table style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:14px"><tr style="background:#f2f2f2"><th style="text-align:left;padding:3px 5px">Work</th><th style="text-align:center;padding:3px 5px">Qty</th><th style="text-align:right;padding:3px 5px">Amount</th></tr>${rows.map(([k,v])=>`<tr><td style="padding:2px 5px;border-bottom:1px solid #eee">${esc(k)}</td><td style="padding:2px 5px;border-bottom:1px solid #eee;text-align:center">${v.n}</td><td style="padding:2px 5px;border-bottom:1px solid #eee;text-align:right">${v.t>0?money(v.t):'Not included'}</td></tr>`).join('')}
         ${cc.tax>0?`<tr><td style="padding:2px 5px">Sales tax</td><td></td><td style="padding:2px 5px;text-align:right">${money(cc.tax*f)}</td></tr>`:''}<tr><td style="padding:3px 5px;font-weight:700">Total</td><td></td><td style="padding:3px 5px;text-align:right;font-weight:700">${money(cc.price)}</td></tr></table>`:''}`+IU.map(card).join('')})()}</div>`}
 const isSvc=e=>{const m=/^([A-Z])-\d{2}-/.exec((e&&e.number)||'');return (m?m[1]:(e&&e.jobType))==='S'};
-function proFooter(co){return{a:'Contractor’s Initials ____ Purchaser’s Initials _____',b:'© All rights reserved to '+String(co.legalName||co.name||'BHVAC').toUpperCase()+' '+String(co.address||'').replace(/\n/g,', ').toUpperCase()}}
+function proFooter(co){return{a:'Contractor’s Initials ____ Purchaser’s Initials _____',b:'© All rights reserved to '+String(legalName(co)).toUpperCase()+' '+String(co.address||'').replace(/\n/g,', ').toUpperCase()}}
 let PDF_Q=.92;
 let PDF_S=2;
 const PDF_LITE=()=>({image:{type:'jpeg',quality:PDF_Q},html2canvas:{scale:PDF_S,backgroundColor:'#ffffff',useCORS:true,scrollX:0,scrollY:0}});
@@ -124,6 +124,12 @@ const INV_LOGO=`<svg style="height:52px;width:auto;display:block" role="img" ari
 function loadJs(src){return new Promise((res,rej)=>{if([...document.scripts].some(x=>x.src===src))return res();const x=document.createElement('script');x.src=src;x.onload=res;x.onerror=()=>rej(new Error('load'));document.head.appendChild(x)})}
 let S={settings:[],customers:[]},me=null;
 const company=()=>S.settings.find(x=>x.id==='company')||{};
+// Legal company name for proposals and contracts (footer, terms, signature). Settings > Legal company name overrides it; the bare brand "BHVAC" is not a legal name.
+const LEGAL_NAME='B Cooling and Heating LLC';
+const legalName=co=>{const n=String((co&&co.legalName)||'').trim();return !n||/^b[\s-]*hvac$/i.test(n)?LEGAL_NAME:n};
+// Estimator printed on the proposal: the name typed on the proposal, otherwise whoever created it.
+const proEstDef=e=>e.createdByName||((S.techs||[]).find(t=>t.id===e.createdBy||t.userId===e.createdBy)||{}).name||(e.rebateId?'David':'')||(me&&me.name)||'';
+const proEst=e=>String((e.pro||{}).estimator||'').trim()||proEstDef(e);
 const byId=(c,id)=>id?(S[c]||[]).find(x=>x.id===id):null;
 const st=t=>{document.getElementById('st').textContent=t};
 (async()=>{try{
