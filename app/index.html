@@ -3135,33 +3135,33 @@ function vEst(){const t=today();loadOpens();if(UI.estMo==null)UI.estMo='recent';
   const list=myEsts().filter(e=>(UI.estSt==='All'?e.status!=='Void':e.status===UI.estSt)&&(UI.estMo==='All'||(UI.estMo==='recent'?(e.date||'')>=cut:UI.estMo==='old'?(e.date||'')<cut:(e.date||'').startsWith(UI.estMo)))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const mcs=(S.agreements||[]).filter(a=>a.mc&&(UI.estSt==='All'?['Draft','Sent','Declined'].includes(a.status):(UI.estSt==='Approved'?a.status==='Active':a.status===UI.estSt))).sort((a,b)=>(b.date||b.start||'').localeCompare(a.date||a.start||''));
   const mcRows=mcs.length?`<div class="card" style="padding:0;overflow-x:auto;margin-bottom:12px"><table><tr><th>Contract #</th><th>Customer</th><th>Maintenance contract</th><th>Tier</th><th>Start</th><th>Status</th><th class="r">Value / yr</th></tr>${mcs.map(a=>`<tr class="click" onclick="openAgr('${a.id}')"><td><b>${esc(a.number)}</b> <span class="badge">Contract</span></td><td>${esc(custName(a.customerId))}</td><td>${esc(a.name||'')}</td><td>${esc(String(a.mc.tier||2))}</td><td>${fdate(a.start)}</td><td>${badge(a.status==='Active'?'Approved':a.status)}${agrTag(a)}</td><td class="r">${money(a.price)}</td></tr>`).join('')}</table></div>`:'';
-  return `<div class="top"><h1>Proposals</h1><button class="pri" onclick="openEst()">+ New Proposal</button><label class="btn" style="cursor:pointer" title="Drawings, scope, supplier quotes or photos. You can also drop files on this page">⬆ Build from files<input type="file" multiple hidden accept="${BF_ACC}" onchange="bfPick(this.files);this.value=''"></label></div>
+  return `<div class="top"><h1>Proposals</h1><button class="pri" onclick="openEst()">+ New Proposal</button></div>
   <div class="filters"><select onchange="UI.estMo=this.value;render()"><option value="recent" ${UI.estMo==='recent'?'selected':''}>Last 30 days</option><option value="old" ${UI.estMo==='old'?'selected':''}>Older than 30 days</option>${mos.map(m=>`<option value="${m}" ${UI.estMo===m?'selected':''}>${moName(m)}</option>`).join('')}<option value="All" ${UI.estMo==='All'?'selected':''}>All months</option></select><select onchange="UI.estSt=this.value;render()">${opts(['All','Draft','Sent','Approved','Declined','Void'],UI.estSt)}</select></div>
   ${mcRows}
   <div class="card" style="padding:0;overflow-x:auto">${list.length?`<table><tr><th>Proposal #</th><th>Customer</th><th>Title</th><th>Options</th><th>Date</th><th>Follow-up</th><th>Status</th><th class="r">Value</th></tr>
   ${list.map(e=>`<tr class="click" onclick="openEst('${e.id}')"><td><b>${esc(e.number)}</b>${e.byTech?` <span class="badge" title="Requested by ${esc(e.techName||'tech')}">Tech</span>`:''}</td><td>${esc(custName(e.customerId))}</td><td>${esc(e.title)}</td><td>${(e.options||[]).length}</td><td>${fdate(e.date)}</td><td>${e.status==='Sent'&&e.followUp?(e.followUp<=t?`<b style="color:var(--bad)">${fdate(e.followUp)}</b>`:fdate(e.followUp)):'—'}</td><td class="nowrap">${badge(e.status)}${e.status==='Sent'?estTrackTag(e):''}${estBillTag(e)}</td><td class="r">${money(estValue(e))}</td></tr>`).join('')}</table>`:'<div class="empty">No estimates</div>'}</div>`}
-/* ===== Build from files: pick or drop drawings, scopes, supplier quotes or photos on the Proposals list → the AI reads them and opens a filled draft =====
+/* ===== Build from files: inside a new proposal, add drawings, scopes, supplier quotes or photos → the AI reads them and fills in that proposal =====
    Files are opened here in the browser and sent to the AI a few pages at a time (function proposal-files). Nothing is saved until the person saves the proposal,
    except the originals, which go to private storage (estimate-files/<proposal id>/source/) so they stay with the proposal. */
 const BF_ACC='.pdf,.docx,.xlsx,.csv,.txt,.eml,image/*',BF_PAGES=60,BF_KEEP=20*1024*1024;
 let BF=null;
 const bfErr=async error=>{let j={};try{j=await error.context.json()}catch(_){}const e=new Error(j.error||error.message);e.retry=j.retry;return e};
 function bfPick(files){if(deny('estimates'))return;const L=[...files];if(!L.length)return;if(!sb)return toast('Sign in to build from files');
-  if(!BF||BF.busy||!$('#ov2').classList.contains('show')||!el('bf_list'))BF={files:[],note:''};
+  if(!edit||edit.col!=='estimates'||!el('bf_box')||BF&&BF.busy)return;if(!BF)BF={files:[],note:'',id:edit.obj.id};else bfKeep();
   L.forEach(f=>{if(!BF.files.some(x=>x.file.name===f.name&&x.file.size===f.size))BF.files.push({file:f,st:''})});bfDraw()}
 const bfSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
-function bfDraw(){const b=BF.busy;let d=null;try{d=JSON.parse(lsGet('estDraft')||'null')}catch(_){}
-  $('#modal2').innerHTML=`<h2>Build a proposal from files <button class="sm" onclick="bfClose()">✕</button></h2>
-  <div class="small mut" style="margin-bottom:8px">Drawings, scope of work, supplier quotes, photos, emails. The AI reads them and fills in a draft for you to check. Supplier prices found in a quote go in as your cost; you set the rest.</div>
-  ${d&&d.obj&&!b?`<div class="box small" style="margin-bottom:8px">You have an unsaved proposal from ${fdt(d.at)}. Save it first, or it may be replaced. <a href="#" onclick="bfClose();openEst();return false">Open it</a></div>`:''}
-  <div id="bf_list">${BF.files.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(x.file.name)}</b> <span class="small mut">${bfSize(x.file.size)}</span><div class="small" id="bf_s${i}" style="color:${x.bad?'var(--bad)':'var(--mut)'}">${esc(x.st)}</div></div>${b?'':`<button class="sm" aria-label="Remove ${esc(x.file.name)}" onclick="bfKeep();BF.files.splice(${i},1);bfDraw()">✕</button>`}</div>`).join('')||'<div class="empty">No files yet</div>'}</div>
-  ${b?'':`<div style="margin:10px 0"><label class="btn sm" style="cursor:pointer">+ Add files<input type="file" multiple hidden accept="${BF_ACC}" onchange="bfKeep();bfPick(this.files)"></label></div>`}
-  <label for="bf_note">Anything the AI should know? <span class="mut small">(optional)</span></label><textarea id="bf_note" rows="3" style="width:100%" ${b?'disabled':''} placeholder="e.g. HVAC only, no ductwork. Client is the general contractor. Use the Daikin quote.">${esc(BF.note)}</textarea>
-  <div class="small" id="bf_msg" role="status" style="margin-top:8px;min-height:18px;${BF.err?'color:var(--bad)':''}">${esc(BF.err||BF.msg||'')}</div>
-  <div class="mfoot"><span class="sp"></span><button onclick="bfClose()">Cancel</button><button class="pri" ${b||!BF.files.length?'disabled':''} onclick="bfRun()">${b?'Working…':'Build proposal'}</button></div>`;
-  $('#ov2').classList.add('show')}
-function bfKeep(){BF.note=v('bf_note');BF.err=''}
-function bfClose(){if(BF)BF.stop=1;BF=null;closeM2()}
+function bfDraw(){const x=el('bf_box');if(x)x.innerHTML=bfPanel()}
+function bfPanel(){const b=BF&&BF.busy,add=t=>`<label class="btn sm" style="cursor:pointer">${t}<input type="file" multiple hidden accept="${BF_ACC}" onchange="bfPick(this.files);this.value=''"></label>`;
+  if(BF&&!b&&el('bf_note'))BF.note=v('bf_note');
+  return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Build from files</b><span class="small mut" style="flex:1;min-width:200px">Drawings, scope of work, supplier quotes, photos, emails. The AI reads them and fills in this proposal for you to check.</span>${BF?'':add('Add files')}</div>${!BF?'':`
+  <div id="bf_list" style="margin-top:6px">${BF.files.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(x.file.name)}</b> <span class="small mut">${bfSize(x.file.size)}</span><div class="small" id="bf_s${i}" style="color:${x.bad?'var(--bad)':'var(--mut)'}">${esc(x.st)}</div></div>${b?'':`<button class="sm" type="button" aria-label="Remove ${esc(x.file.name)}" onclick="bfKeep();BF.files.splice(${i},1);if(!BF.files.length)BF=null;bfDraw()">✕</button>`}</div>`).join('')}</div>
+  <label for="bf_note" style="margin-top:10px">Anything the AI should know? <span class="mut small">(optional)</span></label><textarea id="bf_note" rows="2" style="width:100%" ${b?'disabled':''} placeholder="e.g. HVAC only, no ductwork. Client is the general contractor. Use the Daikin quote.">${esc(BF.note)}</textarea>
+  <div class="small" id="bf_msg" role="status" style="margin-top:6px;${BF.err?'color:var(--bad)':''}">${esc(BF.err||BF.msg||'')}</div>
+  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${b?'':add('+ Add files')}<button class="sm" type="button" onclick="bfClose()">Cancel</button><button class="sm pri" type="button" ${b?'disabled':''} onclick="bfRun()">${b?'Working…':'Fill in the proposal'}</button></div>`}`}
+// Is there already work on this proposal that filling it from files would replace?
+const bfHas=e=>!!(String(e.pro.scope||'').trim()||(e.pro.units||[]).length||e.options.length>1||e.options.some(o=>(o.lines||[]).some(l=>String(l.desc||'').trim())));
+function bfKeep(){if(el('bf_note'))BF.note=v('bf_note');BF.err=''}
+function bfClose(){if(BF)BF.stop=1;BF=null;bfDraw()}
 function bfSay(job,i,t,bad){const x=job.files[i];x.st=t;x.bad=!!bad;const d=BF===job&&el('bf_s'+i);if(d){d.textContent=t;d.style.color=bad?'var(--bad)':'var(--mut)'}}
 function bfMsg(job,t){job.msg=t;const d=BF===job&&el('bf_msg');if(d)d.textContent=t}
 /* ---- opening the files ---- */
@@ -3213,7 +3213,8 @@ async function bfReadFile(job,i){const x=job.files[i],f=x.file,run=[];let batch=
   if(batch.length)send();await Promise.all(run);
   if(!done){job.unread=job.unread.filter(u=>!u.startsWith(f.name));throw new Error(why||'Nothing could be read')}
   const n=x.pages?` ${done} page${done>1?'s':''}`:'';bfSay(job,i,lost?`Read${n||' part of it'}, but ${lost} could not be read: ${why}`:'✓ Read'+n,lost)}
-async function bfRun(){bfKeep();if(!BF.files.length)return;const job=BF;Object.assign(job,{busy:1,findings:[],unread:[],text:'',msg:'Reading the files. This can take a few minutes for a big drawing set; keep this page open.'});bfDraw();
+async function bfRun(){if(!BF||BF.busy||!BF.files.length)return;bfKeep();syncEst();if(!edit.obj.pro)return;const job=BF;job.replace=0;if(bfHas(edit.obj)){if(!confirm('Replace the items, scope and units already on this proposal with what is in the files?'))return;job.replace=1}
+  Object.assign(job,{busy:1,findings:[],unread:[],text:'',msg:'Reading the files. This can take a few minutes for a big drawing set; keep this proposal open.'});bfDraw();
   try{for(let i=0;i<job.files.length;i++){if(job.stop)return;try{await bfReadFile(job,i)}catch(e){if(job.stop)return;bfSay(job,i,e.message||String(e),1);job.unread.push(job.files[i].file.name+': not read. '+(e.message||e))}}
     if(job.stop)return;if(!job.findings.length)throw new Error('None of the files could be read. See the reason next to each one');
     bfMsg(job,'Writing the proposal…');job.findings.sort((a,b)=>a.i-b.i||a.at-b.at);
@@ -3228,11 +3229,22 @@ const bfPrinted=(text,n)=>{const[a,b]=(+n).toFixed(2).split('.');return[a.replac
 async function bfOpen(job,d){try{await loadPrices()}catch(_){}const found=bfClient(d.client||{}),L=d.job_type,c=d.client||{};
   const lines=(d.lines||[]).map(l=>{const has=l.cost!=null&&+l.cost>0;return{desc:l.desc,model:l.model||'',supplier:l.supplier||'',qty:l.qty||1,cost:has?+l.cost:'',kind:l.kind,
     src:(has?(bfPrinted(job.text,l.cost)?'Supplier price from ':'⚠ Check this price against '):'From ')+(l.source||'the files')}});
-  const big=job.files.filter(x=>x.file.size>BF_KEEP),id=uid(),check=[...job.unread,...(d.check||[]),...(big.length?['Too big to keep with the proposal (over 20 MB): '+big.map(x=>x.file.name).join(', ')]:[])];
-  const pre={id,jobType:L,number:proNum(L),customerId:found?found.id:'',title:d.title||'',emailTo:found&&found.email?'':c.email||'',...(L==='B'?{rebate:'Yes'}:{}),options:[{name:'Option 1',desc:'',items:[],lines}],
-    pro:{...PRO_DEF,jobdesc:[d.summary,job.note].filter(Boolean).join('\n\n'),site:d.site||(found&&found.address)||'',drawings:d.drawings||'',dated:d.dated||'',scope:(d.scope||[]).join('\n'),exclusions:((d.exclusions||[]).length?d.exclusions:L==='S'?PRO_EXCL_SVC:PRO_EXCL).join('\n'),pay:PRO_PAY[d.pay]?d.pay:'deposit',
-      units:(d.units||[]).filter(u=>u.make||u.model||u.tag||u.type).map(u=>({id:uid(),...u,photos:[]})),check,files:[],...(!found&&(c.company||c.name)?{newClient:c}:{})}};
-  autoPrice(pre);BFP[id]=job.files.map(x=>x.file).filter(f=>f.size<=BF_KEEP);BF=null;closeM2();openEst(null,pre,1);
+  const big=job.files.filter(x=>x.file.size>BF_KEEP),id=job.id,check=[...job.unread,...(d.check||[]),...(big.length?['Too big to keep with the proposal (over 20 MB): '+big.map(x=>x.file.name).join(', ')]:[])];
+  if(job.stop||!edit||!edit.obj||edit.obj.id!==job.id||!edit.obj.pro)return;syncEst();
+  // Fill in the open proposal. Whatever the person already typed or picked stays; the files fill the rest.
+  const e=edit.obj,p=e.pro,o0=JSON.parse(edit.orig),add=!job.replace&&bfHas(e),T=x=>String(x||'').trim(),svc=()=>isSvc(e);
+  if(e.jobType===o0.jobType&&T(e.number)===T(o0.number)&&e.jobType!==L){e.jobType=L;e.number=proNum(L)}
+  if(!e.customerId&&found)e.customerId=found.id;const cust=byId('customers',e.customerId);if(!T(e.title))e.title=d.title||'';if(!T(e.emailTo)&&!(cust&&cust.email))e.emailTo=c.email||'';if(L==='B')e.rebate='Yes';
+  const units=(d.units||[]).filter(u=>u.make||u.model||u.tag||u.type).map(u=>({id:uid(),...u,photos:[]}));
+  if(add){const k=(p.units||[]).length;e.options[0].lines=[...(e.options[0].lines||[]),...lines.map(l=>l.unit!=null?{...l,unit:+l.unit+k}:l)];p.units=[...(p.units||[]),...units];p.scope=[T(p.scope),...(d.scope||[])].filter(Boolean).join('\n')}
+  else{e.options=[{name:'Option 1',desc:'',items:[],lines}];e.selected=null;p.units=units;p.scope=(d.scope||[]).join('\n')}
+  p.jobdesc=[T(p.jobdesc),d.summary,job.note].filter(Boolean).join('\n\n');
+  if(d.site&&(!T(p.site)||T(p.site)===T((cust||{}).address))){p.site=d.site;p.taxSite=''}
+  if(!T(p.drawings))p.drawings=d.drawings||'';if(!T(p.dated))p.dated=d.dated||'';
+  const ex=T(p.exclusions);if(!ex||ex===PRO_EXCL.join('\n')||ex===PRO_EXCL_SVC.join('\n'))p.exclusions=((d.exclusions||[]).length?d.exclusions:svc()?PRO_EXCL_SVC:PRO_EXCL).join('\n');
+  if((p.pay||'deposit')==='deposit')p.pay=PRO_PAY[d.pay]?d.pay:svc()?'completion':'deposit';
+  p.check=check;if(!e.customerId&&(c.company||c.name))p.newClient=c;else delete p.newClient;
+  autoPrice(e);BFP[id]=[...(BFP[id]||[]),...job.files.map(x=>x.file).filter(f=>f.size<=BF_KEEP)];BF=null;drawEst();
   PROAI={obj:edit.obj,ref:id,ask:'Built from files: '+job.files.map(x=>x.file.name).join(', ')+(job.note?'. '+job.note:''),ai:{scope:d.scope||[],exclusions:d.exclusions||[],lines:lines.map(x=>({desc:x.desc,qty:x.qty,kind:x.kind}))}};
   toast('Draft ready. Check it, set the prices, then Save')}
 // The original files are uploaded when the proposal is first saved, so a draft that is thrown away leaves nothing behind
@@ -3261,7 +3273,7 @@ function estBillTag(e){if(e.status!=='Approved')return'';const b=estBill(e);
 // "own proposals only" roles (perm own_only, e.g. Sales PM): lists show only the proposals they created
 const ownOnly=()=>!!sb&&!isAdmin()&&((me&&me.perms)||[]).includes('own_only');
 const myEsts=()=>ownOnly()?S.estimates.filter(e=>e.rebateId||(e.createdBy&&e.createdBy===me.id)||(!e.createdBy&&e.createdByName&&e.createdByName===me.name)):S.estimates;
-function openEst(id,pre,fresh){
+function openEst(id,pre,fresh){if(BF){BF.stop=1;BF=null}
   let e=id?JSON.parse(JSON.stringify(byId('estimates',id))):{id:uid(),number:proNum(pre&&pre.rebate?'B':'R'),jobType:pre&&pre.rebate?'B':'R',status:'Draft',date:today(),options:[{name:'Option 1',desc:'',items:[],lines:[]}],selected:null,createdBy:me&&me.id,createdByName:me&&me.name,pro:(pre&&pre.byTech)?null:{...PRO_DEF,scope:'',exclusions:PRO_EXCL.join('\n'),pay:'deposit'},...(pre||{})};
   if(!e.options){e.options=[{name:'Option 1',desc:'',items:e.items||[]}]}
   if(!id&&isSvc(e))svcDefaults(e);
@@ -3340,6 +3352,7 @@ async function proTaxLookup(){const e=edit.obj;if(!e||!e.pro)return;const s=Stri
   else{e.pro.taxJur='';if(j2)j2.textContent='· '+((r&&r.error)||'couldn’t find that address — type the rate')}}
 function drawEst(){const e=edit.obj,isNew=!byId('estimates',e.id);
   modal(`<h2>${isNew?'New Proposal':'Proposal '+esc(e.number)} ${!isNew?badge(e.status):''}<button class="sm" onclick="estClose()">✕</button></h2>${sigBanner(e,'estimates')}
+  ${isNew&&e.pro?`<div class="box" id="bf_box" style="margin-bottom:12px">${bfPanel()}</div>`:''}
   ${e.byTech?`<div class="treq pending" style="margin-bottom:10px"><b>Requested by ${esc(e.techName||'technician')}</b> from job <a href="#" onclick="${e.jobId&&byId('jobs',e.jobId)?`openJob('${e.jobId}')`:''};return false">#${esc(e.jobNumber||'')}</a> · Urgency: <b>${esc(e.urgency||'Normal')}</b>${e.techHours?` · ${esc(e.techHours)} hrs labor`:''}
     ${e.techNotes?`<div style="margin-top:4px">“${esc(e.techNotes)}”</div>`:''}<div class="small mut" style="margin-top:4px">Prices were filled from the price book — review them, then email it. It goes out from service@bhvac.com. The tech never sees prices.</div></div>`:''}
   <div class="fg"><div class="span2"><label>Customer * <button class="sm" type="button" style="margin-left:6px" onclick="syncEst();openCust(null,{},'est')">＋ New customer</button><button class="sm" type="button" style="margin-left:4px" onclick="syncEst();estMail()">From email</button></label><select id="f_customerId" onchange="estCust()">${custOpts(e.customerId)}</select></div>
@@ -4208,7 +4221,7 @@ async function delVeh(id){if(!confirm('Delete this vehicle? Past mileage stays o
 
 /* ================= MODAL ================= */
 function modal(h){$('#modal').innerHTML=h;$('#ov').classList.add('show');$('#ov').scrollTop=0;hydratePhotos();addrAutoAll();const t=document.querySelector('#modal .thr');if(t)t.scrollTop=t.scrollHeight}
-function closeM(){$('#ov').classList.remove('show');$('#modal').innerHTML='';if(window.__back&&edit&&edit.col==='estimates'){const b=window.__back;window.__back='';setTimeout(()=>{location.href=b},0)}}
+function closeM(){if(BF){BF.stop=1;BF=null}$('#ov').classList.remove('show');$('#modal').innerHTML='';if(window.__back&&edit&&edit.col==='estimates'){const b=window.__back;window.__back='';setTimeout(()=>{location.href=b},0)}}
 $('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closeM()});
 $('#ov2').addEventListener('mousedown',e=>{if(e.target.id==='ov2')closeM2()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#ov2').classList.contains('show'))closeM2();else closeM()}});
