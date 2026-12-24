@@ -1473,6 +1473,7 @@ async function save(col,obj){
   else if(db){try{await db.collection(col).doc(obj.id).set(obj)}catch(e){toast(e.code==='quota_exceeded'?'Storage full — delete old records':e.code==='invalid_argument'?'You have view-only access':'Save failed — try again');throw e}}
   else{const a=S[col],i=a.findIndex(x=>x.id===obj.id);if(i>=0)a[i]=obj;else a.push(obj);lsSet(col,JSON.stringify(a));render()}
   if(['jobs','invoices','estimates'].includes(col))autoText(col,prev,obj);
+  if(col==='estimates'&&BFP[obj.id])bfStore(obj.id);
 }
 async function remove(col,id){
   if(sb&&col==='jobs'){if(S.invoices.some(i=>i.jobId===id)){toast('This job has an invoice — delete or void the invoice first');return}
@@ -2918,7 +2919,7 @@ async function unitToEquip(i){unitKeepText();const e=edit.obj,u=e.pro.units[i];c
 const unitLine=u=>[u.tag&&u.tag+':',[u.make,u.model].filter(Boolean).join(' '),u.capacity,u.type,u.serial&&'S/N '+u.serial,u.mounting].filter(Boolean).join(', ').replace(':,',':');
 
 function proSection(){const e=edit.obj,p={...PRO_DEF,...e.pro},c=byId('customers',e.customerId)||{};
-  return `<div id="pp_units"></div><div class="sec">Build this job <span class="mut small" style="font-weight:400">— describe it and the assistant adds the items, scope and exclusions (needs the AI key). Or use “+ Job template” under the items.</span></div>
+  return `${bfBox(e)}<div id="pp_units"></div><div class="sec">Build this job <span class="mut small" style="font-weight:400">— describe it and the assistant adds the items, scope and exclusions (needs the AI key). Or use “+ Job template” under the items.</span></div>
   <textarea id="pp_jobdesc" rows="5" style="width:100%;resize:vertical" placeholder="Write anything — what the job is, what to include or leave out, install only, special notes… The assistant follows what you write.">${esc(e.pro.jobdesc||'')}</textarea><div style="margin-top:6px"><button class="sm pri" onclick="proAI(this)" style="white-space:nowrap">AI build proposal</button></div>
   <div class="sec">Pricing</div>
   <div class="fg"><div><label>Markup % (each item can override)</label><input id="pp_markup" value="${esc(p.markup)}"></div><div><label>Sales tax % ${isSvc(e)?'(service — parts & labor taxable)':'(equipment & materials)'} <span id="ppTaxJur" class="mut small">${e.pro.taxJur?'· '+esc(e.pro.taxJur):''}</span></label><div style="display:flex;gap:6px"><input id="pp_tax" value="${esc(p.tax)}" oninput="edit.obj.pro.taxJur='';el('ppTaxJur').textContent='· typed in'"><button class="sm" type="button" title="Look up the rate for the job site" onclick="proSync();edit.obj.pro.taxSite='';proTaxLookup()" style="white-space:nowrap">By site</button></div></div>${isSvc(e)?'<div><label>Rounding</label><div class="small mut" style="padding-top:8px">None on service — exact price + exact tax</div></div>':`<div><label>Round up to nearest $</label><input id="pp_roundTo" value="${esc(p.roundTo)}"></div>`}</div>
@@ -3055,7 +3056,7 @@ async function proPdf(){proSync();syncEst();proFinish(edit.obj);toast('Preparing
   try{const{w}=await proPdfDoc(edit.obj);await w.save();toast('PDF downloaded')}catch(err){toast('PDF failed — use Print → Save as PDF')}}
 let PREV_URL=null;
 const IS_MOB=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-async function pdfPages(blob,b){if(!window.pdfjsLib){await loadJs('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'}
+async function pdfPages(blob,b){await pdfLib();
   const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;b.style.cssText='height:78vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#525659;border-radius:8px;padding:8px';b.innerHTML='';const W=Math.max(300,b.clientWidth-16);
   for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(3,W/v1.width*(window.devicePixelRatio||2))}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.cssText='width:100%;height:auto;display:block;margin:0 auto 8px;background:#fff';await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;b.appendChild(c)}}
 function showPdf(blob,b){if(IS_MOB())return pdfPages(blob,b);if(PREV_URL)URL.revokeObjectURL(PREV_URL);PREV_URL=URL.createObjectURL(blob);b.innerHTML=`<iframe src="${PREV_URL}#view=FitH" style="width:100%;height:100%;border:0;border-radius:8px;background:#fff"></iframe>`}
@@ -3127,11 +3128,118 @@ function vEst(){const t=today();loadOpens();if(UI.estMo==null)UI.estMo='recent';
   const list=myEsts().filter(e=>(UI.estSt==='All'?e.status!=='Void':e.status===UI.estSt)&&(UI.estMo==='All'||(UI.estMo==='recent'?(e.date||'')>=cut:UI.estMo==='old'?(e.date||'')<cut:(e.date||'').startsWith(UI.estMo)))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const mcs=(S.agreements||[]).filter(a=>a.mc&&(UI.estSt==='All'?['Draft','Sent','Declined'].includes(a.status):(UI.estSt==='Approved'?a.status==='Active':a.status===UI.estSt))).sort((a,b)=>(b.date||b.start||'').localeCompare(a.date||a.start||''));
   const mcRows=mcs.length?`<div class="card" style="padding:0;overflow-x:auto;margin-bottom:12px"><table><tr><th>Contract #</th><th>Customer</th><th>Maintenance contract</th><th>Tier</th><th>Start</th><th>Status</th><th class="r">Value / yr</th></tr>${mcs.map(a=>`<tr class="click" onclick="openAgr('${a.id}')"><td><b>${esc(a.number)}</b> <span class="badge">Contract</span></td><td>${esc(custName(a.customerId))}</td><td>${esc(a.name||'')}</td><td>${esc(String(a.mc.tier||2))}</td><td>${fdate(a.start)}</td><td>${badge(a.status==='Active'?'Approved':a.status)}${agrTag(a)}</td><td class="r">${money(a.price)}</td></tr>`).join('')}</table></div>`:'';
-  return `<div class="top"><h1>Proposals</h1><button class="pri" onclick="openEst()">+ New Proposal</button></div>
+  return `<div class="top"><h1>Proposals</h1><button class="pri" onclick="openEst()">+ New Proposal</button><label class="btn" style="cursor:pointer" title="Drawings, scope, supplier quotes or photos. You can also drop files on this page">⬆ Build from files<input type="file" multiple hidden accept="${BF_ACC}" onchange="bfPick(this.files);this.value=''"></label></div>
   <div class="filters"><select onchange="UI.estMo=this.value;render()"><option value="recent" ${UI.estMo==='recent'?'selected':''}>Last 30 days</option><option value="old" ${UI.estMo==='old'?'selected':''}>Older than 30 days</option>${mos.map(m=>`<option value="${m}" ${UI.estMo===m?'selected':''}>${moName(m)}</option>`).join('')}<option value="All" ${UI.estMo==='All'?'selected':''}>All months</option></select><select onchange="UI.estSt=this.value;render()">${opts(['All','Draft','Sent','Approved','Declined','Void'],UI.estSt)}</select></div>
   ${mcRows}
   <div class="card" style="padding:0;overflow-x:auto">${list.length?`<table><tr><th>Proposal #</th><th>Customer</th><th>Title</th><th>Options</th><th>Date</th><th>Follow-up</th><th>Status</th><th class="r">Value</th></tr>
   ${list.map(e=>`<tr class="click" onclick="openEst('${e.id}')"><td><b>${esc(e.number)}</b>${e.byTech?` <span class="badge" title="Requested by ${esc(e.techName||'tech')}">Tech</span>`:''}</td><td>${esc(custName(e.customerId))}</td><td>${esc(e.title)}</td><td>${(e.options||[]).length}</td><td>${fdate(e.date)}</td><td>${e.status==='Sent'&&e.followUp?(e.followUp<=t?`<b style="color:var(--bad)">${fdate(e.followUp)}</b>`:fdate(e.followUp)):'—'}</td><td class="nowrap">${badge(e.status)}${e.status==='Sent'?estTrackTag(e):''}${estBillTag(e)}</td><td class="r">${money(estValue(e))}</td></tr>`).join('')}</table>`:'<div class="empty">No estimates</div>'}</div>`}
+/* ===== Build from files: pick or drop drawings, scopes, supplier quotes or photos on the Proposals list → the AI reads them and opens a filled draft =====
+   Files are opened here in the browser and sent to the AI a few pages at a time (function proposal-files). Nothing is saved until the person saves the proposal,
+   except the originals, which go to private storage (estimate-files/<proposal id>/source/) so they stay with the proposal. */
+const BF_ACC='.pdf,.docx,.xlsx,.csv,.txt,.eml,image/*',BF_PAGES=60,BF_KEEP=20*1024*1024;
+let BF=null;
+const bfErr=async error=>{let j={};try{j=await error.context.json()}catch(_){}const e=new Error(j.error||error.message);e.retry=j.retry;return e};
+function bfPick(files){if(deny('estimates'))return;const L=[...files];if(!L.length)return;if(!sb)return toast('Sign in to build from files');
+  if(!BF||BF.busy||!$('#ov2').classList.contains('show')||!el('bf_list'))BF={files:[],note:''};
+  L.forEach(f=>{if(!BF.files.some(x=>x.file.name===f.name&&x.file.size===f.size))BF.files.push({file:f,st:''})});bfDraw()}
+const bfSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function bfDraw(){const b=BF.busy;let d=null;try{d=JSON.parse(lsGet('estDraft')||'null')}catch(_){}
+  $('#modal2').innerHTML=`<h2>Build a proposal from files <button class="sm" onclick="bfClose()">✕</button></h2>
+  <div class="small mut" style="margin-bottom:8px">Drawings, scope of work, supplier quotes, photos, emails. The AI reads them and fills in a draft for you to check. Supplier prices found in a quote go in as your cost; you set the rest.</div>
+  ${d&&d.obj&&!b?`<div class="box small" style="margin-bottom:8px">You have an unsaved proposal from ${fdt(d.at)}. Save it first, or it may be replaced. <a href="#" onclick="bfClose();openEst();return false">Open it</a></div>`:''}
+  <div id="bf_list">${BF.files.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(x.file.name)}</b> <span class="small mut">${bfSize(x.file.size)}</span><div class="small" id="bf_s${i}" style="color:${x.bad?'var(--bad)':'var(--mut)'}">${esc(x.st)}</div></div>${b?'':`<button class="sm" aria-label="Remove ${esc(x.file.name)}" onclick="bfKeep();BF.files.splice(${i},1);bfDraw()">✕</button>`}</div>`).join('')||'<div class="empty">No files yet</div>'}</div>
+  ${b?'':`<div style="margin:10px 0"><label class="btn sm" style="cursor:pointer">+ Add files<input type="file" multiple hidden accept="${BF_ACC}" onchange="bfKeep();bfPick(this.files)"></label></div>`}
+  <label for="bf_note">Anything the AI should know? <span class="mut small">(optional)</span></label><textarea id="bf_note" rows="3" style="width:100%" ${b?'disabled':''} placeholder="e.g. HVAC only, no ductwork. Client is the general contractor. Use the Daikin quote.">${esc(BF.note)}</textarea>
+  <div class="small" id="bf_msg" role="status" style="margin-top:8px;min-height:18px;${BF.err?'color:var(--bad)':''}">${esc(BF.err||BF.msg||'')}</div>
+  <div class="mfoot"><span class="sp"></span><button onclick="bfClose()">Cancel</button><button class="pri" ${b||!BF.files.length?'disabled':''} onclick="bfRun()">${b?'Working…':'Build proposal'}</button></div>`;
+  $('#ov2').classList.add('show')}
+function bfKeep(){BF.note=v('bf_note');BF.err=''}
+function bfClose(){if(BF)BF.stop=1;BF=null;closeM2()}
+function bfSay(job,i,t,bad){const x=job.files[i];x.st=t;x.bad=!!bad;const d=BF===job&&el('bf_s'+i);if(d){d.textContent=t;d.style.color=bad?'var(--bad)':'var(--mut)'}}
+function bfMsg(job,t){job.msg=t;const d=BF===job&&el('bf_msg');if(d)d.textContent=t}
+/* ---- opening the files ---- */
+async function pdfLib(){if(!window.pdfjsLib){await loadJs('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'}return pdfjsLib}
+const bfJpeg=async c=>{const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));if(!b)throw new Error('Could not read this picture');return{media_type:'image/jpeg',data:await b64(b)}};
+async function bfImage(f){const u=URL.createObjectURL(f);try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error('This browser can’t open this picture. Save it as JPG and add it again'));im.src=u});
+  const r=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*r);c.height=Math.round(im.naturalHeight*r);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return await bfJpeg(c)}finally{URL.revokeObjectURL(u)}}
+// Word and Excel files are zip files: read just the parts we need, with the browser's own unzip
+async function bfZip(f){const b=new Uint8Array(await f.arrayBuffer()),d=new DataView(b.buffer);let e=b.length-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('This file is damaged or has a password');
+  const out={};let p=d.getUint32(e+16,true);for(let n=d.getUint16(e+10,true);n>0;n--){const nl=d.getUint16(p+28,true);out[new TextDecoder().decode(b.subarray(p+46,p+46+nl))]={m:d.getUint16(p+10,true),s:d.getUint32(p+20,true),o:d.getUint32(p+42,true)};p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true)}
+  return async name=>{const x=out[name];if(!x)return null;const s=x.o+30+d.getUint16(x.o+26,true)+d.getUint16(x.o+28,true),raw=b.subarray(s,s+x.s);
+    const t=x.m?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(raw);return new DOMParser().parseFromString(t,'application/xml')}}
+const bfTags=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+async function bfDocx(f){const x=await(await bfZip(f))('word/document.xml');if(!x)throw new Error('This is not a Word file');
+  const para=p=>bfTags(p,'*').map(n=>n.localName==='t'?n.textContent:n.localName==='tab'&&n.parentNode.localName==='r'?'\t':n.localName==='br'?'\n':'').join('');
+  const walk=n=>[...n.children].map(c=>c.localName==='p'?para(c):c.localName==='tr'?[...c.children].filter(t=>t.localName==='tc').map(t=>walk(t).replace(/\n+/g,' / ')).join(' | '):walk(c)).filter(Boolean).join('\n');return walk(x.documentElement)}
+async function bfXlsx(f){const get=await bfZip(f),wb=await get('xl/workbook.xml');if(!wb)throw new Error('This is not an Excel file');const ss=await get('xl/sharedStrings.xml'),S0=ss?bfTags(ss,'si').map(s=>bfTags(s,'t').map(t=>t.textContent).join('')):[];
+  const rel={};bfTags(await get('xl/_rels/workbook.xml.rels'),'Relationship').forEach(r=>rel[r.getAttribute('Id')]=r.getAttribute('Target'));let out='';
+  for(const s of bfTags(wb,'sheet')){const id=s.getAttribute('r:id')||'',t=rel[id];if(!t)continue;const x=await get(t[0]==='/'?t.slice(1):'xl/'+t);if(!x)continue;out+='\n# Sheet: '+s.getAttribute('name')+'\n';
+    bfTags(x,'row').forEach(r=>{const c=bfTags(r,'c').map(c=>{const val=(bfTags(c,'v')[0]||{}).textContent;return c.getAttribute('t')==='s'?S0[+val]||'':c.getAttribute('t')==='inlineStr'?bfTags(c,'t').map(t=>t.textContent).join(''):val||''});if(c.some(Boolean))out+=c.join(' | ')+'\n'})}return out}
+const bfChunks=(t,n=60000)=>{const o=[];for(let i=0;i<t.length;i+=n)o.push({page:t.length>n?'part '+(o.length+1):'',text:t.slice(i,i+n)});return o};
+const BF_WORDS=/hvac|mechanical|heat pump|condens|refrigerant|duct|\bcfm\b|diffuser|grille|exhaust|rooftop|\brtu\b|air handl|\bahu\b|\bvrf\b|\bbtuh?\b|\bmbh\b|\bton(s|nage)?\b|thermostat|boiler|chiller|ventilat|damper|\berv\b|\bptac\b|fan coil|split system/gi;
+// Yields {page,text,image} one at a time, so a big drawing set never sits in memory all at once
+async function* bfParts(job,i){const f=job.files[i].file,n=f.name.toLowerCase();
+  if(/\.pdf$/.test(n)||f.type==='application/pdf'){const L=await pdfLib();let pdf;try{pdf=await L.getDocument({data:await f.arrayBuffer()}).promise}catch(e){throw new Error(e&&e.name==='PasswordException'?'This PDF has a password. Save it without one and add it again':'This PDF would not open')}
+    try{const txt=async pg=>{const c=await pg.getTextContent();return c.items.map(t=>t.str+(t.hasEOL?'\n':' ')).join('').replace(/[ \t]+/g,' ').trim()};
+      let pages=Array.from({length:pdf.numPages},(_,k)=>k+1);
+      if(pages.length>BF_PAGES){bfSay(job,i,`Looking through ${pages.length} pages for the HVAC ones…`);const score=[];
+        for(const k of pages){if(job.stop)return;const pg=await pdf.getPage(k);const t=await txt(pg);pg.cleanup();score.push([k,(k<3?1e6:0)+(/\bM-?\d{1,3}(\.\d+)?\b/.test(t)?20:0)+(t.match(BF_WORDS)||[]).length])}
+        pages=score.sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,BF_PAGES).map(x=>x[0]).sort((a,b)=>a-b);job.unread.push(`${f.name}: read ${pages.length} of ${pdf.numPages} pages, the ones with the most HVAC information. Pages read: ${pages.join(', ')}`)}
+      job.files[i].pages=pages.length;
+      for(const k of pages){const pg=await pdf.getPage(k),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:2000/Math.max(v1.width,v1.height)}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+        await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const image=await bfJpeg(c),text=await txt(pg);c.width=c.height=0;pg.cleanup();yield{page:'page '+k,text,image}}}finally{pdf.destroy()}
+    return}
+  if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|heif)$/.test(n)){yield{page:'',text:'',image:await bfImage(f)};return}
+  let t;if(/\.docx$/.test(n))t=await bfDocx(f);else if(/\.xlsx$/.test(n))t=await bfXlsx(f);else if(/\.(csv|txt|eml)$/.test(n)||/^text\//.test(f.type))t=await f.text();
+  else throw new Error(/\.(doc|xls)$/.test(n)?'Old Office format. Save it as '+(/doc$/.test(n)?'.docx':'.xlsx')+' or PDF and add it again':'This type of file can’t be read. Use PDF, Word, Excel, text or a picture');
+  if(!t.trim())throw new Error('This file is empty');yield*bfChunks(t)}
+/* ---- asking the AI ---- */
+async function bfAsk(job,body){for(let n=0;;n++){if(job.stop)throw new Error('stopped');const{data,error}=await sb.functions.invoke('proposal-files',{body});if(!error)return data;const e=await bfErr(error);
+  if(!e.retry||n>=5)throw e;const m=job.msg;bfMsg(job,'The AI is busy, waiting a moment…');await new Promise(r=>setTimeout(r,e.retry*1000));bfMsg(job,m)}}
+async function bfReadFile(job,i){const x=job.files[i],f=x.file,run=[];let batch=[],size=0,done=0,lost=0,why='';
+  const send=()=>{const parts=batch,pages=parts.map(p=>p.page).filter(Boolean).join(', '),at=run.length;batch=[];size=0;
+    run.push(bfAsk(job,{action:'read',file:f.name,parts,note:job.note}).then(data=>{job.findings.push({i,at,file:f.name,pages,data});done+=parts.length;if(x.pages)bfSay(job,i,`Read ${done} of ${x.pages} pages…`)},
+      e=>{lost+=parts.length;why=e.message;job.unread.push(`${f.name}${pages?', '+pages:''}: not read. ${e.message}`)}))};
+  bfSay(job,i,'Opening…');
+  for await(const p of bfParts(job,i)){if(job.stop)return;if(!x.pages)bfSay(job,i,'Reading…');job.text+=' '+p.text;const s=(p.image?p.image.data.length:0)+p.text.length;
+    if(batch.length&&(batch.length>=6||size+s>4.5e6)){send();if(run.length>2)await run[run.length-3]}batch.push(p);size+=s}
+  if(batch.length)send();await Promise.all(run);
+  if(!done){job.unread=job.unread.filter(u=>!u.startsWith(f.name));throw new Error(why||'Nothing could be read')}
+  const n=x.pages?` ${done} page${done>1?'s':''}`:'';bfSay(job,i,lost?`Read${n||' part of it'}, but ${lost} could not be read: ${why}`:'✓ Read'+n,lost)}
+async function bfRun(){bfKeep();if(!BF.files.length)return;const job=BF;Object.assign(job,{busy:1,findings:[],unread:[],text:'',msg:'Reading the files. This can take a few minutes for a big drawing set; keep this page open.'});bfDraw();
+  try{for(let i=0;i<job.files.length;i++){if(job.stop)return;try{await bfReadFile(job,i)}catch(e){if(job.stop)return;bfSay(job,i,e.message||String(e),1);job.unread.push(job.files[i].file.name+': not read. '+(e.message||e))}}
+    if(job.stop)return;if(!job.findings.length)throw new Error('None of the files could be read. See the reason next to each one');
+    bfMsg(job,'Writing the proposal…');job.findings.sort((a,b)=>a.i-b.i||a.at-b.at);
+    const data=await bfAsk(job,{action:'build',findings:job.findings.map(({file,pages,data})=>({file,pages,data})),unread:job.unread,note:job.note,rules:await aiRulesText(['proposal']),exclusions:{full:PRO_EXCL,service:PRO_EXCL_SVC}});
+    if(job.stop)return;await bfOpen(job,data)}
+  catch(e){if(job.stop)return;job.busy=0;job.err=e.message||String(e);if(BF===job)bfDraw()}}
+/* ---- opening the draft ---- */
+const bfCo=x=>String(x||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\b(inc|llc|corp|corporation|co|company|ltd|the)\b/g,' ').replace(/\s+/g,' ').trim();
+function bfClient(c){const lc=x=>String(x||'').trim().toLowerCase(),co=bfCo(c.company);
+  return S.customers.find(x=>c.email&&[x.email,x.billEmail].some(y=>lc(y)===lc(c.email)))||S.customers.find(x=>co&&bfCo(x.company)===co)||S.customers.find(x=>!co&&c.name&&!x.company&&lc(x.name)===lc(c.name))}
+const bfPrinted=(text,n)=>{const[a,b]=(+n).toFixed(2).split('.');return[a.replace(/\B(?=(\d{3})+$)/g,',')+'.'+b,a+'.'+b,...(b==='00'?[a.replace(/\B(?=(\d{3})+$)/g,','),a]:[])].some(s=>new RegExp('(^|[^\\d.,])'+s.replace(/\./g,'\\.')+'(?![\\d]|[.,]\\d)').test(text))};
+async function bfOpen(job,d){try{await loadPrices()}catch(_){}const found=bfClient(d.client||{}),L=d.job_type,c=d.client||{};
+  const lines=(d.lines||[]).map(l=>{const has=l.cost!=null&&+l.cost>0;return{desc:l.desc,model:l.model||'',supplier:l.supplier||'',qty:l.qty||1,cost:has?+l.cost:'',kind:l.kind,
+    src:(has?(bfPrinted(job.text,l.cost)?'Supplier price from ':'⚠ Check this price against '):'From ')+(l.source||'the files')}});
+  const big=job.files.filter(x=>x.file.size>BF_KEEP),id=uid(),check=[...job.unread,...(d.check||[]),...(big.length?['Too big to keep with the proposal (over 20 MB): '+big.map(x=>x.file.name).join(', ')]:[])];
+  const pre={id,jobType:L,number:proNum(L),customerId:found?found.id:'',title:d.title||'',emailTo:found&&found.email?'':c.email||'',...(L==='B'?{rebate:'Yes'}:{}),options:[{name:'Option 1',desc:'',items:[],lines}],
+    pro:{...PRO_DEF,jobdesc:[d.summary,job.note].filter(Boolean).join('\n\n'),site:d.site||(found&&found.address)||'',drawings:d.drawings||'',dated:d.dated||'',scope:(d.scope||[]).join('\n'),exclusions:((d.exclusions||[]).length?d.exclusions:L==='S'?PRO_EXCL_SVC:PRO_EXCL).join('\n'),pay:PRO_PAY[d.pay]?d.pay:'deposit',
+      units:(d.units||[]).filter(u=>u.make||u.model||u.tag||u.type).map(u=>({id:uid(),...u,photos:[]})),check,files:[],...(!found&&(c.company||c.name)?{newClient:c}:{})}};
+  autoPrice(pre);BFP[id]=job.files.map(x=>x.file).filter(f=>f.size<=BF_KEEP);BF=null;closeM2();openEst(null,pre,1);
+  PROAI={obj:edit.obj,ref:id,ask:'Built from files: '+job.files.map(x=>x.file.name).join(', ')+(job.note?'. '+job.note:''),ai:{scope:d.scope||[],exclusions:d.exclusions||[],lines:lines.map(x=>({desc:x.desc,qty:x.qty,kind:x.kind}))}};
+  toast('Draft ready. Check it, set the prices, then Save')}
+// The original files are uploaded when the proposal is first saved, so a draft that is thrown away leaves nothing behind
+const BFP={};
+async function bfStore(id){const L=BFP[id];delete BFP[id];const bad=[],ok=[];for(const f of L){const path=`${id}/source/${Date.now()}-${f.name.replace(/[^\w.\- ()]+/g,'_')}`;
+    const{error}=await sb.storage.from('estimate-files').upload(path,f,{contentType:f.type||'application/octet-stream'});if(error)bad.push(f.name);else ok.push({name:f.name,path})}
+  if(bad.length)toast('Not saved with the proposal: '+bad.join(', '));if(!ok.length)return;
+  if(edit&&edit.obj&&edit.obj.id===id&&edit.obj.pro){edit.obj.pro.files=ok;const b=el('pp_files');if(b)b.innerHTML=bfFiles(edit.obj)}
+  const s=byId('estimates',id);if(s&&s.pro)save('estimates',{...s,pro:{...s.pro,files:ok}}).catch(()=>{})}
+const bfFiles=e=>(e.pro.files||[]).length?`<div class="small" style="margin-top:6px"><b>Built from:</b> ${e.pro.files.map((f,i)=>`<a href="#" onclick="sfOpen('estimate-files',edit.obj.pro.files[${i}].path);return false">${esc(f.name)}</a>`).join(' · ')}</div>`:BFP[e.id]&&BFP[e.id].length?`<div class="small mut" style="margin-top:6px">Built from ${BFP[e.id].map(f=>esc(f.name)).join(' · ')}. The files are kept with the proposal when you save it.</div>`:'';
+function bfNew(){syncEst();const c=edit.obj.pro.newClient;if(!c)return;openCust(null,{company:c.company||'',name:c.name||'',phone:c.phone||'',email:c.email||'',address:c.address||'',ctype:c.company?'Commercial':'Residential'},'est')}
+function bfBox(e){const p=e.pro,c=!e.customerId&&p.newClient,k=p.check||[],f=bfFiles(e);if(!c&&!k.length&&!f)return'';
+  return `<div class="box" style="margin:12px 0;border-left:4px solid var(--warn)">${c?`<div style="margin-bottom:8px"><b>Client in the files:</b> ${esc([c.company,c.name,c.email,c.phone].filter(Boolean).join(' · '))} <button class="sm pri" type="button" onclick="bfNew()">Add as customer</button> <span class="small mut">or pick an existing customer above</span></div>`:''}
+  ${k.length?`<b>Check before sending</b> <button class="sm" type="button" style="float:right" onclick="syncEst();edit.obj.pro.check=[];drawEst()">Done checking</button><ul style="margin:6px 0 0;padding-left:20px">${k.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div id="pp_files">${f}</div></div>`}
 // Billing status of an approved proposal: which invoices exist for its job, how much is billed / paid
 function estBill(e){if(!e||!e.jobId)return null;const invs=S.invoices.filter(i=>i.jobId===e.jobId&&i.status!=='Void');const contract=estValue(e);
   const billed=invs.reduce((a,i)=>a+invTotal(i),0),paid=invs.reduce((a,i)=>a+(i.payments||[]).reduce((x,p)=>x+(+p.amount||0),0),0);return{invs,contract,billed,paid}}
@@ -3146,11 +3254,11 @@ function estBillTag(e){if(e.status!=='Approved')return'';const b=estBill(e);
 // "own proposals only" roles (perm own_only, e.g. Sales PM): lists show only the proposals they created
 const ownOnly=()=>!!sb&&!isAdmin()&&((me&&me.perms)||[]).includes('own_only');
 const myEsts=()=>ownOnly()?S.estimates.filter(e=>e.rebateId||(e.createdBy&&e.createdBy===me.id)||(!e.createdBy&&e.createdByName&&e.createdByName===me.name)):S.estimates;
-function openEst(id,pre){
+function openEst(id,pre,fresh){
   let e=id?JSON.parse(JSON.stringify(byId('estimates',id))):{id:uid(),number:proNum(pre&&pre.rebate?'B':'R'),jobType:pre&&pre.rebate?'B':'R',status:'Draft',date:today(),options:[{name:'Option 1',desc:'',items:[],lines:[]}],selected:null,createdBy:me&&me.id,createdByName:me&&me.name,pro:(pre&&pre.byTech)?null:{...PRO_DEF,scope:'',exclusions:PRO_EXCL.join('\n'),pay:'deposit'},...(pre||{})};
   if(!e.options){e.options=[{name:'Option 1',desc:'',items:e.items||[]}]}
   if(!id&&isSvc(e))svcDefaults(e);
-  if(!id){try{const d=JSON.parse(lsGet('estDraft')||'null');if(d&&d.obj&&confirm('You have an unsaved proposal from '+fdt(d.at)+'. Continue it?'))e=d.obj;else if(d)lsSet('estDraft','')}catch(_){}}
+  if(!id&&!fresh){try{const d=JSON.parse(lsGet('estDraft')||'null');if(d&&d.obj&&confirm('You have an unsaved proposal from '+fdt(d.at)+'. Continue it?'))e=d.obj;else if(d)lsSet('estDraft','')}catch(_){}}
   edit={col:'estimates',obj:e,orig:JSON.stringify(e)};drawEst();
   // the customer isn't in this user's list yet (e.g. a rebate client) → fetch it so the proposal shows the client name and address
   if(sb&&e.customerId&&!byId('customers',e.customerId))sb.from('customers').select('*').eq('id',e.customerId).maybeSingle().then(({data})=>{if(data&&!byId('customers',data.id)){S.customers.push(fromRow('customers',data));if(edit&&edit.obj===e)drawEst()}});}
