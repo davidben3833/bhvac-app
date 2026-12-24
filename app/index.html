@@ -3351,7 +3351,7 @@ function tkPrice(l){
       /* labor: a set price per ft when the size has one; otherwise a multiple of material at the table price, so a supplier price does not move it */
       const lm=+r['c'+ty]>0&&+r[ty]>0&&p>0?m/p*q*r[ty]:m;
       M('Copper, fittings, joints',m);L(+r.lab>0?q*r.lab:lm*g('cux',d?'dlab':s<=2?'l2':s<=3?'l3':'l4'));
-      if(o.ins){M('Insulation',q*need(r[o.ins],'insulation')*g('cux','insx'));L(q*g('cux','insLab'))}}}
+      if(o.ins){M('Insulation',q*need(r[o.ins],'insulation')*g('cux','insx'));L(q*(+r.insLab>0?+r.insLab:g('cux','insLab')))}}}
   else if(k==='acr'){
     const a=R.row('acr',String(o.liq)),b=R.row('acr',String(o.suc));if(!a||!b)flags.push('No size');
     else{const t=+o.liq + +o.suc,p=q*(typed?tkNum(own0):need(a.p,a.label+' refrigerant pipe')+need(b.p,b.label+' refrigerant pipe')),
