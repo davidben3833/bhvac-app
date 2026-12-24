@@ -3281,6 +3281,7 @@ function tkMult(col){ // metal step, continued past the last one
   const a=st[st.length-1],b=st[st.length-2];
   return +a[col]+(Math.floor((m-a.max)/.25+1e-9)+1)*(a[col]-b[col]);
 }
+const TK_INS={i1:'1"',i15:'1-1/2"',i2:'2"',i3:'3"'};
 /* returns {mat,lab,lbs,parts,flags}. mat includes everything that is bought; null rate = flag, never a silent zero */
 function tkPrice(l){
   const R=TKR,o=l.o||{},flags=[],parts=[];let mat=0,lab=0,lbs=0,al=0,ib=0,rd=0;
@@ -3290,6 +3291,8 @@ function tkPrice(l){
   /* c = what the supplier charges us: the supplier markup goes on top, before overhead and profit. Without it, the table price is used as it is */
   const sup=(c,p,w)=>+c>0?+c*(1+pc('sup','mk')):need(p,w);
   const M=(n,v)=>{if(v){mat+=v;parts.push([n,v])}},L=v=>{lab+=v||0};
+  /* copper and steel share one insulation table; its prices are final, so no markup or allowance is added here */
+  const pipeIns=r=>{if(!o.ins)return;const i=R.row('pipeins',r.k)||{};M('Insulation',l.qty*need(i[o.ins],r.label+' pipe insulation, '+(TK_INS[o.ins]||'')+' thick'));L(l.qty*need(i.insLab,r.label+' pipe insulation labor'))};
   const q=tkNum(l.qty),w=tkNum(o.w),h=tkNum(o.h),crew=()=>g('gen','crewDay');
   if(!q)flags.push('No quantity');
   const k=l.kind,own0=l.vp??l.up,typed=own0!=null&&own0!==''; // a quote or typed price
@@ -3351,7 +3354,7 @@ function tkPrice(l){
       /* labor: a set price per ft when the size has one; otherwise a multiple of material at the table price, so a supplier price does not move it */
       const lm=+r['c'+ty]>0&&+r[ty]>0&&p>0?m/p*q*r[ty]:m;
       M('Copper, fittings, joints',m);L(+r.lab>0?q*r.lab:lm*g('cux',d?'dlab':s<=2?'l2':s<=3?'l3':'l4'));
-      if(o.ins){M('Insulation',q*need(r[o.ins],'insulation')*g('cux','insx'));L(q*(+r.insLab>0?+r.insLab:g('cux','insLab')))}}}
+      pipeIns(r)}}
   else if(k==='acr'){
     const a=R.row('acr',String(o.liq)),b=R.row('acr',String(o.suc));if(!a||!b)flags.push('No size');
     else{const t=+o.liq + +o.suc,p=q*(typed?tkNum(own0):need(a.p,a.label+' refrigerant pipe')+need(b.p,b.label+' refrigerant pipe')),
@@ -3364,7 +3367,7 @@ function tkPrice(l){
     else if(q){M('Pipe',q*(typed?tkNum(own0):need(r.p,r.label+' '+k.toUpperCase())));const f=need(r.f,r.label+' '+k.toUpperCase()+' fittings');if(f){M('Fittings',q/20*f+ +r.f0);M('Glue',q/r.g*30+30)}L(q*need(r.lab,r.label+' '+k.toUpperCase()+' labor'))}}
   else if(k==='steel'){const r=R.row('steel',String(o.size)),wd=o.join==='weld',x8=o.sch==='80',jn=(x8?' schedule 80':'')+(wd?' welded':' grooved');if(!r)flags.push('No size');
     else{M('Steel pipe',q*(typed?tkNum(own0):x8?sup(r.c8,null,r.label+' schedule 80 steel pipe'):sup(r.c,r.p,r.label+' steel pipe')));M(wd?'Weld fittings':'Grooved fittings',q*need(wd?(x8?r.fw8:r.fw):r.fg,r.label+jn+' fittings'));M('Hangers',q*need(r.hang,r.label+' steel hangers'));
-      L(q*need(x8?(wd?r.lw8:r.lg8):wd?r.lw:r.lg,r.label+jn+' steel labor'));if(o.ins){M('Insulation',q*need(r.ins,'steel pipe insulation'));L(q*need(r.insLab,'steel insulation labor'))}}}
+      L(q*need(x8?(wd?r.lw8:r.lg8):wd?r.lw:r.lg,r.label+jn+' steel labor'));pipeIns(r)}}
   else if(k==='wasm'||k==='wfut'){const r=R.row(k,String(o.size));if(!r)flags.push('No size');else{M('Material',q*need(r.p,'kit'));L(q*need(r.lab,'kit labor'))}}
   else if(k==='cat'){const r=R.row('cat',o.item);if(!r)flags.push('Pick the item');
     else if(r.by){if(!w||!h)flags.push('No size');else{const s=w*h/144,a=Math.max(1,s),first=r.p||r.lab?1:0,x=a-first;M(r.label,q*(+r.p + x*need(r.add,r.label)));L(q*(+r.lab + x*r.addLab))}}
@@ -3422,7 +3425,7 @@ const PL_GRP=[['air','Air devices, dampers and fans'],['units','Units'],['pipe',
 const plMoney=()=>can('bid_prices'),plEdit=()=>can('estimates');
 const plSz=(g)=>()=>TKR.group(g).rows.map(r=>[r.k,r.label]);
 const PL_WRAP=[['','None'],['w1.5','Wrap 1-1/2"'],['w2','Wrap 2"'],['w3','Wrap 3"'],['b1','Board 1"'],['b1.5','Board 1-1/2"'],['b2','Board 2"']],PL_LINER=[['','None'],['l1','Liner 1"'],['l1.5','Liner 1-1/2"'],['l2','Liner 2"'],['a1','Closed cell 1"'],['a1.5','Closed cell 1-1/2"'],['a2','Closed cell 2"']];
-const PL_INS=[['','None'],['i1','1"'],['i15','1-1/2"'],['i3','3"']],PL_RL=[['','None'],['1','1"'],['2','2"']],PL_YN=[['','No'],['1','Yes']];
+const PL_INS=[['','None'],['i1','1"'],['i15','1-1/2"'],['i2','2"'],['i3','3"']],PL_RL=[['','None'],['1','1"'],['2','2"']],PL_YN=[['','No'],['1','Yes']];
 /* kind: [group, name, unit, fields] ; field: [key, label, choices or 'n'] */
 const PLK={
  rect:['duct','Rectangular duct, galvanized','ft',[['w','Width in','n'],['h','Height in','n'],['wrap','Outside insulation',PL_WRAP],['liner','Liner',PL_LINER]]],
@@ -3444,7 +3447,7 @@ const PLK={
  drain:['pipe','Condensate drain, copper','ft',[['size','Size',plSz('copper')],['type','Type',[['M','M'],['L','L'],['K','K']]],['ins','Insulation',PL_INS]]],
  acr:['pipe','Refrigerant pipe, liquid and suction pair','ft',[['liq','Liquid',plSz('acr')],['suc','Suction',plSz('acr')],['ins','Insulation',[['i1','1"'],['i05','1/2"'],['i15','1-1/2"'],['none','None']]]]],
  lineset:['pipe','Soft copper line set','ft',[['size','Size',plSz('lineset')]]],
- steel:['pipe','Steel pipe','ft',[['size','Size',plSz('steel')],['sch','Schedule',[['','40'],['80','80']]],['join','Joints',[['','Grooved'],['weld','Welded']]],['ins','Insulated',PL_YN]]],
+ steel:['pipe','Steel pipe','ft',[['size','Size',plSz('steel')],['sch','Schedule',[['','40'],['80','80']]],['join','Joints',[['','Grooved'],['weld','Welded']]],['ins','Insulation',PL_INS]]],
  pvc:['pipe','PVC pipe','ft',[['size','Size',plSz('pvc')]]],cpvc:['pipe','CPVC pipe','ft',[['size','Size',plSz('cpvc')]]],
  wasm:['pipe','Water connection kit per machine','ea',[['size','Pipe size',plSz('wasm')]]],wfut:['pipe','Building future (supply and return)','ea',[['size','Pipe size',plSz('wfut')]]],
  custom:['other','Other item','ea',[]]};
@@ -3457,7 +3460,7 @@ function plName(l){const o=l.o||{},K=PLK[l.kind];if(!K)return l.desc||'Item';con
   if(o.w||o.h)bits.push(`${o.w||'?'}x${o.h||'?'}`);if(o.size)bits.push(lab('size')||o.size);
   let n=K[1].split(',')[0];if(l.kind==='alrect'||l.kind==='alround')n='Aluminum duct';if(o.type&&['spfit','ovfit'].includes(l.kind))n=(l.kind==='spfit'?'Round ':'Oval ')+String(lab('type')).toLowerCase();if(l.kind==='flue'&&o.fit)n='Flue fitting';
   if(l.kind==='hydro'||l.kind==='drain')bits.push('type '+(o.type||(l.kind==='drain'?'M':'L')));if(l.kind==='iron')bits.push((o.ga||16)+' ga');
-  if(o.wrap)bits.push(String(lab('wrap')).toLowerCase());if(o.liner)bits.push(['spfit','ovfit','boot'].includes(l.kind)?'lined':(/^\d/.test(lab('liner'))?lab('liner')+' liner':String(lab('liner')).toLowerCase()));if(o.dw)bits.push('double wall');if(['hydro','drain'].includes(l.kind)&&o.ins)bits.push('insulated '+lab('ins'));if(l.kind==='steel'){if(o.sch==='80')bits.push('schedule 80');bits.push(o.join==='weld'?'welded':'grooved');if(o.ins)bits.push('insulated')}
+  if(o.wrap)bits.push(String(lab('wrap')).toLowerCase());if(o.liner)bits.push(['spfit','ovfit','boot'].includes(l.kind)?'lined':(/^\d/.test(lab('liner'))?lab('liner')+' liner':String(lab('liner')).toLowerCase()));if(o.dw)bits.push('double wall');if(['hydro','drain'].includes(l.kind)&&o.ins)bits.push('insulated '+lab('ins'));if(l.kind==='steel'){if(o.sch==='80')bits.push('schedule 80');bits.push(o.join==='weld'?'welded':'grooved');if(o.ins)bits.push('insulated '+lab('ins'))}
   return n+' '+bits.join(', ')+(l.desc?' · '+l.desc:'')}
 /* ---------- load and save ---------- */
 async function plLoad(force){if(!sb||PL.loading||(PL.rows&&!force))return;PL.loading=1;
@@ -3575,7 +3578,8 @@ function plFromAi(x){const o={},s=k=>x[k]==null?'':String(x[k]).trim();let kind=
   if(kind==='acr'){o.liq=has('acr',s('size'));o.suc=has('acr',s('size2'));o.ins='i1'}else if(x.size&&PLK[kind][3].some(f=>f[0]==='size'))o.size=has({spfit:'spfit',ovfit:'ovfit',hydro:'copper',drain:'copper',wasm:'wasm',wfut:'wfut'}[kind]||kind,s('size').toLowerCase());
   if(kind==='rect'||kind==='alrect'){if(has('wrapf',s('wrap')))o.wrap=s('wrap');if(has('wrapf',s('liner')))o.liner=s('liner')}
   if(kind==='iron')o.ga=s('gauge').match(/\d+/)?.[0]||'16';/* copper: L for water and M for drains unless the drawings name a type; a type other than L or K on water, or M on a drain, is marked for a check */
-  let ck=0;if(kind==='hydro'||kind==='drain'){const t=s('type').toUpperCase().match(/\b[KLM]\b/)?.[0],d=kind==='drain'?'M':'L';o.type=t||d;ck=!!t&&t!==d&&!(kind==='hydro'&&t==='K')}if(['hydro','drain'].includes(kind)&&x.insulated)o.ins='i1';if(kind==='steel'){if(/\b80\b|extra (heavy|strong)/i.test(s('type')))o.sch='80';if(/weld/i.test(s('type')))o.join='weld';if(x.insulated)o.ins='1'}
+  let ck=0;if(kind==='hydro'||kind==='drain'){const t=s('type').toUpperCase().match(/\b[KLM]\b/)?.[0],d=kind==='drain'?'M':'L';o.type=t||d;ck=!!t&&t!==d&&!(kind==='hydro'&&t==='K')}/* pipe insulation: the thickness the drawings call for; without one, 1" on copper and 2" on steel, marked for a check */
+  if(['hydro','drain','steel'].includes(kind)&&(x.insulated||x.ins)){o.ins={'1':'i1','1.5':'i15','2':'i2','3':'i3'}[s('ins')]||(kind==='steel'?'i2':'i1');if(!s('ins'))ck=1}if(kind==='steel'){if(/\b80\b|extra (heavy|strong)/i.test(s('type')))o.sch='80';if(/weld/i.test(s('type')))o.join='weld'}
   const de=[s('make'),s('model'),kind==='custom'||kind==='equip'||kind==='cat'?s('desc'):''].filter(Boolean).join(' ');
   return{id:uid(),kind,tag:s('tag'),desc:de.slice(0,200),qty:x.qty>0?x.qty:'',o,src:s('source'),...(x.sure===false||!(x.qty>0)||ck?{chk:1}:{}),...(x.group&&x.group!==PLK[kind][0]&&PL_GRP.some(g=>g[0]===x.group)&&kind==='custom'?{vg:x.group}:{})}}
 let PLR=null;
@@ -3587,7 +3591,8 @@ function plReview(d){const e=PL.cur,key=l=>[l.kind,(l.tag||'').toLowerCase(),plN
 function plReviewAdd(){const on=[...document.querySelectorAll('.plr:checked')].map(c=>PLR.lines[+c.dataset.i]);on.forEach(l=>{delete l._on;delete l._dup;PL.cur.lines.push(l)});closeM();if(on.length){PL.tab='takeoff';plSave();toast(on.length+' items added')}render()}
 /* ---------- takeoff ---------- */
 /* rates marked q in the price table are waiting for a newer price; a vendor price or changing the rate clears it */
-const plChkPrice=l=>plMoney()&&!l.off&&!l.pick&&(l.up===''||l.up==null)&&!!(l.kind==='rect'?TKR.row('metal','galvFab')?.q:l.kind==='cat'?TKR.row('cat',l.o?.item)?.q:l.kind==='steel'?(x=>x&&(x.q||(l.o?.join==='weld'&&x.qw)))(TKR.row('steel',String(l.o?.size))):0);
+const plChkIns=l=>['hydro','drain','steel'].includes(l.kind)&&l.o?.ins&&TKR.row('pipeins',String(l.o.size))?.e?.includes(l.o.ins);
+const plChkPrice=l=>plMoney()&&!l.off&&!l.pick&&(plChkIns(l)||(l.up===''||l.up==null)&&!!(l.kind==='rect'?TKR.row('metal','galvFab')?.q:l.kind==='cat'?TKR.row('cat',l.o?.item)?.q:l.kind==='steel'?(x=>x&&(x.q||(l.o?.join==='weld'&&x.qw)))(TKR.row('steel',String(l.o?.size))):0));
 const plFlags=(l,p)=>plMoney()?p.flags:p.flags.filter(f=>!/^No rate|price/i.test(f));
 function plTake(e){const ed=plEdit(),mo=plMoney(),q=(PL.tq||'').toLowerCase();let bad=0;const rows=PL_GRP.map(([g,gn])=>{const L=e.lines.filter(l=>plVend(l)===g);if(!L.length)return'';let sm=0,sl=0;
     const h=L.map(l=>{const p=tkPrice(l),fl=plFlags(l,p);if(!l.off){sm+=p.mat;sl+=p.lab;if(fl.length||l.chk)bad++}const nm=plName(l);if((q&&!(l.tag+' '+nm).toLowerCase().includes(q))||(PL.tf&&!(fl.length||l.chk)))return'';
@@ -3769,9 +3774,9 @@ let PRT=null;
 function plRatesOpen(){if(!TKR.raw()?.v)return toast('The rates are not loaded');PRT=JSON.parse(JSON.stringify(TKR.raw()));plRatesDraw(PRT.groups[0].id)}
 function plRatesDraw(gid){const ed=isAdmin()||(can('pricebook')&&plMoney()),g=PRT.groups.find(x=>x.id===gid);PRT._g=gid;modal(`<h2>Rates <button class="sm" onclick="closeM()">✕</button></h2><div class="small mut" style="margin-bottom:8px">From your Excel and supplier quotes. A change reprices every open bid the next time it is opened. Proposals already made keep their price. An empty box means "No rate", never $0.</div>
   <label for="pr_g">Price table</label><select id="pr_g" onchange="plRatesRead();plRatesDraw(this.value)">${PRT.groups.map(x=>`<option value="${x.id}" ${x.id===gid?'selected':''}>${esc(x.title)}</option>`).join('')}</select>${g.note?`<div class="small" style="margin:8px 0">${esc(g.note)}</div>`:''}
-  <div style="max-height:52vh;overflow:auto;margin-top:8px"><table><tr><th></th>${g.cols.map(c=>`<th class="r">${esc(c.label)}</th>`).join('')}</tr>${g.rows.map((r,i)=>`<tr><td>${esc(r.label)}</td>${g.cols.map(c=>c.k==='u'?`<td class="small mut">${esc(r.u||'')}</td>`:`<td class="r"><input class="prt" data-i="${i}" data-k="${c.k}" inputmode="decimal" aria-label="${esc(r.label+' '+c.label)}" ${ed?'':'disabled'} style="width:96px;text-align:right" value="${esc(r[c.k]??'')}"></td>`).join('')}</tr>`).join('')}</table></div>
+  <div style="max-height:52vh;overflow:auto;margin-top:8px"><table><tr><th></th>${g.cols.map(c=>`<th class="r">${esc(c.label)}</th>`).join('')}</tr>${g.rows.map((r,i)=>`<tr><td>${esc(r.label)}</td>${g.cols.map(c=>c.k==='u'?`<td class="small mut">${esc(r.u||'')}</td>`:`<td class="r"><input class="prt" data-i="${i}" data-k="${c.k}" inputmode="decimal" aria-label="${esc(r.label+' '+c.label)}" ${ed?'':'disabled'} style="width:96px;text-align:right" value="${esc(r[c.k]??'')}">${r.e?.includes(c.k)?'<div class="small" style="color:#8a5a00">check price</div>':''}</td>`).join('')}</tr>`).join('')}</table></div>
   <div class="mfoot"><span class="small mut">${PRT.updated?'Last changed '+fdate(PRT.updated)+(PRT.by?' by '+esc(PRT.by):''):''}</span><span class="sp"></span><button onclick="closeM()">Cancel</button>${ed?'<button class="pri" onclick="plRatesSave()">Save rates</button>':''}</div>`)}
-function plRatesRead(){const g=PRT.groups.find(x=>x.id===PRT._g);document.querySelectorAll('.prt').forEach(i=>{const x=i.value.trim();const r=g.rows[+i.dataset.i],n=x===''?null:tkNum(x);if((r[i.dataset.k]??null)!==n){r[i.dataset.k]=n;delete r.q;if(/^[fl]w$/.test(i.dataset.k))delete r.qw}})}
+function plRatesRead(){const g=PRT.groups.find(x=>x.id===PRT._g);document.querySelectorAll('.prt').forEach(i=>{const x=i.value.trim();const r=g.rows[+i.dataset.i],n=x===''?null:tkNum(x);if((r[i.dataset.k]??null)!==n){r[i.dataset.k]=n;delete r.q;if(r.e)r.e=r.e.filter(k=>k!==i.dataset.k);if(/^[fl]w$/.test(i.dataset.k))delete r.qw}})}
 /* labor is a price per ft; a new crew price never moves it unless the person says so */
 const PL_CREW=[['copper',['lab']],['steel',['lg','lw','lg8','lw8']]];
 async function plRatesSave(){plRatesRead();const d=PRT,c0=TKR.v('gen','crewDay'),c1=+d.groups.find(g=>g.id==='gen')?.rows.find(r=>r.k==='crewDay')?.v;
