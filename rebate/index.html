@@ -125,7 +125,7 @@ function lbOffice(items,i){LB.open(items,i,{resolve:thumb,onClose:()=>{if(PH.dir
     s.onchange=async()=>{if(!it.id||!s.value)return;const uid=s.value==='none'?null:s.value;await q(sb.from('rebate_files').update({unit_id:uid,assign_by:'manual',assign_conf:null}).eq('id',it.id));const f=fileByPath(it.path);if(f){f.unit_id=uid;f.assign_by='manual'}await phRebuild();PH.dirty=1;const u=uid&&P.units.find(x=>x.id===uid);it.title=esc(u?(u.tag||'Unit'):'Not assigned');toast('Moved');LB.refresh()};return s}},
   {render:it=>{const b=document.createElement('button');b.textContent=it.hidden?'👁 Show to client':'🙈 Hide from client';b.onclick=async()=>{if(!it.id)return;it.hidden=!it.hidden;await q(sb.from('rebate_files').update({hidden:it.hidden}).eq('id',it.id));const f=fileByPath(it.path);if(f)f.hidden=it.hidden;PH.dirty=1;toast(it.hidden?'Hidden from client':'Visible to client');LB.refresh()};return b}},
   {render:it=>{const b=document.createElement('button');b.textContent='🗑';b.title='Delete photo';b.onclick=async()=>{if(!it.id||!confirm('Delete this photo from the portal? (The original stays in SharePoint.)'))return;await sb.storage.from('rebate-files').remove([it.path]);await q(sb.from('rebate_files').delete().eq('id',it.id));P.files=P.files.filter(f=>f.id!==it.id);await phRebuild();PH.dirty=1;toast('Deleted');LB.remove(LB.index())};return b}},
-  {render:it=>{const b=document.createElement('button');b.textContent='⤓';b.title='Download original';b.onclick=async()=>{const u=await signed(it.path);if(u)dlFile(u,it.path.split('/').pop().replace(/^[0-9a-f]{8}-/,''))};return b}}]})}
+  {render:it=>{const b=document.createElement('button');b.textContent='⤓';b.title='Download original';b.onclick=async()=>{const u=await signed(it.path);if(u)dlFile(u,it.path.split('/').pop().replace(/^[0-9a-f]{8}-/,''))};return b}}].filter((a,i)=>!shRO()||i===3)})}
 
 async function loadThumbs(root=document){const ims=[...root.querySelectorAll('img[data-th]')].filter(e=>e.dataset.th);ims.forEach(e=>{if(urlCache[e.dataset.th])e.src=urlCache[e.dataset.th]});const need=[...new Set(ims.filter(e=>!urlCache[e.dataset.th]).map(e=>e.dataset.th))];
   for(let i=0;i<need.length;i+=100){const{data}=await sb.storage.from('rebate-files').createSignedUrls(need.slice(i,i+100),3600);(data||[]).forEach(d=>{if(d.signedUrl)urlCache[d.path]=d.signedUrl})}ims.forEach(e=>{if(!e.src&&urlCache[e.dataset.th])e.src=urlCache[e.dataset.th]})}
@@ -152,7 +152,7 @@ async function boot(){
   ME=data;await loadAll();route();
 }
 const isAdm=()=>ME&&(ME.base==='Admin'||(ME.perms||[]).includes('*'));
-async function loadAll(){
+async function loadAll(){await shLoad();
   [D.projects,D.suppliers,D.customers]=await Promise.all([
     // 'rebate_own_only' role (e.g. a surveyor): only the projects they're the surveyor on
     (canP('rebate_own_only')&&!isAdm()?q(sb.from('rebates').select('*').eq('surveyor_id',ME.id).order('created_at',{ascending:false})):q(sb.from('rebates').select('*').order('created_at',{ascending:false}))),
@@ -183,7 +183,7 @@ function projectsView(){
   shell(`<div class="row" style="margin-bottom:12px"><h2 style="margin:0">Projects</h2><span class="sp"></span><button class="pri" id="np">+ New project</button></div>
   <div class="card"><div class="row" style="margin-bottom:10px"><input id="f" placeholder="Search…" value="${esc(f)}" style="max-width:280px"><select id="st" style="max-width:200px"><option value="">All stages</option>${STAGES.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join('')}${isAdm()&&D.projects.some(p=>p.deleted_at)?`<option value="__del" ${st==='__del'?'selected':''}>🗑 Deleted (${D.projects.filter(p=>p.deleted_at).length})</option>`:''}</select></div>
   <table><tr><th>#</th><th>Project</th><th>Site</th><th>Program / company</th><th>Stage</th><th>Survey</th><th title="Tick to show the project in the partner's portal">Share with partner</th></tr>
-  ${list.map(p=>`<tr class="click" data-id="${p.id}"><td>${esc(p.number)}</td><td><b>${esc(p.title||'(untitled)')}</b></td><td>${esc(p.site||'')}</td><td>${esc([p.program,p.company].filter(Boolean).join(' · '))}</td><td><span class="b ${esc(p.stage)}">${esc(p.stage)}</span></td><td>${esc(p.survey_date||'')}</td><td class="pv">${p.customer_id?`<label style="cursor:pointer;white-space:nowrap"><input type="checkbox" data-pv="${p.id}" ${p.partner_visible?'checked':''}> ${esc((D.customers.find(c=>c.id===p.customer_id)||{}).company||'')}</label>`:'<span class="mut small">no customer</span>'}</td></tr>`).join('')||'<tr><td colspan=7 class="mut">No projects yet.</td></tr>'}</table></div>`);
+  ${list.map(p=>`<tr class="click" data-id="${p.id}"><td>${esc(p.number)}</td><td><b>${esc(p.title||'(untitled)')}</b>${shNote(p)}</td><td>${esc(p.site||'')}</td><td>${esc([p.program,p.company].filter(Boolean).join(' · '))}</td><td><span class="b ${esc(p.stage)}">${esc(p.stage)}</span></td><td>${esc(p.survey_date||'')}</td><td class="pv">${p.customer_id?`<label style="cursor:pointer;white-space:nowrap"><input type="checkbox" data-pv="${p.id}" ${p.partner_visible?'checked':''} ${shEdit(p)?'':'disabled'}> ${esc((D.customers.find(c=>c.id===p.customer_id)||{}).company||'')}</label>`:'<span class="mut small">no customer</span>'}</td></tr>`).join('')||'<tr><td colspan=7 class="mut">No projects yet.</td></tr>'}</table></div>`);
   $('#f').oninput=e=>{V.f=e.target.value;clearTimeout(V.t);V.t=setTimeout(()=>{projectsView();$('#f').focus();$('#f').setSelectionRange(99,99)},250)};
   $('#st').onchange=e=>{V.st=e.target.value;projectsView()};
   document.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=e=>{if(e.target.closest('.pv'))return;location.hash='p/'+r.dataset.id});
@@ -217,7 +217,7 @@ const isVis=u=>!(u.specs&&u.specs.hide===true);
 function setUnits(list){P.all=list;P.units=list.filter(isVis)}
 function optUnits(){const all=P.all||P.units;const used=u=>(P.items||[]).some(i=>i.unit_id===u.id);return all.some(u=>!isVis(u)&&used(u))?all.filter(used):all.filter(isVis)}
 async function projectView(){
-  const p=D.projects.find(x=>x.id===V.pid);if(!p){location.hash='';return}
+  const p=D.projects.find(x=>x.id===V.pid);if(!p){if(ownOnly())toast('That project isn’t shared with you');location.hash='';return}
   const [units,reqs,files,events]=await Promise.all([
     q(sb.from('rebate_units').select('*').eq('rebate_id',p.id).order('created_at')),
     q(sb.from('supplier_requests').select('*').eq('rebate_id',p.id).order('created_at',{ascending:false})),
@@ -238,13 +238,14 @@ function drawProject(){
   const drafts=reqs.filter(r=>r.status==='Draft').length;
   shell(`<div class="row" style="margin-bottom:6px"><a href="#" id="bk">← Projects</a></div>
   <div class="card"><div class="row"><div><div class="mut small">${esc(p.number||'')}</div><h2 style="margin:2px 0">${esc(p.title||'')}</h2><div class="mut">${esc(p.site||'')}${cust?' · '+esc(cust.company||cust.name):''}</div>
-  <div class="small mut">${esc([p.program,p.company,p.app_no&&('App # '+p.app_no)].filter(Boolean).join(' · '))}</div></div><span class="sp"></span>${cust?`<label class="small" style="margin-right:8px;cursor:pointer;padding:4px 8px;border-radius:6px;background:${p.partner_visible?'#e6f4ea':'#f3f3f3'}" title="When checked, ${esc(cust.company||cust.name)} can see this project in their partner portal"><input type="checkbox" id="pvis" ${p.partner_visible?'checked':''}> Share with ${esc(cust.company||cust.name)}</label>`:''}${p.deleted_at?'<span class="badge" style="background:#fde8e8;color:#c0392b">Deleted</span> <button class="sm" id="rst">Restore</button>':''}<button class="sm" id="ed">Edit</button>${isAdm()&&!p.deleted_at?' <button class="sm red" id="del">Delete</button>':''}</div>
+  <div class="small mut">${esc([p.program,p.company,p.app_no&&('App # '+p.app_no)].filter(Boolean).join(' · '))}</div>${shNote(p)}</div><span class="sp"></span>${cust?`<label class="small" style="margin-right:8px;cursor:pointer;padding:4px 8px;border-radius:6px;background:${p.partner_visible?'#e6f4ea':'#f3f3f3'}" title="When checked, ${esc(cust.company||cust.name)} can see this project in their partner portal"><input type="checkbox" id="pvis" ${p.partner_visible?'checked':''}> Share with ${esc(cust.company||cust.name)}</label>`:''}${p.deleted_at?'<span class="badge" style="background:#fde8e8;color:#c0392b">Deleted</span> <button class="sm" id="rst">Restore</button>':''}<button class="sm" id="ed">Edit</button>${shBtn(p)}${isAdm()&&!p.deleted_at?' <button class="sm red" id="del">Delete</button>':''}</div>
   <div class="stage" style="margin-top:10px">${STAGES.map(s=>`<span class="${s===p.stage?'on':''}" data-stage="${s}" style="cursor:pointer">${s}</span>`).join('')}</div></div>
   <div class="tabs">${[['survey',`Survey (${units.length}) · 📷 ${files.filter(f=>f.kind==='Photo').length}`],['table','Unit table'],['options',`Options (${(P.opts||[]).length})${optIssues()?' ⚠️':''}`],['pricing',`Pricing (${reqs.length})${drafts?' · '+drafts+' to approve':''}`],['proposal','📄 Proposal'],['files',`Files (${files.filter(f=>f.kind!=='Photo').length})`],['activity','Activity']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
   <div id="tb"></div>`);
   $('#bk').onclick=e=>{e.preventDefault();location.hash=''};
   {const pv=$('#pvis');if(pv)pv.onchange=async()=>{try{await q(sb.from('rebates').update({partner_visible:pv.checked}).eq('id',p.id));p.partner_visible=pv.checked;await event(p.id,pv.checked?'Shared with partner portal':'Hidden from partner portal');toast(pv.checked?'Shared':'Hidden from partner');drawProject()}catch(e){pv.checked=!pv.checked;toast(e.message)}}}
   $('#ed').onclick=()=>editProject(p);
+  if($('#shr'))$('#shr').onclick=()=>shOpen(p);
   if($('#del'))$('#del').onclick=async()=>{const typed=prompt(`Delete ${p.number} — ${p.title||''}?\n\nThe partner will no longer see it. You can restore it later from Projects → 🗑 Deleted.\n\nType ${p.number} to confirm:`);if(typed===null)return;if(typed.trim().toUpperCase()!==String(p.number).toUpperCase()){toast('Not deleted — the number didn’t match');return}
     await q(sb.from('rebates').update({deleted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',p.id));await event(p.id,'Project deleted');p.deleted_at=new Date().toISOString();toast(p.number+' deleted');location.hash=''};
   if($('#rst'))$('#rst').onclick=async()=>{await q(sb.from('rebates').update({deleted_at:null}).eq('id',p.id));await event(p.id,'Project restored');p.deleted_at=null;toast('Restored');route()};
@@ -502,7 +503,7 @@ function optionsTab(){const units=optUnits(),{opts}=P;const req=P.p.requirements
   $('#rvrun').onclick=()=>runReview(false);
   document.querySelectorAll('[data-rvfix]').forEach(b=>b.onclick=async()=>{const x=((P.p.extra||{}).review||{}).issues[+b.dataset.rvfix];if(!x||!x.fix)return;b.disabled=true;
     try{await save(x.fix.oid,x.fix.uid,x.fix.patch);await event(P.p.id,`${x.option.split(' — ')[0]}: ${x.tag} — ${x.fixLabel}`);await runReview(true);toast('Done')}catch(err){toast(err.message)}});
-  {const rv=(P.p.extra||{}).review;const last=(P.items||[]).reduce((m,i)=>i.updated_at>m?i.updated_at:m,'');if(opts.length&&(!rv||(last&&last>rv.at))&&!window._rvAuto?.[P.p.id+last]){(window._rvAuto=window._rvAuto||{})[P.p.id+last]=1;setTimeout(()=>runReview(true),50)}}
+  if(!shRO()){const rv=(P.p.extra||{}).review;const last=(P.items||[]).reduce((m,i)=>i.updated_at>m?i.updated_at:m,'');if(opts.length&&(!rv||(last&&last>rv.at))&&!window._rvAuto?.[P.p.id+last]){(window._rvAuto=window._rvAuto||{})[P.p.id+last]=1;setTimeout(()=>runReview(true),50)}}
   const docScan=async(quiet)=>{const b=$('#docscan');if(window._docBusy)return;window._docBusy=1;if(b){b.disabled=true;b.textContent='🔍 Reading documents…'}
     try{let r;for(let i=0;i<20;i++){r=await fn('rebate-library',{action:'docscan',rebate_id:P.p.id});if(r.done)break;if(b)b.textContent=`🔍 Reading documents… ${r.left} left`}
       const p=(await q(sb.from('rebates').select('extra').eq('id',P.p.id)))[0];if(p)P.p.extra=p.extra;P.items=await q(sb.from('rebate_option_items').select('*').in('option_id',P.opts.map(o=>o.id)));
@@ -535,7 +536,7 @@ async function proposalTab(){const{p,opts}=P;
   const priceOf=e=>{const o=(e.options||[])[0]||{};return o.final?+o.final:null};
   const last=JSON.parse(localStorage.getItem('rbPropDefaults')||'{}');
   $('#tb').innerHTML=`<div class="card"><b>Proposals for this project</b>
-   ${props.length?`<table class="small" style="margin-top:8px;width:100%"><tr><th>#</th><th>Title</th><th>Date</th><th>Status</th><th></th></tr>${props.map(e=>`<tr><td><b>${esc(e.number)}</b></td><td>${esc(e.title||'')}</td><td>${esc(e.date||'')}</td><td>${esc(e.status||'')}</td><td style="text-align:right"><button class="sm pri" data-popen="${e.id}">Open / edit / send</button></td></tr>`).join('')}</table>`:'<p class="mut small">No proposal yet.</p>'}</div>
+   ${props.length?`<table class="small" style="margin-top:8px;width:100%"><tr><th>#</th><th>Title</th><th>Date</th><th>Status</th><th></th></tr>${props.map(e=>`<tr><td><b>${esc(e.number)}</b></td><td>${esc(e.title||'')}</td><td>${esc(e.date||'')}</td><td>${esc(e.status||'')}</td><td style="text-align:right"><button class="sm pri" data-popen="${e.id}">Open / edit / send</button></td></tr>`).join('')}</table>`:`<p class="mut small">${p.estimate_id?'This project already has a proposal, but it isn’t shared with you. Ask the person who made it, or an Admin.':'No proposal yet.'}</p>`}</div>
   <div class="card"><b>＋ New proposal from this project</b><div class="mut small" style="margin:4px 0 10px">Builds a BHVAC proposal (our numbering), one line per unit. Pick the option to build from (the newest is picked for you). Units in the chosen option get its make/model and supplier price; units without a price are listed as “PRICE NEEDED” for you to fill in. Then it opens in the proposal editor to review and send.</div>
    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
     <div class="small" style="flex-basis:100%"><b>Options to include</b> <span class="mut">(tick the ones you want — each becomes its own option in the proposal; none ticked = survey units)</span><br>${(()=>{const pick=(P.p.extra||{}).chosenOption||'';return opts.map(o=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 14px 0 0;text-transform:none;letter-spacing:0;font-weight:600;color:inherit"><input type="checkbox" style="width:auto" data-ppopt="${o.id}" ${pick===o.id?'checked':''}> ${esc(o.name)} <select data-ppmode="${o.id}" style="width:auto;font-size:12px"><option value="">— scope —</option><option value="fi">Furnish &amp; install</option><option value="io">Install only (furnished by others)</option><option value="fo">Furnish only (no installation)</option></select></label>`).join('')||'<span class="mut">No options yet — it will use the survey units.</span>'})()}</div>
@@ -590,7 +591,7 @@ async function buildProposal({sel,mode,labor,mk,tax,dep}){const{p}=P;const picks
   const EXCL=fo?['Installation, rigging, start-up and all labor by others.','Electrical, plumbing, controls and permits by others.']:[...(anyIO?['Equipment is furnished by others — no warranty on the units, and we do not handle manufacturer warranty claims (no manufacturer contact, no parts sourcing).','Any service or repair on furnished units is billed separately.']:[]),'Plumbing, Seismic isolation, Burglar Bars, Cutting, Chopping, painting, Patching, Core Drilling, Concrete Wall Openings','Fire stopping by others.','Roofing by others.','Access Panels for walls or ceilings by others.','Duct Cleaning in or out.','Duct Smoke Detectors','BMS (Building Management System) of any kind.','Controlled inspection, and equipment use permits.','Electric wiring of any kind','Duct Leakage Testing','3rd Party Testing.','Shop Drawings'];
   // our numbering: yy-NNN-01, next after every proposal / agreement number this year
   const yy=String(new Date().getFullYear()).slice(2),re=new RegExp('^(?:[A-Z]-)?'+yy+'-(\\d{3})-\\d+$');let m=0;
-  const nums=[...(await q(sb.from('estimates').select('number'))),...(await q(sb.from('agreements').select('number')).catch(()=>[]))];nums.forEach(x=>{const r=re.exec(x.number||'');if(r)m=Math.max(m,+r[1])});
+  const nums=[...(await q(sb.from('estimates').select('number'))),...(await q(sb.from('agreements').select('number')).catch(()=>[])),...((await sb.rpc('used_numbers')).data?.docs||[]).map(number=>({number}))];nums.forEach(x=>{const r=re.exec(x.number||'');if(r)m=Math.max(m,+r[1])});
   const number=`B-${yy}-${String(m+1).padStart(3,'0')}-01`,today=new Date().toISOString().slice(0,10);
   const row={number,customer_id:p.customer_id,title:p.title||'Equipment replacement',date:today,valid_days:30,status:'Draft',selected:null,
     options:built.map((b,i)=>({name:(b.opt?((P.opts.find(o=>o.id===b.opt)||{}).name||'Option '+(i+1)):'Option 1')+(built.length>1?' — '+({fi:'Furnish & install',io:'Install only',fo:'Furnish only'}[b.mode]||''):''),desc:'',items:[],lines:b.lines})),
@@ -943,6 +944,45 @@ function editSupplier(s){
       if(!s.id){toast('Saved — looking up what they sell…');fn('rebate-photomap',{action:'linecard',supplier_id:nid}).then(async()=>{await loadAll();if(V.page==='suppliers')suppliersView();toast(o.company+': line card added')}).catch(err=>toast('Line card: '+err.message))}}catch(e){toast(e.message)}};
   if(m.querySelector('#lc1'))m.querySelector('#lc1').onclick=async e=>{e.target.disabled=true;e.target.textContent='🔎 Searching the web…';try{await fn('rebate-photomap',{action:'linecard',supplier_id:s.id});m.remove();await loadAll();suppliersView();editSupplier(D.suppliers.find(x=>x.id===s.id))}catch(err){toast(err.message);e.target.disabled=false}};
 }
+/* ================= SHARING =================
+   People marked "own_only" see the projects they made and the ones someone shared with them. The database decides (record_shares);
+   this part shows the Share button and the list of people, and makes view-only projects look view-only. */
+const ownOnly=()=>!isAdm()&&((ME&&ME.perms)||[]).includes('own_only');
+let SH={in:[],out:[],mine:{}};
+async function shLoad(){const{data,error}=await sb.rpc('my_shares');if(!error&&data)SH=data}
+const shMine=p=>isAdm()||(((SH.mine||{}).rebate)||[]).includes(p.id);
+const shIn=p=>(SH.in||[]).find(x=>x.k==='rebate'&&x.id===p.id);
+const shOut=p=>(SH.out||[]).filter(x=>x.k==='rebate'&&x.id===p.id);
+const shEdit=p=>!ownOnly()||shMine(p)||!!(shIn(p)||{}).edit;
+const shRO=()=>!!(ME&&ownOnly()&&V.page==='project'&&P&&P.p&&P.p.id===V.pid&&!shEdit(P.p));
+const shBtn=p=>shMine(p)?` <button class="sm" id="shr" title="Choose who in the company can open this">Share${shOut(p).length?' · '+shOut(p).length:''}</button>`:'';
+const shNote=p=>{if(!ownOnly()||shMine(p))return'';const s=shIn(p);return`<div class="small mut" role="note" style="margin-top:4px">${s?'Shared by '+esc(s.by||'someone')+'. ':''}${shEdit(p)?'You can view and edit it.':'View only.'}</div>`};
+/* view only: fields can't be typed in, and buttons that change something are not shown. The database refuses changes too. */
+const SH_OK='[data-tab],[data-nav],[data-sv],[data-gopen],[data-open],[data-popen],#lo,#csv,#cx,#cc,#pcx,#dvo,#dvx,.lbx,.lbprev,.lbnext,.lbzi,.lbzo';
+function shLock(){const lib=ownOnly()&&V.page==='library';if(lib)document.querySelectorAll('#libread').forEach(b=>{b.style.display='none';b.nextElementSibling.style.display='none'});
+  if(!shRO())return;
+  document.querySelectorAll('main input,main select,main textarea,.modal input,.modal select,.modal textarea').forEach(i=>{if(!i.disabled)i.disabled=true});
+  document.querySelectorAll('main button,main label.btn,main a[data-lib],main a[data-dx],.modal button,.modal label.btn,.modal a[data-dx]').forEach(b=>{if(!b.matches(SH_OK)&&b.style.display!=='none')b.style.display='none'});
+  document.querySelectorAll('.modal #cx').forEach(b=>{if(b.textContent==='Cancel')b.textContent='Close'})}
+new MutationObserver(shLock).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-stage]')&&shRO()){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('drop',e=>{if(shRO()){e.stopPropagation();e.preventDefault()}},true);
+async function shOpen(p){let people,has;
+  try{const[a,b]=await Promise.all([q(sb.rpc('share_people')),q(sb.rpc('share_list',{p_kind:'rebate',p_id:p.id}))]);people=(a||[]).filter(t=>['Office','Rebate'].includes(t.base));has=Object.fromEntries((b||[]).map(x=>[x.id,x]))}catch(e){return toast(e.message)}
+  const m=modal(`<h3>Share this rebate job</h3>
+  <p class="small" style="margin:0 0 6px"><b>They get:</b> the project with its units, photos, files, options and supplier quotes, plus the customer’s name and address.</p>
+  <p class="small" style="margin:0 0 12px"><b>Not included:</b> the proposal made from it. Share that from Proposals.</p>
+  ${people.map(t=>{const s=has[t.id],w=[];if(!t.login)w.push('No login yet. They will see it once they have one.');if(t.base==='Office'&&!(t.areas||[]).includes('*')&&!(t.areas||[]).includes('rebates'))w.push('Their role doesn’t open Rebates, so they can’t get to it yet.');
+    return`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)"><label for="sh_${t.id}" style="flex:1;min-width:0;margin:0;text-transform:none;letter-spacing:0;font-size:15px;color:var(--txt)">${esc(t.name)}${t.title?` <span class="mut small">${esc(t.title)}</span>`:''}${w.map(x=>`<span class="small mut" style="display:block;font-weight:400">${x}</span>`).join('')}</label>
+    <select id="sh_${t.id}" data-to="${t.id}" style="width:auto;flex:none">${[['','No access'],['view','Can view'],['edit','Can edit']].map(([v,n])=>`<option value="${v}" ${v===(s?(s.edit?'edit':'view'):'')?'selected':''}>${n}</option>`).join('')}</select></div>`}).join('')||'<p class="mut">Nobody else can open rebate jobs yet. Add people in Users & Access.</p>'}
+  <p class="small mut" style="border-top:1px solid var(--line);padding-top:10px;margin:0">Each change is saved right away. Admins always see everything. This is only for people in the company; the partner’s portal has its own tick box.</p>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="pri" id="cx">Done</button></div>`);
+  m.querySelector('#cx').onclick=()=>m.remove();
+  m.querySelectorAll('[data-to]').forEach(s=>s.onchange=async()=>{const id=s.dataset.to,t=people.find(x=>x.id===id),val=s.value;s.disabled=true;
+    try{await q(val?sb.rpc('share_record',{p_kind:'rebate',p_id:p.id,p_to:id,p_edit:val==='edit'}):sb.rpc('unshare_record',{p_kind:'rebate',p_id:p.id,p_to:id}));
+      if(val)has[id]={id,edit:val==='edit'};else delete has[id];toast(val?`${t.name} can now ${val} it`:`${t.name} can’t open it any more`);
+      await shLoad();const b=$('#shr'),n=shOut(p).length;if(b)b.textContent='Share'+(n?' · '+n:'')}
+    catch(e){s.value=has[id]?(has[id].edit?'edit':'view'):'';toast('Not changed: '+e.message)}s.disabled=false})}
 boot();
 </script>
 <script src="/bhvac-app/dnd.js?v=1"></script>

@@ -4938,7 +4938,7 @@ function rebTabs(){const p=UI.rbTab==='portal',o=UI.rbTab==='old';return `<div c
 const RBST=['Survey','Pricing requested','Quotes received','Submitted','Pre-approved','Installed','Paid','Closed'];
 let RBT=null,RBT_AT=0;
 var RBIN=[];
-async function rbtLoad(force){if(!force&&RBT&&Date.now()-RBT_AT<60000)return;RBT_AT=Date.now();const [{data,error},{data:inb}]=await Promise.all([sb.rpc('office_rebate_tracker'),sb.from('rebate_mail_inbox').select('*').in('status',['Unfiled','Inbox']).order('received_at',{ascending:false}).limit(40)]);if(!error){RBT=data||[];RBIN=inb||[];if(view==='rebates'||view==='dashboard')render()}}
+async function rbtLoad(force){if(!sb)return;if(!force&&RBT&&Date.now()-RBT_AT<60000)return;RBT_AT=Date.now();const [{data,error},{data:inb}]=await Promise.all([sb.rpc('office_rebate_tracker'),sb.from('rebate_mail_inbox').select('*').in('status',['Unfiled','Inbox']).order('received_at',{ascending:false}).limit(40)]);if(!error){RBT=data||[];RBIN=inb||[];if(view==='rebates'||view==='dashboard')render()}}
 // one tidy row per email: who / subject / files, then ONE "File to…" list (rebate projects + jobs together) and ONE "Do…" list
 function inbRow(m,showRebateHelp){const pr=(RBT||[]).filter(r=>!['Paid','Closed'].includes(r.stage));const sug=m.suggested_rebate&&pr.find(r=>r.id===m.suggested_rebate);
   const jobs=(S.jobs||[]).filter(j=>!['Canceled','Cancelled','Closed'].includes(j.status)).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
@@ -4969,14 +4969,14 @@ function vReb(){if(UI.rbTab==='portal')return `<div class="top"><h1>Rebates</h1>
   const list=RBT.filter(r=>(P==='All'||r.partner===P)&&(St==='All'||(St==='Open'?!['Paid','Closed'].includes(r.stage):r.stage===St))&&(!q||[r.number,r.title,r.site,r.partner].join(' ').toLowerCase().includes(q)));
   const cnt=st=>RBT.filter(r=>(P==='All'||r.partner===P)&&r.stage===st).length;
   const val=list.reduce((a,r)=>a+(+((r.proposal||{}).total)||0),0);
-  const groups=partners.filter(p=>list.some(r=>r.partner===p));
+  const groups=partners.filter(p=>list.some(r=>(r.partner||'—')===p));
   return `<div class="top"><h1>Rebates</h1><button onclick="rbtLoad(true)">↻ Refresh</button><button class="pri" onclick="location.hash='rebateportal'">+ New project</button></div>${rebTabs()}
   <div class="kpis">${['Survey','Pricing requested','Quotes received','Submitted','Pre-approved','Installed'].map(st=>`<div class="card kpi click" onclick="UI.rbS='${st}';render()" style="${St===st?'outline:2px solid #111':''}"><div class="l">${st}</div><div class="v">${cnt(st)}</div></div>`).join('')}</div>
   <div class="filters"><select onchange="UI.rbP=this.value;render()">${opts(['All',...partners],P)}</select><select onchange="UI.rbS=this.value;render()">${opts(['Open','All',...RBST],St)}</select><input placeholder="Search project, address…" value="${esc(UI.rbQ||'')}" oninput="UI.rbQ=this.value;clearTimeout(window._rbq);window._rbq=setTimeout(render,250)" style="max-width:260px"><span class="mut small" style="margin-left:auto">${list.length} project${list.length===1?'':'s'}${val?' · proposals '+money(val):''}</span></div>
   ${rbInbox()}
-  ${groups.length?groups.map(g=>{const rows=list.filter(r=>r.partner===g);return `<div class="card" style="padding:0;overflow-x:auto;margin-bottom:14px"><div style="padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px"><b style="font-size:15px">${esc(g)}</b><span class="mut small">${rows.length} project${rows.length===1?'':'s'} · ${rows.filter(r=>r.shared).length} shared with partner</span>${rows[0].partnerId?`<span style="margin-left:auto"></span><button class="sm" onclick="rbShare(${esc(JSON.stringify(rows.map(r=>r.id)))},true)">Share all</button><button class="sm" onclick="rbShare(${esc(JSON.stringify(rows.map(r=>r.id)))},false)">Hide all</button>`:''}</div>
-  <table><tr><th>Project</th><th>Stage</th><th>Next step</th><th class="r">Units</th><th class="r">Quotes</th><th class="r">Submittals</th><th>Proposal</th><th>Last activity</th><th title="Tick to show this project in the partner's portal">Share</th></tr>
-  ${rows.map(r=>`<tr class="click" onclick="window.open('/bhvac-app/rebate/#p/${r.id}','_blank')"><td><b>${esc(r.number||'')}</b> <span>${esc(r.title||'')}</span>${r.surveyor?`<div class="mut small">Surveyor: ${esc(r.surveyor)}</div>`:''}</td><td>${rbStepper(r.stage)}</td><td class="small">${esc(rbNext(r))}</td><td class="r">${r.units||'—'}</td><td class="r">${r.quoted||r.quoteFiles?`${r.quoted?r.quoted+'/'+r.requests+' req':''}${r.quoteFiles?(r.quoted?' · ':'')+r.quoteFiles+' file'+(r.quoteFiles>1?'s':''):''}`:(r.requests?'0/'+r.requests+' req':'—')}</td><td class="r">${r.submittals||'—'}</td><td>${r.proposal?`<b>${esc(r.proposal.number)}</b> ${badge(r.proposal.status)}<div class="small">${r.proposal.total?money(r.proposal.total):''}</div>`:'<span class="mut">—</span>'}</td><td class="small">${r.last?`${esc((r.last.text||'').slice(0,70))}<div class="mut">${rbAgo(r.last.at)}</div>`:'<span class="mut">—</span>'}</td><td onclick="event.stopPropagation()" style="text-align:center">${r.partnerId?`<input type="checkbox" style="width:18px;height:18px;cursor:pointer" title="${r.shared?'Shared with':'Hidden from'} ${esc(g)}" ${r.shared?'checked':''} onchange="rbShare(['${r.id}'],this.checked)">`:''}</td></tr>`).join('')}</table></div>`}).join(''):'<div class="empty">No projects match.</div>'}`}
+  ${groups.length?groups.map(g=>{const rows=list.filter(r=>(r.partner||'—')===g);return `<div class="card" style="padding:0;overflow-x:auto;margin-bottom:14px"><div style="padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px"><b style="font-size:15px">${esc(g)}</b><span class="mut small">${rows.length} project${rows.length===1?'':'s'} · ${rows.filter(r=>r.shared).length} shared with partner</span>${rows[0].partnerId&&rows.every(r=>shCanEdit('rebate',r.id))?`<span style="margin-left:auto"></span><button class="sm" onclick="rbShare(${esc(JSON.stringify(rows.map(r=>r.id)))},true)">Share all</button><button class="sm" onclick="rbShare(${esc(JSON.stringify(rows.map(r=>r.id)))},false)">Hide all</button>`:''}</div>
+  <table><tr><th>Project</th><th>Stage</th><th>Next step</th><th class="r">Units</th><th class="r">Quotes</th><th class="r">Submittals</th><th>Proposal</th><th>Last activity</th><th title="Tick to show this project in the partner's portal">Partner sees it</th></tr>
+  ${rows.map(r=>`<tr class="click" onclick="window.open('/bhvac-app/rebate/#p/${r.id}','_blank')"><td><b>${esc(r.number||'')}</b> <span>${esc(r.title||'')}</span>${r.surveyor?`<div class="mut small">Surveyor: ${esc(r.surveyor)}</div>`:''}${shNote('rebate',r.id)}${shBtn('rebate',r.id)?`<div onclick="event.stopPropagation()" style="margin-top:4px;display:inline-block">${shBtn('rebate',r.id)}</div>`:''}</td><td>${rbStepper(r.stage)}</td><td class="small">${esc(rbNext(r))}</td><td class="r">${r.units||'—'}</td><td class="r">${r.quoted||r.quoteFiles?`${r.quoted?r.quoted+'/'+r.requests+' req':''}${r.quoteFiles?(r.quoted?' · ':'')+r.quoteFiles+' file'+(r.quoteFiles>1?'s':''):''}`:(r.requests?'0/'+r.requests+' req':'—')}</td><td class="r">${r.submittals||'—'}</td><td>${r.proposal?`<b>${esc(r.proposal.number)}</b> ${badge(r.proposal.status)}<div class="small">${r.proposal.total?money(r.proposal.total):''}</div>`:'<span class="mut">—</span>'}</td><td class="small">${r.last?`${esc((r.last.text||'').slice(0,70))}<div class="mut">${rbAgo(r.last.at)}</div>`:'<span class="mut">—</span>'}</td><td onclick="event.stopPropagation()" style="text-align:center">${r.partnerId?`<input type="checkbox" style="width:18px;height:18px;cursor:pointer" title="${r.shared?'Shared with':'Hidden from'} ${esc(g)}" ${r.shared?'checked':''} ${shCanEdit('rebate',r.id)?'':'disabled'} onchange="rbShare(['${r.id}'],this.checked)">`:''}</td></tr>`).join('')}</table></div>`}).join(''):'<div class="empty">No projects match.</div>'}`}
 function vRebPay(){
   const list=S.rebates.filter(r=>UI.rbSt==='All'||!UI.rbSt||r.status===UI.rbSt).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
   const sum=s=>S.rebates.filter(r=>s.includes(r.status)).reduce((a,r)=>a+(+r.amount||0),0);
@@ -5533,14 +5533,15 @@ function delRec(col,id){if(['jobs','customers','estimates','invoices'].includes(
    this part shows the Share button, the list of people, and makes view-only records look view-only. */
 var SH={uid:null,own:false,in:[],out:[],mine:{},used:{}};
 const SH_KIND={estimates:'estimate',jobs:'job',customers:'customer',agreements:'agreement'};
-const SH_WORD={takeoff:'bid',estimate:'proposal',job:'job',customer:'customer',agreement:'contract'};
-const SH_AREA={takeoff:['plans','Plans & Specs'],estimate:['estimates','Proposals'],job:['jobs','Jobs'],customer:['customers','Customers'],agreement:['agreements','Maintenance Contracts']};
+const SH_WORD={takeoff:'bid',estimate:'proposal',job:'job',customer:'customer',agreement:'contract',rebate:'rebate job'};
+const SH_AREA={takeoff:['plans','Plans & Specs'],estimate:['estimates','Proposals'],job:['jobs','Jobs'],customer:['customers','Customers'],agreement:['agreements','Maintenance Contracts'],rebate:['rebates','Rebates']};
 const SH_WITH={
  takeoff:['the plans, takeoff, vendor quotes and history, plus the customer’s name, address and contacts','the proposal and the job made from it'],
  estimate:['the proposal with its prices and files, plus the customer’s name, address and contacts','the bid and the job behind it'],
  job:['the job with its photos, files, hours and any invoices, plus the customer’s name, address and contacts','the bid and the proposal behind it'],
  customer:['the customer’s details, contacts, locations, units and files','the customer’s proposals, jobs and invoices'],
- agreement:['the contract with its prices and files, plus the customer’s name, address and contacts','the customer’s other work']};
+ agreement:['the contract with its prices and files, plus the customer’s name, address and contacts','the customer’s other work'],
+ rebate:['the project with its units, photos, files, options and supplier quotes, plus the customer’s name and address','the proposal made from it']};
 async function shLoad(){if(!sb)return;const[a,b]=await Promise.all([sb.rpc('my_shares'),sb.rpc('used_numbers')]);
   if(!a.error&&a.data)SH={...a.data,used:SH.used};if(!b.error&&b.data)SH.used=b.data}
 const shUsed=k=>(SH.used[k]||[]).map(number=>({number}));
@@ -5573,12 +5574,12 @@ function shDeco(box,col,id){const k=SH_KIND[col];if(!sb||!box||!id||!byId(col,id
 async function shRefresh(){try{await sbLoadAll();if(!PL.cur){PL.rows=null}schedRender()}catch(_){}}
 async function shGo(link){const[k,id]=String(link||'').split(':');await shRefresh();
   if(k==='takeoff'){location.hash='plans';await plOpen(id)}
-  else if(k==='estimate')openEst(id);else if(k==='job')openJob(id);else if(k==='customer')openCust(id);else if(k==='agreement')openAgr(id)}
+  else if(k==='estimate')openEst(id);else if(k==='job')openJob(id);else if(k==='customer')openCust(id);else if(k==='agreement')openAgr(id);else if(k==='rebate')location.href='/bhvac-app/rebate/#p/'+id}
 
 let SHD=null;
 async function shOpen(k,id){const[p,l]=await Promise.all([sb.rpc('share_people'),sb.rpc('share_list',{p_kind:k,p_id:id})]);
   if(p.error||l.error)return toast(sbErr(p.error||l.error));SHD={k,id,people:p.data||[],has:Object.fromEntries((l.data||[]).map(x=>[x.id,x]))};shDraw()}
-function shDraw(){const{k,people,has}=SHD,[inc,not]=SH_WITH[k],A=SH_AREA[k];
+function shDraw(){const{k,has}=SHD,people=SHD.people.filter(t=>k==='rebate'?t.base!=='Dispatcher':t.base!=='Rebate'),[inc,not]=SH_WITH[k],A=SH_AREA[k];
   $('#modal2').innerHTML=`<h2>Share this ${SH_WORD[k]}<button class="sm" aria-label="Close" onclick="closeM2()">✕</button></h2>
   <p class="small" style="margin:0 0 6px"><b>They get:</b> ${inc}.</p><p class="small" style="margin:0 0 12px"><b>Not included:</b> ${not}.</p>
   ${people.length?people.map(t=>{const s=has[t.id],w=[];if(!t.login)w.push('No login yet. They will see it once they have one.');
