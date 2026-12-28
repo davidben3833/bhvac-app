@@ -78,6 +78,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#fafbfd}
 .fg{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
 .fg label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:4px}
 .span2{grid-column:span 2}.span3{grid-column:span 3}
+.sh-view input,.sh-view select,.sh-view textarea{pointer-events:none}.sh-view button:not(.sh-ok),.sh-view a.btn:not(.sh-ok),.sh-view label.btn{display:none}.sh-note{color:var(--mut);margin:2px 0 8px}
 .mfoot{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.mfoot .sp{flex:1}
 .items td{padding:4px 3px;border:none}.items input{padding:6px 7px}
 .tot{text-align:right;margin-top:6px;line-height:1.8}.tot b{font-size:16px}
@@ -1408,7 +1409,7 @@ const can=p=>{if(!sb||isAdmin())return true;const x=(me&&me.perms)||[];return x.
 const ADMIN_PERM={reports:'reports',payroll:'payroll',settings:'settings',users:'users'};
 const canSee=v=>{if(!sb||isAdmin()||v==='history')return true;if(ADMIN_PERM[v])return can(ADMIN_PERM[v])||(v==='users'&&can('roles'));const a=(me&&me.areas)||[];return a.includes('*')||a.includes(v)};
 const deny=p=>{if(can(p))return false;toast('You don’t have permission for that — ask an Admin');return true};
-const PERMS=[['Money',[['estimates','Create & edit estimates'],['bid_prices','See & edit bid prices, rates and vendor quotes'],['send_estimates','Send estimates to customers'],['invoices','Create & edit invoices'],['send_invoices','Send invoices & reminders'],['payments','Record payments'],['pricebook','Edit pricebook & prices']]],
+const PERMS=[['What they see',[['own_only','Sees only their own work and what is shared with them'],['all_customers','Sees the whole customer list (view only for ones they didn’t add)']]],['Money',[['estimates','Create & edit estimates'],['bid_prices','See & edit bid prices, rates and vendor quotes'],['send_estimates','Send estimates to customers'],['invoices','Create & edit invoices'],['send_invoices','Send invoices & reminders'],['payments','Record payments'],['pricebook','Edit pricebook & prices']]],
  ['Jobs & dispatch',[['jobs','Create & edit jobs'],['agreements','Manage service agreements']]],
  ['Customers',[['customers','Add & edit customers'],['messages','Text & email customers'],['portal_invites','Give customers portal access'],['export','Export data (CSV)']]],
  ['Delete',[['delete','Delete jobs, customers, estimates, invoices']]],
@@ -1455,7 +1456,7 @@ const custExempt=id=>!!(byId('customers',id)||{}).taxExempt;
 async function applyTaxLookup(i){if(custExempt(i.customerId)&&(i.taxMode||'taxable')==='taxable')i.taxMode='exempt';if((i.taxMode||'taxable')!=='taxable'){i.taxRate='0';return null}const r=await lookupTax(invSite(i));if(r&&r.rate!=null){i.taxRate=String(r.rate);i.taxLook=i.taxRate;i.taxJur=r.label}return r}
 function cardFeePct(i){if(i&&i.waiveCardFee)return 0;const v=company().cardFeePct;return v===''||v==null?3:(+v||0)}
 function taxLineHTML(i,t){const m=i.taxMode||'taxable';if(m!=='taxable')return `<div><span>Sales tax — exempt (${m==='capital'?'capital improvement / installation':'tax-exempt customer'})</span><span>${money(0)}</span></div>`;return +i.taxRate?`<div><span>Sales tax ${esc(i.taxRate)}%${i.taxJur?' · '+esc(i.taxJur):''}</span><span>${money(t.tax)}</span></div>`:''}
-function nextNum(c,prefix,start){let m=start;S[c].forEach(x=>{const raw=String(x.number||'');const n=c==='invoices'?parseInt((raw.match(/\d+/)||[''])[0]):parseInt(raw.replace(/\D/g,''));if(n>=m)m=n+1});return prefix+m}
+function nextNum(c,prefix,start){let m=start;(c==='jobs'?[...S[c],...shUsed('jobs')]:S[c]).forEach(x=>{const raw=String(x.number||'');const n=c==='invoices'?parseInt((raw.match(/\d+/)||[''])[0]):parseInt(raw.replace(/\D/g,''));if(n>=m)m=n+1});return prefix+m}
 function badge(s){return `<span class="badge b-${esc(String(s).split(' ')[0])}">${esc(s)}</span>`}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
 function setSync(txt,cls){const e=$('#sync');e.className='sync '+(cls||'');e.querySelector('span').textContent=txt}
@@ -1614,7 +1615,9 @@ async function sbSave(col,obj,prev){
   const row=toRow(col,obj,keys);
   const q=prev?sb.from(m.t).update(row).eq('id',obj.id):sb.from(m.t).insert({id:obj.id,...row});
   const{data,error}=await q.select().maybeSingle();
-  if(error){toast(sbErr(error));throw error}
+  if(error){if(/duplicate key.*number/i.test(error.message||'')){await shLoad();toast('That number was just used on another record. Change the number and save again.')}else toast(sbErr(error));throw error}
+  if(!data&&prev&&ownOnly()){toast('Not saved. You can view this, but not change it.');throw new Error('view only')}
+  if(!prev)shMade(SH_KIND[col],obj.id,obj.number);
   if(data){const o=fromRow(col,data);const a=S[col],i=a.findIndex(x=>x.id===o.id);if(i>=0)a[i]=o;else a.push(o);schedRender()}
 }
 async function sbSaveSettings(o){
@@ -1630,6 +1633,7 @@ async function sbLoadAll(){
   const jobs=Object.entries(TBL).map(async([col,m])=>{let q=sb.from(m.t).select('*').limit(m.limit||10000);if(m.order)q=q.order(m.order[0],{ascending:m.order[1]});const{data,error}=await q;if(error)throw new Error(m.t+': '+error.message);S[col]=(data||[]).map(r=>fromRow(col,r)).filter(m.keep||(()=>1))});
   jobs.push((async()=>{const{data}=await sb.from('company_settings').select('*').eq('id',1).maybeSingle();if(data)setSettings(data)})());
   jobs.push(loadPortalUsers());
+  jobs.push(shLoad());
   jobs.push((async()=>{const{data}=await sb.from('app_roles').select('*').order('builtin',{ascending:false});S.roles=data||[]})());
   await Promise.all(jobs)}
 async function loadPortalUsers(){if(!isAdmin()){S.portalUsers=[];return}const{data}=await sb.from('portal_users').select('*');S.portalUsers=data||[]}
@@ -1737,6 +1741,7 @@ async function saveRole(name){const n=name||v('ro_name');if(!n){toast('Enter a r
   const old=name?(S.roles||[]).find(x=>x.name===name):null;
   const row={name:n,base:old&&old.builtin?old.base:v('ro_base'),areas:[...document.querySelectorAll('.ro_area:checked')].map(x=>x.value),perms:[...document.querySelectorAll('.ro_perm:checked')].map(x=>x.value),app:[...document.querySelectorAll('.ro_app:checked')].map(x=>x.value)};
   if(old&&old.builtin)row.builtin=true;
+  row.perms.push(...((old||{}).perms||[]).filter(k=>!PERM_LABEL[k]));
   const{error}=await sb.from('app_roles').upsert(row);if(error){toast(sbErr(error));return}const{data}=await sb.from('app_roles').select('*').order('builtin',{ascending:false});S.roles=data||[];closeM2();render();toast('Role saved')}
 async function delRole(name){if(S.techs.some(t=>t.access===name)){toast('Move the people in this role to another role first');return}if(!confirm('Delete role '+name+'?'))return;
   const{error}=await sb.from('app_roles').delete().eq('name',name);if(error){toast(sbErr(error));return}S.roles=(S.roles||[]).filter(r=>r.name!==name);closeM2();render();toast('Role deleted')}
@@ -1764,6 +1769,7 @@ function openUser(id){const t=byId('techs',id);if(!t)return;$('#modal2').innerHT
 async function saveUser(id){if(deny('users'))return;const t=byId('techs',id);const active=v('eu_active')!=='Disabled';const n={...t,name:v('eu_name'),access:v('eu_access'),phone:v('eu_phone'),title:v('eu_title'),color:v('eu_color'),active};
   if(!isAdmin()&&roleBase(n.access)==='Admin'){toast('Only an Admin can make someone an Admin');return}
   const ps=[...document.querySelectorAll('.eu_perm')];if(ps.length)n.perms={grant:ps.filter(x=>x.value==='grant').map(x=>x.dataset.p),deny:ps.filter(x=>x.value==='deny').map(x=>x.dataset.p)};
+  if(ps.length)['grant','deny'].forEach(g=>n.perms[g].push(...((t.perms||{})[g]||[]).filter(k=>!PERM_LABEL[k])));
   try{if(t.active!==false&&!active||t.active===false&&active){await callAdmin('set_active',{techId:id,active})}await save('techs',n);closeM2();toast('Saved')}catch(e){toast(e.message||'Could not save')}}
 async function sendReset(email,portal){const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:portal&&KOR.portalUrl?KOR.portalUrl:location.origin+location.pathname});toast(error?error.message:'Email sent to '+email)}
 function openAppLinks(){const L=[['tech','Tech app','For technicians'],['office','Office app','For the office team'],['portal','Customer portal','For customers']];
@@ -2739,7 +2745,7 @@ function proCalc(e,o){const p={...PRO_DEF,...(e.pro||{})};let equip=0,cost=0,lab
   return{equip,tax,labor,other,raw,calcd,price,cost,profit:price-tax-cost,margin:price-tax>0?(price-tax-cost)/(price-tax)*100:0}}
 const DOC_TYPES=[['S','Service / repair'],['R','Replacement'],['B','Rebate'],['P','Plans & specs bid'],['M','Maintenance contract']];
 const numLetter=n=>{const m=/^([A-Z])-\d{2}-/.exec(n||'');return m?m[1]:''};
-function docNum(L){const yy=String(new Date().getFullYear()).slice(2),re=new RegExp('^(?:[A-Z]-)?'+yy+'-(\\d{3})-\\d+$');let m=0;[...S.estimates,...(S.agreements||[])].forEach(x=>{const r=re.exec(x.number||'');if(r)m=Math.max(m,+r[1])});return `${L?L+'-':''}${yy}-${String(m+1).padStart(3,'0')}-01`}
+function docNum(L){const yy=String(new Date().getFullYear()).slice(2),re=new RegExp('^(?:[A-Z]-)?'+yy+'-(\\d{3})-\\d+$');let m=0;[...S.estimates,...(S.agreements||[]),...shUsed('docs')].forEach(x=>{const r=re.exec(x.number||'');if(r)m=Math.max(m,+r[1])});return `${L?L+'-':''}${yy}-${String(m+1).padStart(3,'0')}-01`}
 function proNum(L){return docNum(L||'R')}
 function setNumLetter(L){const f=el('f_number');if(!f)return;const v=f.value.trim();f.value=/^[A-Z]-\d{2}-/.test(v)?L+v.slice(1):/^\d{2}-\d{3}-\d+$/.test(v)?L+'-'+v:v;if(edit.obj)edit.obj.jobType=L}
 function proRevise(){proSync();syncEst();const e=edit.obj,base=/^((?:[A-Z]-)?\d{2}-\d+)-(\d+)$/.exec(e.number||'');let num;
@@ -3481,7 +3487,7 @@ const PL={rows:null,prices:{},q:'',st:'Open',cur:null,tab:'takeoff',saving:0,log
 const PL_ST=['New','Takeoff','Waiting on quotes','Ready to price','Proposal sent','Won','Lost'];
 const PL_TABS=[['plans','Plans'],['takeoff','Takeoff'],['vendors','Vendors'],['price','Price'],['proposal','Proposal'],['history','History']];
 const PL_GRP=[['air','Air devices, dampers and fans'],['units','Units'],['pipe','Piping'],['duct','Ductwork'],['other','Other']];
-const plMoney=()=>can('bid_prices'),plEdit=()=>can('estimates');
+const plMoney=()=>can('bid_prices'),plEdit=()=>can('estimates')&&(!PL.cur||shCanEdit('takeoff',PL.cur.id));
 const plSz=(g)=>()=>TKR.group(g).rows.map(r=>[r.k,r.label]);
 const PL_WRAP=[['','None'],['w1.5','Wrap 1-1/2"'],['w2','Wrap 2"'],['w3','Wrap 3"'],['b1','Board 1"'],['b1.5','Board 1-1/2"'],['b2','Board 2"']],PL_LINER=[['','None'],['l1','Liner 1"'],['l1.5','Liner 1-1/2"'],['l2','Liner 2"'],['a1','Closed cell 1"'],['a1.5','Closed cell 1-1/2"'],['a2','Closed cell 2"']];
 const PL_INS=[['','None'],['i1','1"'],['i15','1-1/2"'],['i2','2"'],['i3','3"']],PL_RL=[['','None'],['1','1"'],['2','2"']],PL_YN=[['','No'],['1','Yes']];
@@ -3580,7 +3586,7 @@ function plDiff(w,n){const plain=[],mo=[],ix=a=>Object.fromEntries((a||[]).map(x
   if(w.money.price!==n.money.price)mo.push(n.money.price===''?'Final price back to the calculated one':'Final price set to '+m(n.money.price));if(w.money.oh_pct!==n.money.oh_pct)mo.push('Overhead and profit: '+(n.money.oh_pct===''?'from the rates':n.money.oh_pct+'%'));if(JSON.stringify([w.money.services,w.money.demo_days])!==JSON.stringify([n.money.services,n.money.demo_days]))mo.push('Services or demolition changed');
   return{plain,money:mo}}
 /* ---------- the list ---------- */
-function plNum(){const yy=String(new Date().getFullYear()).slice(2);let m=0;(PL.rows||[]).forEach(r=>{const x=/^B-(\d\d)-(\d+)$/.exec(r.number||'');if(x&&x[1]===yy)m=Math.max(m,+x[2])});return`B-${yy}-${String(m+1).padStart(3,'0')}`}
+function plNum(){const yy=String(new Date().getFullYear()).slice(2);let m=0;[...(PL.rows||[]),...shUsed('takeoffs')].forEach(r=>{const x=/^B-(\d\d)-(\d+)$/.exec(r.number||'');if(x&&x[1]===yy)m=Math.max(m,+x[2])});return`B-${yy}-${String(m+1).padStart(3,'0')}`}
 const plOpenSt=s=>!['Won','Lost'].includes(s);
 function vPlans(){if(!sb)return'<div class="top"><h1>Plans & Specs</h1></div><div class="card">Available once the office system is live.</div>';
   if(PL.cur)return plPage();if(!PL.rows){plLoad();return'<div class="top"><h1>Plans & Specs</h1></div><div class="card">Loading…</div>'}
@@ -3589,19 +3595,19 @@ function vPlans(){if(!sb)return'<div class="top"><h1>Plans & Specs</h1></div><di
   ${PL.err?`<div class="card" style="border-left:4px solid var(--bad);margin-bottom:12px">${esc(PL.err)}</div>`:''}
   <div class="filters"><input id="pl_q" placeholder="Search job, address or GC…" value="${esc(PL.q)}" oninput="PL.q=this.value;clearTimeout(PL._q);PL._q=setTimeout(render,250)"><select aria-label="Status" onchange="PL.st=this.value;render()">${opts(['Open',...PL_ST,'All'],PL.st)}</select></div>
   <div class="card" style="padding:0;overflow-x:auto">${L.length?`<table><tr><th>Bid #</th><th>Job</th><th>GC</th><th>Due</th><th>Working on it</th><th>Status</th><th>Waiting on</th>${plMoney()?'<th class="r">Price</th>':''}</tr>
-  ${L.map(r=>`<tr class="click" onclick="plOpen('${r.id}')"><td class="nowrap"><b>${esc(r.number)}</b>${r.rev>1?` <span class="badge">Rev ${r.rev}</span>`:''}</td><td>${esc(r.name||r.address||'')}${r.name&&r.address?`<div class="small mut">${esc(r.address)}</div>`:''}</td><td>${esc(r.gc||'')}</td><td class="nowrap">${r.due?(r.due<t&&plOpenSt(r.status)?`<b style="color:var(--bad)">${fdate(r.due)}</b>`:fdate(r.due)):'—'}</td><td>${esc(r.owner_name||'')}</td><td class="nowrap">${plBadge(r.status)}</td><td class="small">${esc(r.waiting||'')}</td>${plMoney()?`<td class="r">${+PL.prices[r.id]?money(PL.prices[r.id]):'—'}</td>`:''}</tr>`).join('')}</table>`:`<div class="empty">${PL.rows.length?'No bids match':'No bids yet. Press + New bid when plans come in.'}</div>`}</div>`}
+  ${L.map(r=>`<tr class="click" onclick="plOpen('${r.id}')"><td class="nowrap"><b>${esc(r.number)}</b>${r.rev>1?` <span class="badge">Rev ${r.rev}</span>`:''}</td><td>${esc(r.name||r.address||'')}${r.name&&r.address?`<div class="small mut">${esc(r.address)}</div>`:''}${shNote('takeoff',r.id)}</td><td>${esc(r.gc||'')}</td><td class="nowrap">${r.due?(r.due<t&&plOpenSt(r.status)?`<b style="color:var(--bad)">${fdate(r.due)}</b>`:fdate(r.due)):'—'}</td><td>${esc(r.owner_name||'')}</td><td class="nowrap">${plBadge(r.status)}</td><td class="small">${esc(r.waiting||'')}</td>${plMoney()?`<td class="r">${+PL.prices[r.id]?money(PL.prices[r.id]):'—'}</td>`:''}</tr>`).join('')}</table>`:`<div class="empty">${PL.rows.length?'No bids match':'No bids yet. Press + New bid when plans come in.'}</div>`}</div>`}
 const plBadge=s=>`<span class="badge" style="${{Won:'background:#1f9d551a;color:#1f9d55',Lost:'background:#8881;color:#666','Waiting on quotes':'background:#fff4e0;color:#8a5a00','Proposal sent':'background:#1a73e81a;color:#1a5fc4'}[s]||''}">${esc(s)}</span>`;
 function plNew(){modal(`<h2>New bid <button class="sm" onclick="closeM()">✕</button></h2><div class="fg"><div class="span2"><label for="pn_name">Job name *</label><input id="pn_name" placeholder="726 Manhattan Ave"></div><div><label for="pn_due">Due date</label><input id="pn_due" type="date"></div><div class="span2"><label for="pn_addr">Address</label><input id="pn_addr" data-addr></div><div><label for="pn_gc">GC or client</label><input id="pn_gc" list="pn_cl"><datalist id="pn_cl">${S.customers.map(c=>`<option value="${esc(c.company||c.name)}">`).join('')}</datalist></div></div>
   <div class="mfoot"><span class="sp"></span><button onclick="closeM()">Cancel</button><button class="pri" id="pn_go" onclick="plCreate()">Create bid</button></div>`);setTimeout(()=>el('pn_name')?.focus(),50)}
-async function plCreate(){const name=v('pn_name');if(!name)return toast('Give the job a name');el('pn_go').disabled=true;const gc=v('pn_gc'),c=S.customers.find(x=>gc&&(x.company||x.name||'').toLowerCase()===gc.toLowerCase());
+async function plCreate(){const name=v('pn_name');if(!name)return toast('Give the job a name');el('pn_go').disabled=true;await shLoad();const gc=v('pn_gc'),c=S.customers.find(x=>gc&&(x.company||x.name||'').toLowerCase()===gc.toLowerCase());
   const{data,error}=await sb.from('takeoffs').insert({number:plNum(),name,address:v('pn_addr')||null,gc:gc||null,customer_id:c?.id||null,due:v('pn_due')||null,owner_name:me?.name||'',updated_by_name:me?.name||'',data:{lines:[],files:[]}}).select('id').single();
-  if(error){el('pn_go').disabled=false;return toast(sbErr(error))}await sb.from('takeoff_log').insert({takeoff_id:data.id,by_name:me?.name||'',what:'Bid created'});closeM();await plLoad(1);plOpen(data.id,'plans')}
+  if(error){el('pn_go').disabled=false;return toast(sbErr(error))}await sb.from('takeoff_log').insert({takeoff_id:data.id,by_name:me?.name||'',what:'Bid created'});shMade('takeoff',data.id);closeM();await plLoad(1);plOpen(data.id,'plans')}
 
 /* ---------- the bid page ---------- */
 function plSet(k,val,re){PL.cur[k]=val;plSave();if(re)render()}
 function plPage(){const e=PL.cur,ed=plEdit(),T=PL.tab,dis=ed?'':'disabled';const tabs=PL_TABS.filter(t=>t[0]!=='price'||plMoney());
   const n={plans:e.files.filter(f=>!f.old&&f.kind!=='quote').length,takeoff:e.lines.length,vendors:e.quotes.length||e.asks.length};
-  return`<div class="top"><button class="sm" onclick="plClose()">← All bids</button><h1 style="margin-left:8px">${esc(e.name)}</h1><span class="small mut" id="pl_sync" role="status">${PL.dirty?'Saving…':'Saved'}</span></div>
+  return`<div class="top"><button class="sm" onclick="plClose()">← All bids</button><h1 style="margin-left:8px">${esc(e.name)}</h1><span class="small mut" id="pl_sync" role="status">${ed?(PL.dirty?'Saving…':'Saved'):''}</span>${shBtn('takeoff',e.id)}</div>${shNote('takeoff',e.id)}
   <div class="card" style="margin-bottom:12px"><div class="fg">
    <div><label for="pl_name">${esc(e.number)}${e.rev>1?' · Revision '+e.rev:''}</label><input id="pl_name" value="${esc(e.name)}" ${dis} onchange="plSet('name',this.value.trim()||PL.cur.name,1)"></div>
    <div><label for="pl_addr">Address</label><input id="pl_addr" value="${esc(e.address||'')}" ${dis} onchange="plSet('address',this.value.trim())"></div>
@@ -4461,7 +4467,7 @@ function estBillTag(e){if(e.status!=='Approved')return'';const b=estBill(e);
   return ` <span class="badge" title="${esc(b.invs.map(i=>i.number+' '+i.status).join(', '))}" style="background:${r[1]}1a;color:${r[1]}">${r[0]}</span>`+jobTag(e)}
 // "own proposals only" roles (perm own_only, e.g. Sales PM): lists show only the proposals they created
 const ownOnly=()=>!!sb&&!isAdmin()&&((me&&me.perms)||[]).includes('own_only');
-const myEsts=()=>ownOnly()?S.estimates.filter(e=>e.rebateId||(e.createdBy&&e.createdBy===me.id)||(!e.createdBy&&e.createdByName&&e.createdByName===me.name)):S.estimates;
+const myEsts=()=>S.estimates;
 function openEst(id,pre,fresh){if(BF){BF.stop=1;BF=null}
   let e=id?JSON.parse(JSON.stringify(byId('estimates',id))):{id:uid(),number:proNum(pre&&pre.rebate?'B':'R'),jobType:pre&&pre.rebate?'B':'R',status:'Draft',date:today(),options:[{name:'Option 1',desc:'',items:[],lines:[]}],selected:null,createdBy:me&&me.id,createdByName:me&&me.name,pro:(pre&&pre.byTech)?null:{...PRO_DEF,scope:'',exclusions:PRO_EXCL.join('\n'),pay:'deposit'},...(pre||{})};
   if(!e.options){e.options=[{name:'Option 1',desc:'',items:e.items||[]}]}
@@ -5022,6 +5028,7 @@ document.addEventListener('click',e=>{const p=$('#bellp');if(p&&!p.hidden&&!p.co
 async function markAllRead(){await sb.from('notifications').update({read_at:new Date().toISOString()}).is('read_at',null);await loadNotifs()}
 async function openNotif(id){const x=S.notifs.find(n=>n.id===id);if(!x)return;$('#bellp').hidden=true;
   if(!x.read_at){x.read_at=new Date().toISOString();drawBell();sb.from('notifications').update({read_at:x.read_at}).eq('id',id).then(()=>{})}
+  if(x.kind==='share')return shGo(x.link);
   const[k,ref]=String(x.link||'').split(':');
   if(k==='job'&&byId('jobs',ref))openJob(ref);
   else if(k==='agreement'&&byId('agreements',ref))openAgr(ref);
@@ -5174,7 +5181,7 @@ const SUP={rows:null,q:''};
 async function loadSup(force){if(!sb)return;if(SUP.rows&&!force)return;const{data,error}=await sb.from('suppliers').select('*').order('company');if(error){toast(sbErr(error));SUP.rows=[];return}SUP.rows=data||[];if(view==='suppliers')render()}
 function supStats(s){const rows=(PR.rows||[]).filter(r=>r.supplier_id===s.id||(r.supplier||'').toLowerCase()===(s.company||'').toLowerCase());return{n:rows.length,last:rows.reduce((a,r)=>r.quote_date&&r.quote_date>a?r.quote_date:a,'')}}
 function vSup(){if(!sb)return '<div class="top"><h1>Suppliers</h1></div><div class="card">Available once the office system is live.</div>';
-  if(!SUP.rows){loadSup();if(!(PR.rows||[]).length)loadPrices().then(()=>view==='suppliers'&&render()).catch(()=>{});return '<div class="top"><h1>Suppliers</h1></div><div class="card">Loading…</div>'}
+  if(!SUP.rows){loadSup();if(!(PR.rows||[]).length)loadPrices().then(()=>view==='suppliers'&&SUP.rows&&render()).catch(()=>{});return '<div class="top"><h1>Suppliers</h1></div><div class="card">Loading…</div>'}
   const q=SUP.q.toLowerCase(),list=SUP.rows.filter(s=>!q||[s.company,s.contact_name,s.email,s.phone,(s.categories||[]).join(' '),(s.brands||[]).join(' '),(s.regions||[]).join(' ')].join(' ').toLowerCase().includes(q));
   const ed=can('suppliers')||isAdmin();
   return `<div class="top"><h1>Suppliers <span class="mut small">(${SUP.rows.length})</span></h1>${ed?`<button class="pri" onclick="openSup()">+ New Supplier</button>`:''}</div>
@@ -5416,6 +5423,75 @@ $('#ov2').addEventListener('mousedown',e=>{if(e.target.id==='ov2')closeM2()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#ov2').classList.contains('show'))closeM2();else closeM()}});
 let pendingDel=null;
 function delRec(col,id){if(['jobs','customers','estimates','invoices'].includes(col)&&deny('delete'))return;if(pendingDel===col+id){remove(col,id);closeM();toast('Deleted');pendingDel=null}else{pendingDel=col+id;toast('Click Delete again to confirm');setTimeout(()=>pendingDel=null,3000)}}
+
+/* ================= SHARING =================
+   People marked "own_only" see what they made and what someone shared with them. The database decides (record_shares);
+   this part shows the Share button, the list of people, and makes view-only records look view-only. */
+var SH={uid:null,own:false,in:[],out:[],mine:{},used:{}};
+const SH_KIND={estimates:'estimate',jobs:'job',customers:'customer',agreements:'agreement'};
+const SH_WORD={takeoff:'bid',estimate:'proposal',job:'job',customer:'customer',agreement:'contract'};
+const SH_AREA={takeoff:['plans','Plans & Specs'],estimate:['estimates','Proposals'],job:['jobs','Jobs'],customer:['customers','Customers'],agreement:['agreements','Maintenance Contracts']};
+const SH_WITH={
+ takeoff:['the plans, takeoff, vendor quotes and history, plus the customer’s name, address and contacts','the proposal and the job made from it'],
+ estimate:['the proposal with its prices and files, plus the customer’s name, address and contacts','the bid and the job behind it'],
+ job:['the job with its photos, files, hours and any invoices, plus the customer’s name, address and contacts','the bid and the proposal behind it'],
+ customer:['the customer’s details, contacts, locations, units and files','the customer’s proposals, jobs and invoices'],
+ agreement:['the contract with its prices and files, plus the customer’s name, address and contacts','the customer’s other work']};
+async function shLoad(){if(!sb)return;const[a,b]=await Promise.all([sb.rpc('my_shares'),sb.rpc('used_numbers')]);
+  if(!a.error&&a.data)SH={...a.data,used:SH.used};if(!b.error&&b.data)SH.used=b.data}
+const shUsed=k=>(SH.used[k]||[]).map(number=>({number}));
+const shMine=(k,id)=>isAdmin()||((SH.mine||{})[k]||[]).includes(id);
+const shIn=(k,id)=>SH.in.find(x=>x.k===k&&x.id===id);
+const shCanEdit=(k,id)=>!ownOnly()||shMine(k,id)||!!(shIn(k,id)||{}).edit;
+/* a record this person just added: they can share it right away, and its number is taken */
+function shMade(k,id,number){if(!k||!id)return;SH.mine=SH.mine||{};const m=SH.mine[k]=SH.mine[k]||[];if(!m.includes(id))m.push(id);
+  const u={estimate:'docs',agreement:'docs',job:'jobs',takeoff:'takeoffs'}[k];if(u&&number)(SH.used[u]=SH.used[u]||[]).push(number)}
+const shBtn=(k,id)=>{if(!sb||!shMine(k,id))return'';const n=SH.out.filter(x=>x.k===k&&x.id===id);
+  return`<button class="sm sh-ok" type="button" onclick="shOpen('${k}','${id}')" title="${n.length?esc('Shared with '+n.map(x=>x.to).join(', ')):'Choose who can open this'}">Share${n.length?' · '+n.length:''}</button>`};
+const shNote=(k,id)=>{if(!sb||!ownOnly()||shMine(k,id))return'';const s=shIn(k,id),ed=shCanEdit(k,id);
+  return`<div class="small sh-note" role="note">${s?'Shared by '+esc(s.by||'someone')+'. ':''}${ed?'You can view and edit it.':'View only.'}</div>`};
+/* after a record's form is drawn: Share button for the maker or an Admin, view-only for people who may only look */
+function shDeco(box,col,id){const k=SH_KIND[col];if(!sb||!box||!id||!byId(col,id))return;const h=box.querySelector('h2');if(!h)return;
+  const x=h.querySelector('button:last-of-type');if(x)x.insertAdjacentHTML('beforebegin',shBtn(k,id));h.insertAdjacentHTML('afterend',shNote(k,id));
+  if(shCanEdit(k,id))return;
+  const w=document.createElement('div');w.className='sh-view';w.append(...box.childNodes);box.append(w);
+  w.querySelectorAll('input,select,textarea').forEach(i=>i.disabled=true);
+  w.querySelectorAll('button,a.btn').forEach(b=>{const c=b.getAttribute('onclick')||'';if(b===x){b.classList.add('sh-ok');if(col==='estimates')b.setAttribute('onclick','closeM()')}
+    else if(/^closeM2?\(\)$|^(proPreview|proPdf|proPrint|mcPreview|mcPdf)|open(Job|Est|Inv|Agr|Site)\(/.test(c)){b.classList.add('sh-ok');if(b.textContent==='Cancel')b.textContent='Close'}})}
+{const wrap=(f,col)=>function(){const r=f.apply(this,arguments);if(edit&&edit.obj)shDeco($('#modal'),col,edit.obj.id);return r};
+ drawEst=wrap(drawEst,'estimates');drawJob=wrap(drawJob,'jobs');mcDraw=wrap(mcDraw,'agreements');
+ const oc=openCust;openCust=function(id,pre,back){const r=oc.apply(this,arguments);if(id)shDeco($(['job','call','est'].includes(back)?'#modal2':'#modal'),'customers',id);return r};
+ const gone=(f,col,w)=>function(id){if(sb&&id&&!byId(col,id)){toast('That '+w+' isn’t shared with you');return}return f.apply(this,arguments)};
+ openEst=gone(openEst,'estimates','proposal');openJob=gone(openJob,'jobs','job');openAgr=gone(openAgr,'agreements','contract');openCust=gone(openCust,'customers','customer');
+ /* something was shared or taken back while the page is open: bring in the new lists */
+ const ln=loadNotifs;let seen=null;loadNotifs=async function(){await ln();const s=(S.notifs||[]).filter(x=>x.kind==='share').map(x=>x.id).sort().join();
+  if(seen!==null&&s!==seen)shRefresh();seen=s}}
+async function shRefresh(){try{await sbLoadAll();if(!PL.cur){PL.rows=null}schedRender()}catch(_){}}
+async function shGo(link){const[k,id]=String(link||'').split(':');await shRefresh();
+  if(k==='takeoff'){location.hash='plans';await plOpen(id)}
+  else if(k==='estimate')openEst(id);else if(k==='job')openJob(id);else if(k==='customer')openCust(id);else if(k==='agreement')openAgr(id)}
+
+let SHD=null;
+async function shOpen(k,id){const[p,l]=await Promise.all([sb.rpc('share_people'),sb.rpc('share_list',{p_kind:k,p_id:id})]);
+  if(p.error||l.error)return toast(sbErr(p.error||l.error));SHD={k,id,people:p.data||[],has:Object.fromEntries((l.data||[]).map(x=>[x.id,x]))};shDraw()}
+function shDraw(){const{k,people,has}=SHD,[inc,not]=SH_WITH[k],A=SH_AREA[k];
+  $('#modal2').innerHTML=`<h2>Share this ${SH_WORD[k]}<button class="sm" aria-label="Close" onclick="closeM2()">✕</button></h2>
+  <p class="small" style="margin:0 0 6px"><b>They get:</b> ${inc}.</p><p class="small" style="margin:0 0 12px"><b>Not included:</b> ${not}.</p>
+  ${people.length?people.map(t=>{const s=has[t.id],w=[];if(!t.login)w.push('No login yet. They will see it once they have one.');
+     if(!(t.areas||[]).includes('*')&&!(t.areas||[]).includes(A[0]))w.push(`Their role doesn’t open ${esc(A[1])}, so they can’t get to it yet.`);
+     if(k==='takeoff'&&!t.prices)w.push('They won’t see prices or vendor quotes.');
+     return`<div class="row" style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><label for="sh_${t.id}" style="flex:1;min-width:0;margin:0;text-transform:none;font-size:14px;color:var(--txt)">${esc(t.name)}${t.title?` <span class="mut small">${esc(t.title)}</span>`:''}${w.map(x=>`<span class="small mut" style="display:block;font-weight:400">${x}</span>`).join('')}</label>
+     <select id="sh_${t.id}" style="width:auto;flex:none" onchange="shSet('${t.id}',this)">${[['','No access'],['view','Can view'],['edit','Can edit']].map(([v,n])=>`<option value="${v}" ${v===(s?(s.edit?'edit':'view'):'')?'selected':''}>${n}</option>`).join('')}</select></div>`}).join('')
+   :'<div class="empty">Nobody else uses the office app yet. Add people in Users & Access.</div>'}
+  <p class="small mut" style="border-top:1px solid var(--line);padding-top:10px;margin:0">Each change is saved right away. Admins always see everything. Only you and Admins can share this or delete it.</p>
+  <div class="mfoot"><span class="sp"></span><button class="pri" onclick="closeM2()">Done</button></div>`;$('#ov2').classList.add('show')}
+async function shSet(to,sel){const{k,id,people,has}=SHD,t=people.find(x=>x.id===to)||{},val=sel.value;sel.disabled=true;
+  const{error}=val?await sb.rpc('share_record',{p_kind:k,p_id:id,p_to:to,p_edit:val==='edit'}):await sb.rpc('unshare_record',{p_kind:k,p_id:id,p_to:to});sel.disabled=false;
+  if(error){sel.value=has[to]?(has[to].edit?'edit':'view'):'';return toast('Not changed: '+sbErr(error))}
+  if(val)has[to]={id:to,edit:val==='edit'};else delete has[to];toast(val?`${t.name} can now ${val} it`:`${t.name} can’t open it any more`);
+  await shLoad();const n=SH.out.filter(x=>x.k===k&&x.id===id).length;document.querySelectorAll(`button[onclick="shOpen('${k}','${id}')"]`).forEach(b=>b.textContent='Share'+(n?' · '+n:''));
+  if(k==='takeoff'&&PL.cur&&PL.cur.id===id){PL.log=null;if(PL.tab==='history')render()}}
+
 
 route();init();
 </script>
