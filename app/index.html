@@ -1634,6 +1634,7 @@ async function sbLoadAll(){
   jobs.push((async()=>{const{data}=await sb.from('company_settings').select('*').eq('id',1).maybeSingle();if(data)setSettings(data)})());
   jobs.push(loadPortalUsers());
   jobs.push(shLoad());
+  jobs.push(joinLoad());
   jobs.push((async()=>{const{data}=await sb.from('app_roles').select('*').order('builtin',{ascending:false});S.roles=data||[]})());
   await Promise.all(jobs)}
 async function loadPortalUsers(){if(!isAdmin()){S.portalUsers=[];return}const{data}=await sb.from('portal_users').select('*');S.portalUsers=data||[]}
@@ -1708,9 +1709,9 @@ function vUsers(){
   const pu={};(S.portalUsers||[]).forEach(r=>{(pu[r.user_id]=pu[r.user_id]||{email:r.email,name:r.name,cids:[]}).cids.push(r.customer_id)});
   return `<div class="top"><h1>Users & Access</h1>${can('users')?'<button class="pri" onclick="openAddUser()">+ Add person</button>':''}${can('portal_invites')?'<button onclick="openPortalInvite()">+ Give a customer portal access</button>':''}<button onclick="openAppLinks()">Send app install link</button></div>
   <div class="card" style="padding:0;overflow-x:auto"><table><tr><th>Name</th><th>Email</th><th>Access</th><th>Status</th><th>Location notice</th><th></th></tr>
-  ${staff.map(t=>`<tr><td><b>${esc(t.name)}</b><div class="mut small">${esc(t.title||'')}</div></td><td>${esc(t.email||'')}${t.userId?'':' <span class="badge b-Unpaid">no login</span>'}</td><td>${badge(t.access||'Technician')}</td><td>${t.active===false?'<span class="badge b-Canceled">Disabled</span>':'<span class="badge b-Active">Active</span>'}</td>
+  ${staff.map(t=>`<tr><td><b>${esc(t.name)}</b><div class="mut small">${esc(t.title||'')}</div></td><td>${esc(t.email||'')}${t.userId?'':` <span class="badge ${JL[t.id]?'b-Sent':'b-Unpaid'}">${JL[t.id]?'link waiting':'no login'}</span>${can('users')&&t.email&&t.active!==false?` <button class="sm pri" onclick="openJoin('${t.id}')">Join link</button>`:''}`}</td><td>${badge(t.access||'Technician')}</td><td>${t.active===false?'<span class="badge b-Canceled">Disabled</span>':'<span class="badge b-Active">Active</span>'}</td>
    <td class="small">${t.access==='Technician'?(t.locationAckAt?'✓ '+fdate(t.locationAckAt):'<span style="color:var(--warn)">Not yet</span>'):'—'}</td>
-   <td class="r nowrap">${can('users')&&(isAdmin()||roleBase(t.access)!=='Admin')?`<button class="sm" onclick="openUser('${t.id}')">Edit</button>`:''}${t.email?(t.userId?` <button class="sm" onclick="sendReset('${esc(t.email)}',false)">Reset password</button>`:(can('users')?` <button class="sm pri" onclick="sendInvite('${t.id}')">Send login invite</button>`:'')):''}</td></tr>`).join('')}</table></div>
+   <td class="r nowrap">${can('users')&&(isAdmin()||roleBase(t.access)!=='Admin')?`<button class="sm" onclick="openUser('${t.id}')">Edit</button>`:''}${t.email?(t.userId?` <button class="sm" onclick="sendReset('${esc(t.email)}',false)">Reset password</button>`:(can('users')?'':'')):''}</td></tr>`).join('')}</table></div>
   <h3 style="margin:22px 0 10px">Roles & permissions ${can('roles')?'<button class="sm" onclick="openRole()">+ New role</button>':''}</h3>
   <div class="card" style="padding:0;overflow-x:auto"><table><tr><th>Role</th><th>Works like</th><th>Can see</th><th>Permissions</th><th class="r">People</th><th></th></tr>
   ${(S.roles||[]).map(r=>`<tr><td><b>${esc(r.name)}</b>${r.builtin?' <span class="mut small">built-in</span>':''}</td><td>${esc(r.base)}</td><td class="small">${(r.areas||[]).includes('*')?'Everything':(r.areas||[]).map(a=>esc((VIEWS.find(n=>n[0]===a)||[0,0,a==='rebate'?'Rebate portal':a])[2])).join(', ')}</td><td class="small">${r.name==='Admin'?'All':((r.perms||[]).length?(r.perms||[]).length+' of '+Object.keys(PERM_LABEL).length:'none')}</td><td class="r">${S.techs.filter(t=>t.access===r.name).length}</td><td class="r">${r.name==='Admin'?'<span class="mut small">everything</span>':can('roles')?`<button class="sm" onclick="openRole('${esc(r.name)}')">Edit</button>`:''}</td></tr>`).join('')}</table></div>
@@ -1748,8 +1749,8 @@ async function delRole(name){if(S.techs.some(t=>t.access===name)){toast('Move th
 function openAddUser(){if(deny('users'))return;$('#modal2').innerHTML=`<h2>Add a person<button class="sm" onclick="closeM2()">✕</button></h2>
   <div class="fg"><div><label>Full name *</label><input id="nu_name"></div><div><label>Email *</label><input id="nu_email" type="email"></div><div><label>Access</label><select id="nu_access">${opts(roleNames(),'Technician')}</select></div>
   <div><label>Mobile</label><input id="nu_phone"></div><div><label>Job title</label><input id="nu_title" placeholder="Service Tech, Dispatcher…"></div><div><label>Board color</label><input type="color" id="nu_color" value="${['#2f6fde','#1f9d55','#8e44ad','#d35400','#16a085','#c0392b'][S.techs.length%6]}" style="height:38px"></div>
-  <div class="span3"><label>How do they get their password?</label>
-   <label style="display:flex;gap:8px;font-weight:400;color:var(--txt)"><input type="radio" name="nu_how" value="invite" checked style="width:auto"> Email them an invite link to create their own password</label>
+  <div class="span3"><label>How do they get in?</label>
+   <label style="display:flex;gap:8px;font-weight:400;color:var(--txt)"><input type="radio" name="nu_how" value="link" checked style="width:auto"> Send them a join link, by text or WhatsApp. They choose their own password.</label>
    <label style="display:flex;gap:8px;font-weight:400;color:var(--txt);align-items:center"><input type="radio" name="nu_how" value="pw" style="width:auto"> I’ll give them a temporary password: <input id="nu_pw" placeholder="at least 8 characters" style="max-width:220px"></label></div></div>
   <p class="small mut">Technicians sign in on the BHVAC phone app (davidben3833.github.io/bhvac-app/mobile). Rebate team signs in at davidben3833.github.io/bhvac-app/rebate. Office, Dispatchers and Admins sign in here.</p>
   <div class="mfoot"><span class="sp"></span><button onclick="closeM2()">Cancel</button><button class="pri" id="nu_btn" onclick="addUser()">Add person</button></div>`;$('#ov2').classList.add('show')}
@@ -1758,8 +1759,8 @@ async function sendInvite(id){const t=S.techs.find(x=>x.id===id);if(!t||!t.email
   try{await callAdmin('create_staff',{name:t.name,email:t.email,access:t.access||t.role,phone:t.phone||null,title:t.title||null,color:t.color||null,password:null,redirectTo:location.origin+location.pathname});toast('Invite sent to '+t.email+' — he sets his password from that email');setTimeout(()=>location.reload(),1500)}catch(e){toast(e.message||String(e))}}
 async function addUser(){const name=v('nu_name'),email=v('nu_email'),how=(document.querySelector('input[name=nu_how]:checked')||{}).value,pw=v('nu_pw');
   if(!name||!/\S+@\S+\.\S+/.test(email)){toast('Enter a name and a valid email');return}if(how==='pw'&&pw.length<8){toast('Temporary password must be at least 8 characters');return}
-  el('nu_btn').disabled=true;try{await callAdmin('create_staff',{name,email,access:v('nu_access'),phone:v('nu_phone'),title:v('nu_title'),color:v('nu_color'),password:how==='pw'?pw:null,redirectTo:location.origin+location.pathname});
-    closeM2();toast(how==='pw'?name+' added — give them their temporary password':'Invite emailed to '+email)}catch(e){toast(e.message);el('nu_btn').disabled=false}}
+  el('nu_btn').disabled=true;try{const d=await callAdmin('create_staff',{name,email,access:v('nu_access'),phone:v('nu_phone'),title:v('nu_title'),color:v('nu_color'),password:how==='pw'?pw:null,link:how!=='pw'});
+    if(how==='pw'){closeM2();toast(name+' added. Give them their temporary password.')}else{joinShow(d);sbLoadAll().then(render).catch(()=>{})}}catch(e){toast(e.message);if(el('nu_btn'))el('nu_btn').disabled=false}}
 function openUser(id){const t=byId('techs',id);if(!t)return;$('#modal2').innerHTML=`<h2>${esc(t.name)}<button class="sm" onclick="closeM2()">✕</button></h2>
   <div class="fg"><div><label>Full name</label><input id="eu_name" value="${esc(t.name)}"></div><div><label>Access</label><select id="eu_access" ${me&&me.id===id?'disabled':''}>${opts(roleNames().filter(r=>isAdmin()||roleBase(r)!=='Admin'),t.access||'Technician')}</select></div><div><label>Status</label><select id="eu_active" ${me&&me.id===id?'disabled':''}>${opts(['Active','Disabled'],t.active===false?'Disabled':'Active')}</select></div>
   <div><label>Mobile</label><input id="eu_phone" value="${esc(t.phone||'')}"></div><div><label>Job title</label><input id="eu_title" value="${esc(t.title||'')}"></div><div><label>Board color</label><input type="color" id="eu_color" value="${esc(t.color||'#2f6fde')}" style="height:38px"></div></div>
@@ -5491,6 +5492,35 @@ async function shSet(to,sel){const{k,id,people,has}=SHD,t=people.find(x=>x.id===
   if(val)has[to]={id:to,edit:val==='edit'};else delete has[to];toast(val?`${t.name} can now ${val} it`:`${t.name} can’t open it any more`);
   await shLoad();const n=SH.out.filter(x=>x.k===k&&x.id===id).length;document.querySelectorAll(`button[onclick="shOpen('${k}','${id}')"]`).forEach(b=>b.textContent='Share'+(n?' · '+n:''));
   if(k==='takeoff'&&PL.cur&&PL.cur.id===id){PL.log=null;if(PL.tab==='history')render()}}
+
+/* ================= JOIN LINKS =================
+   A new person gets a personal link and sets their own password. It is sent from the Admin's own Messages or WhatsApp;
+   the app itself sends nothing. The link is shown once, right after it is made, and is never kept here. */
+var JL={};
+const JOIN_URL='https://davidben3833.github.io/bhvac-app/join/#';
+async function joinLoad(){if(!sb||!can('users')){JL={};return}const{data,error}=await sb.rpc('join_links');if(!error)JL=data||{}}
+const joinDay=x=>new Date(x).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const joinPhone=p=>{const d=String(p||'').replace(/\D/g,'');return d.length===10?'1'+d:d.length>10?d:''};
+function openJoin(id){const t=byId('techs',id);if(!t)return;if(!JL[id])return joinMake(id);
+  $('#modal2').innerHTML=`<h2>Join link for ${esc(t.name)}<button class="sm" aria-label="Close" onclick="closeM2()">✕</button></h2>
+  <p>A link is waiting. It works until ${joinDay(JL[id])}. For safety it can’t be shown again.</p>
+  <p class="small mut">If they lost it, make a new one. The old link stops working.</p>
+  <div class="mfoot"><button class="danger" onclick="joinCancel('${id}')">Cancel link</button><span class="sp"></span><button class="pri" onclick="joinMake('${id}')">Make a new link</button></div>`;$('#ov2').classList.add('show')}
+async function joinMake(id){$('#modal2').innerHTML='<p role="status">Making the link…</p>';$('#ov2').classList.add('show');
+  try{joinShow(await callAdmin('join_link',{techId:id}))}catch(e){closeM2();toast(e.message||'Could not make the link')}}
+function joinShow(d){JL[d.techId]=d.expires;const url=JOIN_URL+d.token,first=String(d.name||'').split(' ')[0],ph=joinPhone(d.phone),
+  msg=`Hi ${first}, ${me&&me.name?me.name+' added you':'you were added'} to the BHVAC app. Open this link to set your password: ${url}\nIt works once, until ${joinDay(d.expires)}.`,q=encodeURIComponent(msg);
+  $('#modal2').innerHTML=`<h2>Send ${esc(first)} the join link<button class="sm" aria-label="Close" onclick="closeM2()">✕</button></h2>
+  <p>They open it, choose a password, and they’re in. It works once, until ${joinDay(d.expires)}.</p>
+  <div style="display:grid;gap:8px"><a class="btn pri" style="text-align:center" href="sms:${ph?'+'+ph:''}?&body=${q}">Text message</a>
+   <a class="btn" style="text-align:center" href="https://wa.me/${ph}?text=${q}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+   <button id="jl_copy" onclick="joinCopy()">Copy link</button></div>
+  <label for="jl_url" style="margin-top:12px">Link</label><input id="jl_url" readonly value="${esc(url)}" onclick="this.select()">
+  <p class="small mut">${ph?'Messages or WhatsApp opens with the text ready. You press send.':'No mobile number is saved, so you pick who to send it to.'} This is the only time the link is shown.</p>
+  <div class="mfoot"><button class="danger" onclick="joinCancel('${d.techId}')">Cancel link</button><span class="sp"></span><button onclick="closeM2();render()">Done</button></div>`;$('#ov2').classList.add('show')}
+async function joinCopy(){const i=el('jl_url'),b=el('jl_copy');let ok=false;try{await navigator.clipboard.writeText(i.value);ok=true}catch(_){i.focus();i.select();try{ok=document.execCommand('copy')}catch(_){}}
+  if(b)b.textContent=ok?'Copied':'Copy didn’t work. Press and hold the link below.'}
+async function joinCancel(id){try{await callAdmin('join_cancel',{techId:id});delete JL[id];closeM2();render();toast('Link cancelled. It can’t be used any more.')}catch(e){toast(e.message||'Could not cancel')}}
 
 
 route();init();

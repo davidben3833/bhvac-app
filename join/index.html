@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Join BHVAC</title><meta property="og:title" content="Join BHVAC"><meta property="og:description" content="Set your password to start using the BHVAC app."><link rel="icon" href="/bhvac-app/favicon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f5f9;color:#1b2333;line-height:1.45}
+header{background:#111;padding:18px 16px;text-align:center}header img{height:44px}
+main{max-width:460px;margin:0 auto;padding:18px 16px 40px}h1{font-size:24px;margin:0 0 6px}p{margin:0 0 14px}
+.card{background:#fff;border:1px solid #e3e7ef;border-radius:14px;padding:20px}
+label{display:block;font-weight:600;margin:0 0 6px}input[type=password],input[type=text],input[type=email]{width:100%;font-size:17px;padding:13px;border:1px solid #c6ccd8;border-radius:10px;margin-bottom:14px;background:#fff;color:inherit}
+input[readonly]{background:#f3f5f9}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #7aa7ff;outline-offset:2px}
+.show{display:flex;gap:8px;align-items:center;font-weight:400;margin-bottom:16px}.show input{width:18px;height:18px}
+.btn{display:block;text-align:center;background:#111;color:#fff;text-decoration:none;font-weight:700;padding:15px;border-radius:12px;font-size:17px;border:1px solid #111;width:100%;cursor:pointer;margin-top:10px}.btn.sec{background:#fff;color:#111}.btn:disabled{opacity:.6}
+.err{color:#b3261e;margin:0 0 12px;min-height:0}.mut{color:#5c6579;font-size:14px}
+</style></head><body>
+<header><img src="/bhvac-app/email/logo-white.png" alt="BHVAC"></header><main><div class="card" id="m"><p>Opening your link…</p></div></main>
+<script>
+const CFG={"url":"https://uqrbyfjlsohdtjajmbrk.supabase.co","key":"sb_publishable_4wVRpbK7evwjBkt1ek0MrQ_XpQrFgVj","store":"sb-uqrbyfjlsohdtjajmbrk-auth-token"},m=document.getElementById('m'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* the key sits after the #, which phones and message previews never send to a server */
+const token=location.hash.slice(1);
+const call=async b=>{const r=await fetch(CFG.url+'/functions/v1/join',{method:'POST',headers:{'content-type':'application/json',apikey:CFG.key},body:JSON.stringify({token,...b})});return r.json()};
+const dead=(t,used)=>{m.innerHTML=`<h1>${used?'You already joined':'This link can’t be used'}</h1><p>${esc(t)}</p>${used?'<a class="btn" href="/bhvac-app/app/">Sign in</a>':''}`};
+let who;
+async function start(){let d;try{d=await call({action:'check'})}catch(_){m.innerHTML='<h1>No connection</h1><p>Check your internet and try again.</p><button class="btn" onclick="location.reload()">Try again</button>';return}
+  if(!d.ok)return dead(d.error||'Ask the person who sent it for a new one.',d.used);who=d;
+  m.innerHTML=`<h1>Welcome, ${esc(String(d.name||'').split(' ')[0])}</h1><p>Choose a password to start using the BHVAC app.</p>
+  <form id="f"><label for="em">You sign in with</label><input id="em" type="email" value="${esc(d.email)}" readonly autocomplete="username">
+  <label for="p1">New password <span class="mut">(at least 8 characters)</span></label><input id="p1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+  <label class="show"><input type="checkbox" id="sh"> Show password</label>
+  <p class="err" id="er" role="alert"></p><button class="btn" id="go">Set password and join</button></form>`;
+  document.getElementById('sh').onchange=e=>{document.getElementById('p1').type=e.target.checked?'text':'password'};
+  document.getElementById('f').onsubmit=join}
+async function join(e){e.preventDefault();const p=document.getElementById('p1').value,er=document.getElementById('er'),go=document.getElementById('go');er.textContent='';
+  if(p.length<8){er.textContent='Use at least 8 characters.';return}go.disabled=true;go.textContent='One moment…';let d;
+  try{d=await call({action:'accept',password:p})}catch(_){d={error:'No connection. Check your internet and try again.'}}
+  if(!d.ok){if(d.used)return dead(d.error,1);er.textContent=d.error||'Something went wrong. Please try again.';go.disabled=false;go.textContent='Set password and join';return}
+  history.replaceState(null,'',location.pathname);
+  /* sign them in on this phone or computer, so the app opens by itself */
+  try{const r=await fetch(CFG.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'content-type':'application/json',apikey:CFG.key},body:JSON.stringify({email:who.email,password:p})}),s=await r.json();
+    if(s.access_token)localStorage.setItem(CFG.store,JSON.stringify({...s,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600)}))}catch(_){}
+  m.innerHTML=`<h1>You’re in</h1><p>From now on, sign in with <b>${esc(who.email)}</b> and your new password.</p><a class="btn" href="/bhvac-app/app/">Open BHVAC</a><a class="btn sec" href="/bhvac-app/install/?app=staff">Put the app on my phone</a>`}
+start();addEventListener('hashchange',()=>location.reload());
+</script></body></html>
