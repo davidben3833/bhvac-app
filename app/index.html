@@ -5579,21 +5579,32 @@ async function shGo(link){const[k,id]=String(link||'').split(':');await shRefres
 let SHD=null;
 async function shOpen(k,id){const[p,l]=await Promise.all([sb.rpc('share_people'),sb.rpc('share_list',{p_kind:k,p_id:id})]);
   if(p.error||l.error)return toast(sbErr(p.error||l.error));SHD={k,id,people:p.data||[],has:Object.fromEntries((l.data||[]).map(x=>[x.id,x]))};shDraw()}
-function shDraw(){const{k,has}=SHD,people=SHD.people.filter(t=>k==='rebate'?t.base!=='Dispatcher':t.base!=='Rebate'),[inc,not]=SH_WITH[k],A=SH_AREA[k];
+const shPeople=()=>SHD.people.filter(t=>SHD.k==='rebate'?t.base!=='Dispatcher':t.base!=='Rebate');
+function shWarn(t){const k=SHD.k,A=SH_AREA[k],w=[];if(!t.login)w.push('No login yet. They will see it once they have one.');
+  if(!(t.areas||[]).includes('*')&&!(t.areas||[]).includes(A[0]))w.push(`Their role doesn’t open ${esc(A[1])}, so they can’t get to it yet.`);
+  if(k==='takeoff'&&!t.prices)w.push('They won’t see prices or vendor quotes.');return w.map(x=>`<span class="small mut" style="display:block;font-weight:400">${x}</span>`).join('')}
+const shName=t=>t.name+(t.title?' · '+t.title:'');
+const shOpts=f=>`<option value="">Choose a person…</option>`+shPeople().filter(t=>!SHD.has[t.id]&&shName(t).toLowerCase().includes((f||'').trim().toLowerCase())).map(t=>`<option value="${t.id}">${esc(shName(t))}</option>`).join('');
+function shFind(f){const s=el('sh_who');s.innerHTML=shOpts(f);if(f.trim()&&s.options.length===2)s.selectedIndex=1;shPick()}
+function shPick(){const t=shPeople().find(x=>x.id===v('sh_who'));el('sh_go').disabled=!t;el('sh_warn').innerHTML=t?shWarn(t):''}
+/* choose a person, view or edit, Share; below it only the people who already have it */
+function shDraw(){const{k,has}=SHD,people=shPeople(),[inc,not]=SH_WITH[k],left=people.filter(t=>!has[t.id]),on=people.filter(t=>has[t.id]);
   $('#modal2').innerHTML=`<h2>Share this ${SH_WORD[k]}<button class="sm" aria-label="Close" onclick="closeM2()">✕</button></h2>
   <p class="small" style="margin:0 0 6px"><b>They get:</b> ${inc}.</p><p class="small" style="margin:0 0 12px"><b>Not included:</b> ${not}.</p>
-  ${people.length?people.map(t=>{const s=has[t.id],w=[];if(!t.login)w.push('No login yet. They will see it once they have one.');
-     if(!(t.areas||[]).includes('*')&&!(t.areas||[]).includes(A[0]))w.push(`Their role doesn’t open ${esc(A[1])}, so they can’t get to it yet.`);
-     if(k==='takeoff'&&!t.prices)w.push('They won’t see prices or vendor quotes.');
-     return`<div class="row" style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><label for="sh_${t.id}" style="flex:1;min-width:0;margin:0;text-transform:none;font-size:14px;color:var(--txt)">${esc(t.name)}${t.title?` <span class="mut small">${esc(t.title)}</span>`:''}${w.map(x=>`<span class="small mut" style="display:block;font-weight:400">${x}</span>`).join('')}</label>
-     <select id="sh_${t.id}" style="width:auto;flex:none" onchange="shSet('${t.id}',this)">${[['','No access'],['view','Can view'],['edit','Can edit']].map(([v,n])=>`<option value="${v}" ${v===(s?(s.edit?'edit':'view'):'')?'selected':''}>${n}</option>`).join('')}</select></div>`}).join('')
-   :'<div class="empty">Nobody else uses the office app yet. Add people in Users & Access.</div>'}
-  <p class="small mut" style="border-top:1px solid var(--line);padding-top:10px;margin:0">Each change is saved right away. Admins always see everything. Only you and Admins can share this or delete it.</p>
-  <div class="mfoot"><span class="sp"></span><button class="pri" onclick="closeM2()">Done</button></div>`;$('#ov2').classList.add('show')}
-async function shSet(to,sel){const{k,id,people,has}=SHD,t=people.find(x=>x.id===to)||{},val=sel.value;sel.disabled=true;
-  const{error}=val?await sb.rpc('share_record',{p_kind:k,p_id:id,p_to:to,p_edit:val==='edit'}):await sb.rpc('unshare_record',{p_kind:k,p_id:id,p_to:to});sel.disabled=false;
-  if(error){sel.value=has[to]?(has[to].edit?'edit':'view'):'';return toast('Not changed: '+sbErr(error))}
-  if(val)has[to]={id:to,edit:val==='edit'};else delete has[to];toast(val?`${t.name} can now ${val} it`:`${t.name} can’t open it any more`);
+  ${!people.length?'<div class="empty">Nobody else uses the office app yet. Add people in Users & Access.</div>':left.length?`<div>
+   ${left.length>10?`<input id="sh_find" type="search" placeholder="Search by name" aria-label="Search by name" autocomplete="off" oninput="shFind(this.value)" style="margin-bottom:8px">`:''}
+   <label for="sh_who">Share with</label><select id="sh_who" onchange="shPick()" style="width:100%">${shOpts()}</select><div id="sh_warn" style="margin-top:4px"></div>
+   <div style="display:flex;gap:10px;margin-top:8px"><select id="sh_how" aria-label="What they can do" style="flex:1;min-width:0"><option value="view">Can view</option><option value="edit">Can edit</option></select><button id="sh_go" class="pri" disabled onclick="shAdd()">Share</button></div></div>`:'<p class="small mut">Everyone in the office already has it.</p>'}
+  <div style="margin-top:16px"><b class="small">Who has it</b>${on.map(t=>`<div class="sh-on" style="display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:0;font-size:14px;font-weight:600">${esc(t.name)}${t.title?` <span class="mut small">${esc(t.title)}</span>`:''}${shWarn(t)}</div>
+     <select aria-label="What ${esc(t.name)} can do" style="width:auto;flex:none" onchange="shSet('${t.id}',this.value,this)"><option value="view">Can view</option><option value="edit" ${has[t.id].edit?'selected':''}>Can edit</option></select><button class="sm" style="flex:none" aria-label="Remove ${esc(t.name)}" onclick="shSet('${t.id}','',this)">Remove</button></div>`).join('')||'<p class="small mut" style="margin:6px 0 0">Only the person who made it, and Admins.</p>'}</div>
+  <p class="small mut" style="border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0">Admins always see everything. Only the person who made this, and Admins, can share or delete it.</p>
+  <div class="mfoot"><span class="sp"></span><button onclick="closeM2()">Done</button></div>`;$('#ov2').classList.add('show')}
+const shAdd=()=>v('sh_who')&&shSet(v('sh_who'),v('sh_how'),el('sh_go'));
+async function shSet(to,val,ctl){const S0=SHD,{k,id,people,has}=S0,t=people.find(x=>x.id===to)||{};ctl.disabled=true;
+  const{error}=val?await sb.rpc('share_record',{p_kind:k,p_id:id,p_to:to,p_edit:val==='edit'}):await sb.rpc('unshare_record',{p_kind:k,p_id:id,p_to:to});
+  if(error)toast('Not changed: '+sbErr(error));
+  else{if(val)has[to]={id:to,edit:val==='edit'};else delete has[to];toast(val?`${t.name} can now ${val} it`:`${t.name} can’t open it any more`)}
+  if(SHD===S0&&$('#ov2').classList.contains('show')&&$('#modal2 .mfoot'))shDraw();if(error)return;
   await shLoad();const n=SH.out.filter(x=>x.k===k&&x.id===id).length;document.querySelectorAll(`button[onclick="shOpen('${k}','${id}')"]`).forEach(b=>b.textContent='Share'+(n?' · '+n:''));
   if(k==='takeoff'&&PL.cur&&PL.cur.id===id){PL.log=null;if(PL.tab==='history')render()}}
 

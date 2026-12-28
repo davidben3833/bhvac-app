@@ -969,20 +969,32 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 document.addEventListener('drop',e=>{if(shRO()){e.stopPropagation();e.preventDefault()}},true);
 async function shOpen(p){let people,has;
   try{const[a,b]=await Promise.all([q(sb.rpc('share_people')),q(sb.rpc('share_list',{p_kind:'rebate',p_id:p.id}))]);people=(a||[]).filter(t=>['Office','Rebate'].includes(t.base));has=Object.fromEntries((b||[]).map(x=>[x.id,x]))}catch(e){return toast(e.message)}
-  const m=modal(`<h3>Share this rebate job</h3>
-  <p class="small" style="margin:0 0 6px"><b>They get:</b> the project with its units, photos, files, options and supplier quotes, plus the customer’s name and address.</p>
-  <p class="small" style="margin:0 0 12px"><b>Not included:</b> the proposal made from it. Share that from Proposals.</p>
-  ${people.map(t=>{const s=has[t.id],w=[];if(!t.login)w.push('No login yet. They will see it once they have one.');if(t.base==='Office'&&!(t.areas||[]).includes('*')&&!(t.areas||[]).includes('rebates'))w.push('Their role doesn’t open Rebates, so they can’t get to it yet.');
-    return`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)"><label for="sh_${t.id}" style="flex:1;min-width:0;margin:0;text-transform:none;letter-spacing:0;font-size:15px;color:var(--txt)">${esc(t.name)}${t.title?` <span class="mut small">${esc(t.title)}</span>`:''}${w.map(x=>`<span class="small mut" style="display:block;font-weight:400">${x}</span>`).join('')}</label>
-    <select id="sh_${t.id}" data-to="${t.id}" style="width:auto;flex:none">${[['','No access'],['view','Can view'],['edit','Can edit']].map(([v,n])=>`<option value="${v}" ${v===(s?(s.edit?'edit':'view'):'')?'selected':''}>${n}</option>`).join('')}</select></div>`}).join('')||'<p class="mut">Nobody else can open rebate jobs yet. Add people in Users & Access.</p>'}
-  <p class="small mut" style="border-top:1px solid var(--line);padding-top:10px;margin:0">Each change is saved right away. Admins always see everything. This is only for people in the company; the partner’s portal has its own tick box.</p>
-  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="pri" id="cx">Done</button></div>`);
-  m.querySelector('#cx').onclick=()=>m.remove();
-  m.querySelectorAll('[data-to]').forEach(s=>s.onchange=async()=>{const id=s.dataset.to,t=people.find(x=>x.id===id),val=s.value;s.disabled=true;
+  const m=modal('<div id="shb"></div>'),box=m.querySelector('#shb'),nm=t=>t.name+(t.title?' · '+t.title:'');
+  const warn=t=>[!t.login&&'No login yet. They will see it once they have one.',t.base==='Office'&&!(t.areas||[]).includes('*')&&!(t.areas||[]).includes('rebates')&&'Their role doesn’t open Rebates, so they can’t get to it yet.'].filter(Boolean).map(x=>`<span class="small mut" style="display:block;font-weight:400">${x}</span>`).join('');
+  const opts=f=>'<option value="">Choose a person…</option>'+people.filter(t=>!has[t.id]&&nm(t).toLowerCase().includes((f||'').trim().toLowerCase())).map(t=>`<option value="${t.id}">${esc(nm(t))}</option>`).join('');
+  /* choose a person, view or edit, Share; below it only the people who already have it */
+  const draw=()=>{const left=people.filter(t=>!has[t.id]),on=people.filter(t=>has[t.id]),$b=s=>box.querySelector(s);
+    box.innerHTML=`<h3>Share this rebate job</h3>
+    <p class="small" style="margin:0 0 6px"><b>They get:</b> the project with its units, photos, files, options and supplier quotes, plus the customer’s name and address.</p>
+    <p class="small" style="margin:0 0 12px"><b>Not included:</b> the proposal made from it. Share that from Proposals.</p>
+    ${!people.length?'<p class="mut">Nobody else can open rebate jobs yet. Add people in Users & Access.</p>':left.length?`${left.length>10?'<input id="sh_find" type="search" placeholder="Search by name" aria-label="Search by name" autocomplete="off" style="margin-bottom:8px">':''}
+     <label for="sh_who">Share with</label><select id="sh_who">${opts()}</select><div id="sh_warn" style="margin-top:4px"></div>
+     <div style="display:flex;gap:10px;margin-top:8px"><select id="sh_how" aria-label="What they can do" style="flex:1;min-width:0"><option value="view">Can view</option><option value="edit">Can edit</option></select><button id="sh_go" class="pri" disabled>Share</button></div>`:'<p class="small mut">Everyone who can open rebate jobs already has it.</p>'}
+    <div style="margin-top:16px"><b class="small">Who has it</b>${on.map(t=>`<div class="sh-on" style="display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:0;font-size:15px;font-weight:600">${esc(t.name)}${t.title?` <span class="mut small">${esc(t.title)}</span>`:''}${warn(t)}</div>
+      <select data-to="${t.id}" aria-label="What ${esc(t.name)} can do" style="width:auto;flex:none"><option value="view">Can view</option><option value="edit" ${has[t.id].edit?'selected':''}>Can edit</option></select><button class="sm" data-off="${t.id}" aria-label="Remove ${esc(t.name)}" style="flex:none">Remove</button></div>`).join('')||'<p class="small mut" style="margin:6px 0 0">Only the person who made it, and Admins.</p>'}</div>
+    <p class="small mut" style="border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0">Admins always see everything. This is only for people in the company; the partner’s portal has its own tick box.</p>
+    <div class="row" style="margin-top:14px"><span class="sp"></span><button id="cx">Done</button></div>`;
+    $b('#cx').onclick=()=>m.remove();
+    const who=$b('#sh_who');if(who){const pick=()=>{const t=people.find(x=>x.id===who.value);$b('#sh_go').disabled=!t;$b('#sh_warn').innerHTML=t?warn(t):''};who.onchange=pick;
+      if($b('#sh_find'))$b('#sh_find').oninput=e=>{who.innerHTML=opts(e.target.value);if(e.target.value.trim()&&who.options.length===2)who.selectedIndex=1;pick()};
+      $b('#sh_go').onclick=e=>who.value&&set(who.value,$b('#sh_how').value,e.currentTarget)}
+    box.querySelectorAll('[data-to]').forEach(s=>s.onchange=()=>set(s.dataset.to,s.value,s));box.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>set(b.dataset.off,'',b))};
+  const set=async(id,val,ctl)=>{const t=people.find(x=>x.id===id);ctl.disabled=true;
     try{await q(val?sb.rpc('share_record',{p_kind:'rebate',p_id:p.id,p_to:id,p_edit:val==='edit'}):sb.rpc('unshare_record',{p_kind:'rebate',p_id:p.id,p_to:id}));
-      if(val)has[id]={id,edit:val==='edit'};else delete has[id];toast(val?`${t.name} can now ${val} it`:`${t.name} can’t open it any more`);
+      if(val)has[id]={id,edit:val==='edit'};else delete has[id];toast(val?`${t.name} can now ${val} it`:`${t.name} can’t open it any more`);draw();
       await shLoad();const b=$('#shr'),n=shOut(p).length;if(b)b.textContent='Share'+(n?' · '+n:'')}
-    catch(e){s.value=has[id]?(has[id].edit?'edit':'view'):'';toast('Not changed: '+e.message)}s.disabled=false})}
+    catch(e){toast('Not changed: '+e.message);draw()}};
+  draw()}
 boot();
 </script>
 <script src="/bhvac-app/dnd.js?v=1"></script>
