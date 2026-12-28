@@ -3601,19 +3601,41 @@ function plGc(x){const c=S.customers.find(y=>x&&(y.company||y.name||'').toLowerC
 function plStatus(s){PL.cur.status=s;if(!['Waiting on quotes'].includes(s)&&s!=='New')PL.cur.waiting='';plSave();render();if(s==='Won')plWon();if(s==='Lost'){const w=prompt('Why did we lose it? (optional)');if(w){PL.cur.lost=w;plSave()}}}
 /* ---------- plans ---------- */
 const plFile=id=>PL.cur.files.find(f=>f.id===id);
-function plPlans(e){const ed=plEdit(),L=e.files.filter(f=>f.kind!=='quote'),row=f=>`<div style="display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;${f.old?'opacity:.6':''}"><div style="flex:1;min-width:200px;overflow-wrap:anywhere"><a href="#" onclick="plFileOpen('${f.id}');return false"><b>${esc(f.name)}</b></a> <span class="small mut">${bfSize(f.size)} · Rev ${f.rev||1} · ${fdate(f.at)}${f.by?' · '+esc(f.by):''}</span>${f.old?' <span class="badge">Old set</span>':''}${f.path?'':' <span class="small" style="color:var(--bad)">Not kept: over 50 MB. Add it again to read or measure it'+(Object.entries(e.sheets||{}).some(([k,s])=>s.img&&k.startsWith(f.id+'#'))?'. The measured sheets are kept as pictures':'')+'</span>'}</div>
+function plPlans(e){const ed=plEdit(),L=e.files.filter(f=>f.kind!=='quote'),row=f=>`<div style="display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;${f.old?'opacity:.6':''}"><div style="flex:1;min-width:200px;overflow-wrap:anywhere"><a href="#" onclick="plFileOpen('${f.id}');return false"><b>${esc(f.name)}</b></a> <span class="small mut">${bfSize(f.size)} · Rev ${f.rev||1} · ${fdate(f.at)}${f.by?' · '+esc(f.by):''}</span>${f.old?' <span class="badge">Old set</span>':''}${f.path?'':' <span class="small" style="color:var(--bad)">Not saved. Add it again to save it'+(Object.entries(e.sheets||{}).some(([k,s])=>s.img&&k.startsWith(f.id+'#'))?'. The measured sheets are kept as pictures':'')+'</span>'}</div>
    ${/\.pdf$/i.test(f.name)?`<button class="sm" onclick="plMeasure('${f.id}')">Measure</button>${ed?`<button class="sm" onclick="plMarks('${f.id}')">Use markups</button>`:''}`:''}${ed?`<button class="sm" onclick="plOld('${f.id}')">${f.old?'Make current':'Mark old'}</button>`:''}</div>`;
   return`<div class="card" style="margin-bottom:12px"><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:6px"><b>Drawings, specs and addenda</b><span class="sp"></span>${ed?`<label class="btn sm" style="cursor:pointer">+ Add files<input type="file" multiple hidden accept="${BF_ACC}" onchange="plAddFiles(this.files);this.value=''"></label>${L.some(f=>!f.old)?`<button class="sm" onclick="plRev()">New revision</button><button class="sm pri" ${PL.ai?'disabled':''} onclick="plRead()">${PL.ai?'Reading…':'Read the plans'}</button><button class="sm" ${PL.ai?'disabled':''} onclick="plTraceRun()">Measure duct and pipe only</button>`:''}`:''}</div>
   ${L.map(row).join('')||'<div class="empty">Add the plans and specs to start. Drop them here or press + Add files.</div>'}
+  <div class="small" id="pl_up" role="status" style="margin-top:8px">${esc(PL.up||'')}</div>
   <div class="small" id="pl_ai" role="status" style="margin-top:8px;${PL.aiErr?'color:var(--bad)':''}">${esc(PL.aiErr||PL.aiMsg||'')}</div>
   ${(e.unread||[]).length?`<div class="box small" style="margin-top:8px;border-left:4px solid var(--warn)"><b>Not read</b><ul style="margin:4px 0 0;padding-left:18px">${e.unread.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>
   <div class="card"><label for="pl_note"><b>Your instructions for this bid</b></label><textarea id="pl_note" rows="5" style="width:100%" ${ed?'':'disabled'} placeholder="e.g. HVAC only. No boiler. Line all supply duct within 15 ft of the unit. Fans by owner. Carry 2 extra dampers per floor." onchange="plSet('note',this.value)">${esc(e.note||'')}</textarea><div class="small mut">The AI follows these when it reads the plans and matches quotes. You can change them and read again at any time.</div></div>${plSheets(e)}`}
-async function plAddFiles(fs,kind){const e=PL.cur,out=[];for(const f of[...fs]){const id=uid(),r={id,name:f.name,size:f.size,rev:e.rev||1,at:new Date().toISOString(),by:me?.name||'',...(kind?{kind}:{})};PL.files[id]=f;
-    if(f.size<=50*1048576){toast('Uploading '+f.name+'…');const path=`${e.id}/${kind==='quote'?'quotes':'plans'}/${Date.now()}-${f.name.replace(/[^\w.\-]+/g,'_').slice(-80)}`;const{error}=await sb.storage.from('plan-files').upload(path,f,{contentType:f.type||'application/octet-stream'});if(error){toast(f.name+': '+sbErr(error));continue}r.path=path}
-    e.files.push(r);out.push(r);if(e.status==='New')e.status='Takeoff';plSave()}
-  if(PL.cur===e)render();return out}
-async function plBlob(f){if(PL.files[f.id])return PL.files[f.id];if(!f.path)throw new Error('This file was too big to keep. Add it again');const{data,error}=await sb.storage.from('plan-files').download(f.path);if(error)throw error;return PL.files[f.id]=new File([data],f.name,{type:data.type})}
-async function plFileOpen(id){const f=plFile(id);if(f.path)return sfOpen('plan-files',f.path);try{window.open(URL.createObjectURL(await plBlob(f)),'_blank','noopener')}catch(x){toast(x.message)}}
+/* Storage takes 50 MB in one piece, so a bigger file is saved in parts and joined again when it is opened */
+const PL_PART=20*1048576,PL_WHOLE=45*1048576,PL_MAXF=300*1048576,plBkt=()=>sb.storage.from('plan-files');
+function plUpSay(t){PL.up=t;const d=el('pl_up');if(d)d.textContent=t;else if(t)toast(t)}
+const plUpStay=ev=>{ev.preventDefault();ev.returnValue=''};
+async function plTry(fn){for(let n=0;;n++){let r;try{r=await fn()}catch(x){r={error:x}}if(!r.error||n>=3)return r;await new Promise(k=>setTimeout(k,800*(n+1)))}}
+async function plUpload(e,f,kind){const base=`${e.id}/${kind==='quote'?'quotes':'plans'}/${Date.now()}-${f.name.replace(/[^\w.\-]+/g,'_').slice(-80)}`;
+  if(f.size<=PL_WHOLE){plUpSay('Saving '+f.name+'…');const{error}=await plBkt().upload(base,f,{contentType:f.type||'application/octet-stream'});if(error)throw error;return{path:base}}
+  if(f.size>PL_MAXF)throw new Error(`it is over ${PL_MAXF/1048576} MB`);
+  const parts=[],n=Math.ceil(f.size/PL_PART);
+  try{for(let i=0;i<n;i++){plUpSay(`Saving ${f.name}: ${Math.round(i/n*100)}%. Keep this page open.`);const bl=f.slice(i*PL_PART,(i+1)*PL_PART);let t=0,at;
+      const{error}=await plTry(()=>{at=`${base}.part${i+1}of${n}${t++?'-try'+t:''}`;return plBkt().upload(at,bl,{contentType:'application/octet-stream',cacheControl:'31536000'})});if(error)throw error;parts.push(at)}}
+  catch(x){if(parts.length)await plBkt().remove(parts).catch(()=>{});throw x}
+  return{path:parts[0],parts}}
+async function plAddFiles(fs,kind){const e=PL.cur,out=[];addEventListener('beforeunload',plUpStay);
+  try{for(const f of[...fs]){/* the same file again: keep the first entry, with its measurements, and only save the file */
+    const was=e.files.find(x=>!x.path&&!kind&&x.kind!=='quote'&&x.name===f.name&&x.size===f.size),r=was||{id:uid(),name:f.name,size:f.size,rev:e.rev||1,at:new Date().toISOString(),by:me?.name||'',...(kind?{kind}:{})};PL.files[r.id]=f;let up;
+    try{up=await plUpload(e,f,kind)}catch(x){toast(`${f.name} was not saved: ${sbErr(x)}`);if(f.size<=PL_WHOLE)continue}
+    if(PL.cur?.id!==e.id){if(up)await plBkt().remove(up.parts||[up.path]).catch(()=>{});toast(`${f.name} was not added because the bid was closed. Open the bid and add it again`);break}
+    const c=PL.cur,at=c.files.find(x=>x.id===r.id);if(at)Object.assign(at,up||{});else c.files.push(Object.assign(r,up||{}));out.push(at||r);if(c.status==='New')c.status='Takeoff';plSave()}}
+  finally{removeEventListener('beforeunload',plUpStay);plUpSay('')}
+  if(PL.cur?.id===e.id)render();return out}
+async function plBlob(f){if(PL.files[f.id])return PL.files[f.id];if(!f.path)throw new Error('This file was not saved. Add it again');
+  if(!f.parts){const{data,error}=await plBkt().download(f.path);if(error)throw error;return PL.files[f.id]=new File([data],f.name,{type:data.type})}
+  const got=[];for(let i=0;i<f.parts.length;i++){toast(`Opening ${f.name}: ${Math.round(i/f.parts.length*100)}%`);const{data,error}=await plTry(()=>plBkt().download(f.parts[i]));if(error)throw error;got.push(data)}
+  const bl=new File(got,f.name,{type:/\.pdf$/i.test(f.name)?'application/pdf':''});if(bl.size!==f.size)throw new Error(`${f.name} did not open completely. Try again`);return PL.files[f.id]=bl}
+async function plFileOpen(id){const f=plFile(id);if(f.path&&!f.parts)return sfOpen('plan-files',f.path);/* open the tab now, or the browser blocks it after the wait */
+  const w=window.open('','_blank');try{const u=URL.createObjectURL(await plBlob(f));if(w){w.opener=null;w.location=u}else{const a=document.createElement('a');a.href=u;a.download=f.name;a.click()}}catch(x){w?.close();toast(sbErr(x))}}
 function plOld(id){const f=plFile(id);f.old=!f.old;plSave();render()}
 function plRev(){const e=PL.cur;if(!confirm(`Start revision ${(e.rev||1)+1}? The current plans are marked as old and kept. Your takeoff stays, so you can change only what is different.`))return;e.rev=(e.rev||1)+1;e.files.forEach(f=>{if(f.kind!=='quote')f.old=true});plSave();render()}
 /* ---------- the AI reads the plans ---------- */
@@ -3864,7 +3886,7 @@ const PM={};
 const PM_SC=[['4.5','1/16" = 1 ft'],['6.75','3/32" = 1 ft'],['9','1/8" = 1 ft'],['13.5','3/16" = 1 ft'],['18','1/4" = 1 ft'],['27','3/8" = 1 ft'],['36','1/2" = 1 ft'],['54','3/4" = 1 ft'],['72','1" = 1 ft'],['7.2','1" = 10 ft'],['3.6','1" = 20 ft']];
 async function plMeasure(id,page,fit){try{const f=plFile(id);toast('Opening '+f.name+'…');let pdf;
   if(!PL.files[id]&&!f.path){/* the file was too big to keep: show the saved pictures of its measured sheets */
-    const K=Object.entries(PL.cur.sheets||{}).filter(([k,s])=>k.startsWith(id+'#')&&s.img).map(([k,s])=>[+k.split('#')[1],s]);if(!K.length)throw new Error('This file was too big to keep. Add it again');
+    const K=Object.entries(PL.cur.sheets||{}).filter(([k,s])=>k.startsWith(id+'#')&&s.img).map(([k,s])=>[+k.split('#')[1],s]);if(!K.length)throw new Error('This file was not saved. Add it again');
     pdf={pics:Object.fromEntries(K),numPages:Math.max(...K.map(x=>x[0])),destroy(){}};if(!pdf.pics[page])page=K[0][0]}
   else{const L=await pdfLib();pdf=await L.getDocument({data:await(await plBlob(f)).arrayBuffer()}).promise}
   if(PM.pdf)PM.pdf.destroy();Object.assign(PM,{pdf,file:id,page:page||1,zoom:1,pts:[],mode:'len',line:PM.line&&plLine(PM.line)?PM.line:''});const m=$('#modal');modal('<div id="pm"></div>');m.style.maxWidth='1500px';await pmPage(PM.page);if(fit)pmFit()}catch(x){toast(x.message||String(x))}}
@@ -4005,9 +4027,9 @@ function plWon(){const e=PL.cur,c=byId('customers',e.customer_id),vt=plMoney()?t
   <div class="mfoot"><span class="sp"></span><button onclick="closeM()">Close</button></div>`)}
 async function plFileJob(){const e=PL.cur,b=el('pw_f');b.disabled=true;b.textContent='Copying…';try{let s=(S.sites||[]).find(x=>x.customerId===e.customer_id&&sameAddr(x.address,e.address));
     if(!s){const{data,error}=await sb.from('customer_sites').insert({customer_id:e.customer_id,address:e.address,name:e.name}).select().single();if(error)throw error;s={id:data.id,customerId:e.customer_id,address:data.address,name:data.name||''};S.sites.push(s)}
-    const{data:have,error:he}=await sb.from('site_files').select('name').eq('site_id',s.id);if(he)throw he;const names=new Set((have||[]).map(x=>x.name));let n=0;
-    for(const f of e.files.filter(x=>x.path&&(x.kind!=='quote'||plMoney()))){const nm=(f.old?'OLD ':'')+f.name;if(names.has(nm))continue;const bl=await plBlob(f),tab=f.kind==='quote'?'Quotes':'Plans',path=`${s.customerId}/${s.id}/${tab}/${Date.now()}-${f.name.replace(/[^\w.\- ]+/g,'_')}`;const u=await sb.storage.from('site-files').upload(path,bl,{contentType:bl.type||undefined});if(u.error)throw u.error;const r=await sb.from('site_files').insert({customer_id:s.customerId,site_id:s.id,tab,name:nm,path,mime:bl.type||null,size:f.size,uploaded_by_name:me?.name||''});if(r.error)throw r.error;n++}
-    e.filed=1;closeM();toast(`${n} files are in Job Files`);await plSave.flush();await sfTabs();openSite(s.id,'Plans')}catch(x){toast(sbErr(x));b.disabled=false;b.textContent='Try again'}}
+    const{data:have,error:he}=await sb.from('site_files').select('name').eq('site_id',s.id);if(he)throw he;const names=new Set((have||[]).map(x=>x.name));let n=0;const big=e.files.filter(x=>x.parts&&(x.kind!=='quote'||plMoney()));
+    for(const f of e.files.filter(x=>x.path&&!x.parts&&(x.kind!=='quote'||plMoney()))){const nm=(f.old?'OLD ':'')+f.name;if(names.has(nm))continue;const bl=await plBlob(f),tab=f.kind==='quote'?'Quotes':'Plans',path=`${s.customerId}/${s.id}/${tab}/${Date.now()}-${f.name.replace(/[^\w.\- ]+/g,'_')}`;const u=await sb.storage.from('site-files').upload(path,bl,{contentType:bl.type||undefined});if(u.error)throw u.error;const r=await sb.from('site_files').insert({customer_id:s.customerId,site_id:s.id,tab,name:nm,path,mime:bl.type||null,size:f.size,uploaded_by_name:me?.name||''});if(r.error)throw r.error;n++}
+    e.filed=1;closeM();toast(`${n} files are in Job Files`+(big.length?`. Over 45 MB, so kept in the bid only: ${big.map(x=>x.name).join(', ')}`:''));await plSave.flush();await sfTabs();openSite(s.id,'Plans')}catch(x){toast(sbErr(x));b.disabled=false;b.textContent='Try again'}}
 async function plPO(qid){const e=PL.cur,q=e.quotes.find(x=>x.id===qid);await plSave.flush();await loadSup();const s=(SUP.rows||[]).find(x=>x.id===q.supplier_id||x.company===q.vendor);closeM();
   openPO(null,'supplier',{supplier_id:s?.id||null,vendor_name:s?.company||q.vendor,vendor_email:s?.email||null,vendor_contact:s?.contact_name||null,freight:tkNum(q.freight),ship_to:e.address||null,notes:`${e.name} (${e.number})${q.number?'. Quote '+q.number:''}`,items:e.lines.filter(l=>!l.off&&l.pick===qid).map(l=>({tag:l.tag||'',model:'',desc:plName(l),qty:tkNum(l.qty),cost:l.vp}))})}
 /* ---------- history ---------- */
