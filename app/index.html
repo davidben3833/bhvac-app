@@ -1020,7 +1020,7 @@ function poSync(){const p=POE;if(!p||!el('po_number'))return;const g=k=>{const e
   if(p.kind==='customer'){p.customer_id=g('customer_id')||null;p.items=[{desc:'Customer PO amount',qty:1,cost:+g('amt')||0}]}
   else document.querySelectorAll('.po_ln').forEach(r=>{const i=+r.dataset.i,x=p.items[i];if(!x)return;x.tag=r.querySelector('.t').value;x.model=r.querySelector('.m').value;x.desc=r.querySelector('.d').value;x.qty=+r.querySelector('.q').value||0;x.cost=r.querySelector('.c').value===''?'':+r.querySelector('.c').value})}
 function poVendor(id){poSync();const p=POE;const L=p.kind==='sub'?(SUB.rows||[]):(SUP.rows||[]);const s=L.find(x=>x.id===id);
-  if(p.kind==='sub'){p.sub_id=id||null}else p.supplier_id=id||null;p.vendor_name=s?s.company:null;p.vendor_email=s?s.email||null:null;p.vendor_contact=s?s.contact_name||null:null;drawPO()}
+  if(p.kind==='sub'){p.sub_id=id||null}else p.supplier_id=id||null;p.vendor_name=s?s.company:null;p.vendor_email=s?s.email||null:null;p.vendor_contact=s?s.contact_name||null:null;{const cc=s&&s.learned&&s.learned.cc;if(cc&&!String(p.cc||'').toLowerCase().includes(String(cc).toLowerCase()))p.cc=[p.cc,cc].filter(Boolean).join(', ')}drawPO()}
 function poTotal(p){return Math.round((poLines(p).reduce((a,x)=>a+(+x.qty||0)*(+x.cost||0),0)+(+p.tax||0)+(+p.freight||0))*100)/100}
 function drawPO(){const p=POE,cust=p.kind==='customer',adm=isAdmin(),locked=['Closed','Void'].includes(p.status),ed=!locked&&can('purchase_orders');
   const job=p.job_id&&byId('jobs',p.job_id);const jobs=(S.jobs||[]).filter(j=>j.status!=='Canceled'||j.id===p.job_id).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
