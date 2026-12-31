@@ -3151,14 +3151,42 @@ async function projDel(key,n){n=decodeURIComponent(n);if(!confirm('Delete '+n.re
 async function projView(key,n){n=decodeURIComponent(n);const{data,error}=await sb.storage.from('estimate-files').download(`projects/${key}/${n}`);if(error){toast(error.message);return}
   const m=$('#modal2');m.style.maxWidth='1000px';m.innerHTML=`<h2>${esc(n.replace(/^\d{13}-/,''))} <button class="sm" onclick="closeM2()">✕</button></h2><div id="pf_box" style="height:78vh;background:#525659;border-radius:8px;display:flex;align-items:center;justify-content:center"></div>`;$('#ov2').classList.add('show');
   const b=el('pf_box');if(/\.pdf$/i.test(n)||data.type==='application/pdf'){await showPdf(new Blob([data],{type:'application/pdf'}),b)}else if(/^image\//.test(data.type)||/\.(jpe?g|png|webp|gif|heic)$/i.test(n)){b.innerHTML=`<img src="${URL.createObjectURL(data)}" style="max-width:100%;max-height:100%">`}else{b.innerHTML=`<a class="btn" href="${URL.createObjectURL(data)}" download="${esc(n.replace(/^\d{13}-/,''))}">Download file</a>`}}
+function openSignedAdd(){const rbs=(S.rebates||[]).filter(r=>!r.deletedAt).sort((a,b)=>String(b.number||'').localeCompare(String(a.number||'')));
+  modal(`<h2>Add signed proposal<button class="sm" onclick="closeM()">✕</button></h2>
+  <p class="mut small">For a proposal that was signed outside the app (DocuSign, email, paper). It is saved as Approved with the signed PDF attached. Nothing is sent to the customer.</p>
+  <label>Customer</label><select id="sa_cust">${custOpts('')}</select>
+  <div class="grid2"><div><label>Proposal #</label><input id="sa_num" placeholder="26-000-01"></div><div><label>Proposal date</label><input id="sa_date" type="date"></div></div>
+  <label>Project / title</label><input id="sa_title">
+  <label>Site address</label><input id="sa_site">
+  <div class="grid2"><div><label>Contract price ($)</label><input id="sa_price" type="number" step="0.01"></div><div><label>Deposit % (blank = none)</label><input id="sa_dep" type="number" step="1"></div></div>
+  <div class="grid2"><div><label>Signed by</label><input id="sa_by"></div><div><label>Date signed</label><input id="sa_signed" type="date"></div></div>
+  <label>Rebate project (optional)</label><select id="sa_reb"><option value="">— None —</option>${rbs.map(r=>`<option value="${r.id}">${esc(r.number||'')} ${esc(r.title||'')}</option>`).join('')}</select>
+  <label>Signed PDF</label><input id="sa_pdf" type="file" accept="application/pdf">
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="sa_job" type="checkbox" style="width:auto"> Also create the job and the deposit invoice (draft) now</label>
+  <div class="btns"><button onclick="closeM()">Cancel</button><button class="pri" id="sa_go" onclick="saveSignedAdd()">Save</button></div>`)}
+async function saveSignedAdd(){const v=id=>(document.getElementById(id)||{}).value||'';const cust=v('sa_cust'),num=v('sa_num').trim(),price=+v('sa_price'),f=(document.getElementById('sa_pdf').files||[])[0];
+  if(!cust){toast('Pick the customer');return}if(!num){toast('Enter the proposal number');return}if(!(price>0)){toast('Enter the contract price');return}if(!v('sa_by').trim()||!v('sa_signed')){toast('Enter who signed and the date');return}if(!f){toast('Attach the signed PDF');return}
+  if(S.estimates.some(e=>e.number===num)){toast('Proposal '+num+' already exists');return}
+  const btn=document.getElementById('sa_go');btn.disabled=true;btn.textContent='Saving…';
+  try{const id=uid(),c=S.customers.find(x=>x.id===cust)||{},dep=v('sa_dep')===''?null:+v('sa_dep'),rb=v('sa_reb'),title=v('sa_title').trim()||num;
+    let r=await sb.storage.from('proposal-pdfs').upload(id+'-signed.pdf',f,{contentType:'application/pdf',upsert:true});if(r.error)throw r.error;
+    r=await sb.storage.from('proposal-pdfs').upload(id+'.pdf',f,{contentType:'application/pdf',upsert:true});if(r.error)throw r.error;
+    const extra={pro:{pay:dep?'deposit':'completion',deposit:dep||0,depositManual:1,tax:0,site:v('sa_site').trim(),drawings:'N/A',dated:'N/A',jobdesc:'Signed proposal added manually ('+f.name+').'},
+      client:{name:c.name||'',email:c.email||'',phone:c.phone||'',address:c.address||'',company:c.company||''},jobType:'B',signedPdf:id+'-signed.pdf',signedAt:v('sa_signed'),createdByName:(me&&me.name)||''};
+    if(rb){extra.rebate='Yes';extra.rebateId=rb}if(!document.getElementById('sa_job').checked)extra.noAutoJob=1;
+    const row={id,number:num,customer_id:cust,title,date:v('sa_date')||v('sa_signed'),valid_days:30,status:'Approved',selected:0,options:[{name:'Option 1',desc:'',items:[{qty:1,desc:title+' (per signed proposal)',price}]}],approved_by:v('sa_by').trim(),approved_at:new Date(v('sa_signed')+'T12:00:00').toISOString(),approved_via:'Signed PDF added manually',extra};
+    const{data,error}=await sb.from('estimates').insert(row).select('*').maybeSingle();if(error)throw error;
+    if(rb)await sb.from('rebates').update({estimate_id:id}).eq('id',rb).is('estimate_id',null);
+    if(data){S.estimates.push(fromRow('estimates',data))}closeM();toast('Proposal '+num+' added as Approved');render()}
+  catch(e){toast(e.message||String(e));btn.disabled=false;btn.textContent='Save'}}
 function vEst(){const t=today();loadOpens();if(UI.estMo==null)UI.estMo='recent';const cut=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
   // month view: each month shows only the proposals dated that month (pick "All months" to see everything)
   const mos=[...new Set([t.slice(0,7),...myEsts().map(e=>(e.date||'').slice(0,7)).filter(Boolean)])].sort().reverse();
   const moName=m=>new Date(m+'-15').toLocaleString('en-US',{month:'long',year:'numeric'});
-  const list=myEsts().filter(e=>(UI.estSt==='All'?e.status!=='Void':e.status===UI.estSt)&&(UI.estMo==='All'||(UI.estMo==='recent'?(e.date||'')>=cut:UI.estMo==='old'?(e.date||'')<cut:(e.date||'').startsWith(UI.estMo)))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const list=myEsts().filter(e=>(UI.estSt==='All'?e.status!=='Void':e.status===UI.estSt)&&(UI.estMo==='All'||(UI.estMo==='recent'?[e.date||'',String(e.approvedAt||'').slice(0,10)].sort().pop()>=cut:UI.estMo==='old'?[e.date||'',String(e.approvedAt||'').slice(0,10)].sort().pop()<cut:(e.date||'').startsWith(UI.estMo)))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const mcs=(S.agreements||[]).filter(a=>a.mc&&(UI.estSt==='All'?['Draft','Sent','Declined'].includes(a.status):(UI.estSt==='Approved'?a.status==='Active':a.status===UI.estSt))).sort((a,b)=>(b.date||b.start||'').localeCompare(a.date||a.start||''));
   const mcRows=mcs.length?`<div class="card" style="padding:0;overflow-x:auto;margin-bottom:12px"><table><tr><th>Contract #</th><th>Customer</th><th>Maintenance contract</th><th>Tier</th><th>Start</th><th>Status</th><th class="r">Value / yr</th></tr>${mcs.map(a=>`<tr class="click" onclick="openAgr('${a.id}')"><td><b>${esc(a.number)}</b> <span class="badge">Contract</span></td><td>${esc(custName(a.customerId))}</td><td>${esc(a.name||'')}</td><td>${esc(String(a.mc.tier||2))}</td><td>${fdate(a.start)}</td><td>${badge(a.status==='Active'?'Approved':a.status)}${agrTag(a)}</td><td class="r">${money(a.price)}</td></tr>`).join('')}</table></div>`:'';
-  return `<div class="top"><h1>Proposals</h1><button class="pri" onclick="openEst()">+ New Proposal</button></div>
+  return `<div class="top"><h1>Proposals</h1><span><button onclick="openSignedAdd()">Add signed proposal</button> <button class="pri" onclick="openEst()">+ New Proposal</button></span></div>
   <div class="filters"><select onchange="UI.estMo=this.value;render()"><option value="recent" ${UI.estMo==='recent'?'selected':''}>Last 30 days</option><option value="old" ${UI.estMo==='old'?'selected':''}>Older than 30 days</option>${mos.map(m=>`<option value="${m}" ${UI.estMo===m?'selected':''}>${moName(m)}</option>`).join('')}<option value="All" ${UI.estMo==='All'?'selected':''}>All months</option></select><select onchange="UI.estSt=this.value;render()">${opts(['All','Draft','Sent','Approved','Declined','Void'],UI.estSt)}</select></div>
   ${mcRows}
   <div class="card" style="padding:0;overflow-x:auto">${list.length?`<table><tr><th>Proposal #</th><th>Customer</th><th>Title</th><th>Options</th><th>Date</th><th>Follow-up</th><th>Status</th><th class="r">Value</th></tr>
