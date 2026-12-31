@@ -3178,7 +3178,9 @@ function saParse(t){const L=t.split('\n').map(x=>x.replace(/[\u2022\uf0b7\u25cf\
   r.by=g(/Signed by:\s*([A-Z][A-Za-z.'\- ]{2,40})/)||r.contact;
   const i0=L.findIndex(x=>/^We will:?$/i.test(x)),i1=L.findIndex((x,i)=>i>i0&&/^EXCLUSIONS/i.test(x)),i2=L.findIndex((x,i)=>i>i1&&/^PRICING/i.test(x));
   const junk=x=>/Initials|All rights reserved|^Page \d|Docusign|^www\.|Phone:|Email:|^PROPOSAL|^Contact:|^Company:|^Project:|Estimator:/i.test(x);
-  r.scope=i0>=0?L.slice(i0+1,i1>i0?i1:undefined).filter(x=>!junk(x)):[];r.excl=i1>=0?L.slice(i1+1,i2>i1?i2:undefined).filter(x=>!junk(x)):[];
+  const addr=x=>/,\s*[A-Z]{2}\s*\d{5}$|^\+?1?\s*\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}$|^\d+\s+[A-Za-z0-9 .]+\b(Ave|Avenue|St|Street|Rd|Road|Court|Ct|Blvd|Dr|Drive|Pike|Place|Pl|Way|Lane|Ln)\.?$/i.test(x)||(r.company&&x===r.company)||(r.contact&&x===r.contact)||(r.project&&x===r.project);
+  const clean=a=>a.filter(x=>!junk(x)&&!addr(x)).reduce((o,x)=>{if(o.length&&/^[A-Za-z]+$/.test(x)&&!/[.:]$/.test(o[o.length-1]))o[o.length-1]+=' '+x;else o.push(x);return o},[]);
+  r.scope=i0>=0?clean(L.slice(i0+1,i1>i0?i1:undefined)):[];r.excl=i1>=0?clean(L.slice(i1+1,i2>i1?i2:undefined)):[];r.site=r.site.replace(/\s+,/g,',');
   r.units=r.scope.map(x=>{const m=/(?:Furnish\s+and\s+Install|Install)\s*\((\d+)\)\s*(.+?)\.?$/i.exec(x);if(!m)return null;const mod=(m[2].match(/\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9][A-Z0-9-]{4,}\b/g)||[]).filter(w=>!/^\d+K$/.test(w)&&!/^R-?\d+/.test(w));return mod.length?{qty:+m[1],desc:m[2].trim(),model:mod.join(' ')}:null}).filter(Boolean);
   return r}
 async function saReadPdf(inp){const f=inp.files&&inp.files[0],st=document.getElementById('sa_read');if(!f)return;st.textContent='Reading the PDF…';
