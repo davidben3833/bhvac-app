@@ -3151,9 +3151,10 @@ async function projDel(key,n){n=decodeURIComponent(n);if(!confirm('Delete '+n.re
 async function projView(key,n){n=decodeURIComponent(n);const{data,error}=await sb.storage.from('estimate-files').download(`projects/${key}/${n}`);if(error){toast(error.message);return}
   const m=$('#modal2');m.style.maxWidth='1000px';m.innerHTML=`<h2>${esc(n.replace(/^\d{13}-/,''))} <button class="sm" onclick="closeM2()">✕</button></h2><div id="pf_box" style="height:78vh;background:#525659;border-radius:8px;display:flex;align-items:center;justify-content:center"></div>`;$('#ov2').classList.add('show');
   const b=el('pf_box');if(/\.pdf$/i.test(n)||data.type==='application/pdf'){await showPdf(new Blob([data],{type:'application/pdf'}),b)}else if(/^image\//.test(data.type)||/\.(jpe?g|png|webp|gif|heic)$/i.test(n)){b.innerHTML=`<img src="${URL.createObjectURL(data)}" style="max-width:100%;max-height:100%">`}else{b.innerHTML=`<a class="btn" href="${URL.createObjectURL(data)}" download="${esc(n.replace(/^\d{13}-/,''))}">Download file</a>`}}
-function openSignedAdd(){const rbs=(S.rebates||[]).filter(r=>!r.deletedAt).sort((a,b)=>String(b.number||'').localeCompare(String(a.number||'')));
+function openSignedAdd(){window.SA={};const rbs=(S.rebates||[]).filter(r=>!r.deletedAt).sort((a,b)=>String(b.number||'').localeCompare(String(a.number||'')));
   modal(`<h2>Add signed proposal<button class="sm" onclick="closeM()">✕</button></h2>
-  <p class="mut small">For a proposal that was signed outside the app (DocuSign, email, paper). It is saved as Approved with the signed PDF attached. Nothing is sent to the customer.</p>
+  <p class="mut small">Pick the signed PDF first. The app reads it and fills in what it finds. Check every field before you save. Nothing is sent to the customer.</p>
+  <label>Signed PDF</label><input id="sa_pdf" type="file" accept="application/pdf" onchange="saReadPdf(this)"><div id="sa_read" class="small mut"></div>
   <label>Customer</label><select id="sa_cust">${custOpts('')}</select>
   <div class="grid2"><div><label>Proposal #</label><input id="sa_num" placeholder="26-000-01"></div><div><label>Proposal date</label><input id="sa_date" type="date"></div></div>
   <label>Project / title</label><input id="sa_title">
@@ -3161,20 +3162,46 @@ function openSignedAdd(){const rbs=(S.rebates||[]).filter(r=>!r.deletedAt).sort(
   <div class="grid2"><div><label>Contract price ($)</label><input id="sa_price" type="number" step="0.01"></div><div><label>Deposit % (blank = none)</label><input id="sa_dep" type="number" step="1"></div></div>
   <div class="grid2"><div><label>Signed by</label><input id="sa_by"></div><div><label>Date signed</label><input id="sa_signed" type="date"></div></div>
   <label>Rebate project (optional)</label><select id="sa_reb"><option value="">— None —</option>${rbs.map(r=>`<option value="${r.id}">${esc(r.number||'')} ${esc(r.title||'')}</option>`).join('')}</select>
-  <label>Signed PDF</label><input id="sa_pdf" type="file" accept="application/pdf">
+  <label>Units found in the scope (each becomes a line you can pull into a PO; add costs later on the proposal)</label><div id="sa_units" class="small mut">—</div>
   <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="sa_job" type="checkbox" style="width:auto"> Also create the job and the deposit invoice (draft) now</label>
   <div class="btns"><button onclick="closeM()">Cancel</button><button class="pri" id="sa_go" onclick="saveSignedAdd()">Save</button></div>`)}
-async function saveSignedAdd(){const v=id=>(document.getElementById(id)||{}).value||'';const cust=v('sa_cust'),num=v('sa_num').trim(),price=+v('sa_price'),f=(document.getElementById('sa_pdf').files||[])[0];
-  if(!cust){toast('Pick the customer');return}if(!num){toast('Enter the proposal number');return}if(!(price>0)){toast('Enter the contract price');return}if(!v('sa_by').trim()||!v('sa_signed')){toast('Enter who signed and the date');return}if(!f){toast('Attach the signed PDF');return}
+async function saPdfText(f){if(!window.pdfjsLib){await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let out='';for(let p=1;p<=pdf.numPages;p++){const tc=await (await pdf.getPage(p)).getTextContent();let last=null;for(const it of tc.items){const y=Math.round(it.transform[5]);if(last!==null&&Math.abs(y-last)>2)out+='\n';else if(last!==null)out+=' ';out+=it.str;last=y}out+='\n'}return out}
+function saParse(t){const L=t.split('\n').map(x=>x.replace(/[\u2022\uf0b7\u25cf\u25aa]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean),g=(re)=>{const m=re.exec(t);return m?m[1].replace(/\s+/g,' ').trim():''};
+  const isoD=s=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s||'');return m?`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`:''};
+  const r={};r.number=g(/PROPOSAL\s*#\s*([A-Z]?-?\d{2}-[A-Z0-9]{2,4}-\d{2})/i);r.date=isoD(g(/PROPOSAL\s*#\s*\S+\s+(\d{1,2}\/\d{1,2}\/\d{4})/i));
+  r.company=g(/Company:\s*(.+?)(?:\s{2,}|\s+Email:|\n)/);r.contact=g(/Contact:\s*(.+?)(?:\s{2,}|\s+Project:|\n)/);r.project=g(/Project:\s*(.+?)(?:\s{2,}|\n)/);
+  r.site=g(/To be done at\s*:?\s*(.+?)(?:\n|$)/i);r.price=g(/Total cost of project[^$\n]*\$\s*([\d,]+(?:\.\d{1,2})?)/i).replace(/,/g,'');
+  if(!r.price){const ps=[...t.matchAll(/\$\s*([\d,]{4,}(?:\.\d{2})?)/g)].map(m=>+m[1].replace(/,/g,''));if(ps.length)r.price=String(Math.max(...ps))}
+  r.dep=g(/(\d{1,3})\s*%\s*deposit/i)||g(/deposit[^.\n]{0,40}?(\d{1,3})\s*%/i);
+  const ds=[...t.matchAll(/(\d{1,2}\/\d{1,2}\/\d{4})/g)].map(m=>m[1]);r.signed=isoD(ds[ds.length-1]||'');
+  r.by=g(/Signed by:\s*([A-Z][A-Za-z.'\- ]{2,40})/)||r.contact;
+  const i0=L.findIndex(x=>/^We will:?$/i.test(x)),i1=L.findIndex((x,i)=>i>i0&&/^EXCLUSIONS/i.test(x)),i2=L.findIndex((x,i)=>i>i1&&/^PRICING/i.test(x));
+  const junk=x=>/Initials|All rights reserved|^Page \d|Docusign|^www\.|Phone:|Email:|^PROPOSAL|^Contact:|^Company:|^Project:|Estimator:/i.test(x);
+  r.scope=i0>=0?L.slice(i0+1,i1>i0?i1:undefined).filter(x=>!junk(x)):[];r.excl=i1>=0?L.slice(i1+1,i2>i1?i2:undefined).filter(x=>!junk(x)):[];
+  r.units=r.scope.map(x=>{const m=/(?:Furnish\s+and\s+Install|Install)\s*\((\d+)\)\s*(.+?)\.?$/i.exec(x);if(!m)return null;const mod=(m[2].match(/\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9][A-Z0-9-]{4,}\b/g)||[]).filter(w=>!/^\d+K$/.test(w)&&!/^R-?\d+/.test(w));return mod.length?{qty:+m[1],desc:m[2].trim(),model:mod.join(' ')}:null}).filter(Boolean);
+  return r}
+async function saReadPdf(inp){const f=inp.files&&inp.files[0],st=document.getElementById('sa_read');if(!f)return;st.textContent='Reading the PDF…';
+  try{const t=await saPdfText(f),r=saParse(t);window.SA=r;const set=(id,v)=>{const e=document.getElementById(id);if(e&&v&&!e.value)e.value=v};
+    set('sa_num',r.number);set('sa_date',r.date);set('sa_title',r.project);set('sa_site',r.site);set('sa_price',r.price);set('sa_dep',r.dep);set('sa_by',r.by);set('sa_signed',r.signed);
+    const cn=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(r.company||r.contact){const c=S.customers.find(c=>!c.mergedInto&&r.company&&cn(c.company)===cn(r.company))||S.customers.find(c=>!c.mergedInto&&r.company&&cn(c.company).includes(cn(r.company)))||S.customers.find(c=>!c.mergedInto&&r.contact&&cn(c.name)===cn(r.contact));const e=document.getElementById('sa_cust');if(c&&e&&!e.value)e.value=c.id}
+    const site=cn((r.site||r.project).split(',')[0]);if(site){const rb=(S.rebates||[]).find(x=>!x.deletedAt&&cn((x.title||'')+(x.site||'')).includes(site));const e=document.getElementById('sa_reb');if(rb&&e&&!e.value)e.value=rb.id}
+    document.getElementById('sa_units').innerHTML=r.units.length?r.units.map(u=>`(${u.qty}) ${esc(u.model)} — ${esc(u.desc)}`).join('<br>'):'No units found in the scope.';
+    const miss=[['number','Proposal #'],['price','price'],['company','customer'],['signed','date signed']].filter(([k])=>!r[k]).map(x=>x[1]);
+    st.textContent='Read '+f.name+'. '+(miss.length?'Not found, please fill in: '+miss.join(', ')+'.':'Check the fields below.')+(r.company&&!document.getElementById('sa_cust').value?' Customer "'+r.company+'" is not in the app yet.':'')}
+  catch(e){st.textContent='Could not read the PDF ('+(e.message||e)+'). Fill in the fields by hand.'}}
+async function saveSignedAdd(){const v=id=>(document.getElementById(id)||{}).value||'';const cust=v('sa_cust'),num=v('sa_num').trim(),price=+v('sa_price'),f=(document.getElementById('sa_pdf').files||[])[0],R=window.SA||{};
+  if(!f){toast('Attach the signed PDF');return}if(!cust){toast('Pick the customer');return}if(!num){toast('Enter the proposal number');return}if(!(price>0)){toast('Enter the contract price');return}if(!v('sa_by').trim()||!v('sa_signed')){toast('Enter who signed and the date');return}
   if(S.estimates.some(e=>e.number===num)){toast('Proposal '+num+' already exists');return}
   const btn=document.getElementById('sa_go');btn.disabled=true;btn.textContent='Saving…';
   try{const id=uid(),c=S.customers.find(x=>x.id===cust)||{},dep=v('sa_dep')===''?null:+v('sa_dep'),rb=v('sa_reb'),title=v('sa_title').trim()||num;
     let r=await sb.storage.from('proposal-pdfs').upload(id+'-signed.pdf',f,{contentType:'application/pdf',upsert:true});if(r.error)throw r.error;
     r=await sb.storage.from('proposal-pdfs').upload(id+'.pdf',f,{contentType:'application/pdf',upsert:true});if(r.error)throw r.error;
-    const extra={pro:{pay:dep?'deposit':'completion',deposit:dep||0,depositManual:1,tax:0,site:v('sa_site').trim(),drawings:'N/A',dated:'N/A',jobdesc:'Signed proposal added manually ('+f.name+').'},
+    const extra={pro:{pay:dep?'deposit':'completion',deposit:dep||0,depositManual:1,tax:0,site:v('sa_site').trim(),drawings:'N/A',dated:'N/A',scope:(R.scope||[]).join('\n'),exclusions:(R.excl||[]).join('\n'),jobdesc:'Signed proposal added from '+f.name+'.'},
       client:{name:c.name||'',email:c.email||'',phone:c.phone||'',address:c.address||'',company:c.company||''},jobType:'B',signedPdf:id+'-signed.pdf',signedAt:v('sa_signed'),createdByName:(me&&me.name)||''};
     if(rb){extra.rebate='Yes';extra.rebateId=rb}if(!document.getElementById('sa_job').checked)extra.noAutoJob=1;
-    const row={id,number:num,customer_id:cust,title,date:v('sa_date')||v('sa_signed'),valid_days:30,status:'Approved',selected:0,options:[{name:'Option 1',desc:'',items:[{qty:1,desc:title+' (per signed proposal)',price}]}],approved_by:v('sa_by').trim(),approved_at:new Date(v('sa_signed')+'T12:00:00').toISOString(),approved_via:'Signed PDF added manually',extra};
+    const lines=(R.units||[]).map(u=>({desc:u.desc,model:u.model,qty:u.qty,cost:'',_c:'',mk:'0',kind:'equipment',src:'From signed proposal',fromList:0}));
+    const row={id,number:num,customer_id:cust,title,date:v('sa_date')||v('sa_signed'),valid_days:30,status:'Approved',selected:0,options:[{name:'Option 1',desc:'',final:String(price),items:[{qty:1,desc:title+' (per signed proposal)',price}],lines}],approved_by:v('sa_by').trim(),approved_at:new Date(v('sa_signed')+'T12:00:00').toISOString(),approved_via:'Signed PDF added manually',extra};
     const{data,error}=await sb.from('estimates').insert(row).select('*').maybeSingle();if(error)throw error;
     if(rb)await sb.from('rebates').update({estimate_id:id}).eq('id',rb).is('estimate_id',null);
     if(data){S.estimates.push(fromRow('estimates',data))}closeM();toast('Proposal '+num+' added as Approved');render()}
